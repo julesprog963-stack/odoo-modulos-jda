@@ -676,20 +676,35 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "stock_receipt_purchase_price": {
         "title": "Precio al Público en Recepciones",
-        "tagline": "Muestra el precio de venta al público de forma informativa y de solo lectura en recepciones de almacén.",
+        "tagline": "Muestra la columna informativa y de solo lectura Precio al público (lst_price) en recepciones entrantes, incluso sin orden de compra.",
         "overview": [
-            "Ayuda al equipo de almacén a etiquetar o verificar mercancía recién recibida mostrando el precio público vigente directamente en la vista de recepción sin otorgar permisos de modificación.",
-            "Evita consultas repetitivas al área de ventas durante el proceso de entrada."
+            "Extiende stock.move con el campo calculado de solo lectura receipt_public_price (etiquetado «Precio al público»), más los campos auxiliares receipt_public_currency_id y receipt_has_public_price, restringidos a usuarios de Inventario (stock.group_stock_user). Toma el precio de venta del producto (lst_price, incluidos extras de variante) en la moneda del producto y lo convierte a la unidad de medida del movimiento mediante product.uom_id._compute_price.",
+            "Hereda stock.view_picking_form para insertar la columna Precio al público (widget monetary, optional=\"show\", readonly=\"1\") justo después de Producto en la pestaña Operaciones. Solo se muestra en recepciones entrantes (picking_type_code == 'incoming') y cuando el producto no tiene compañía o pertenece a la misma compañía del movimiento; permanece oculta en entregas y transferencias internas.",
+            "Funciona tanto en recepciones generadas desde órdenes de compra como en recepciones manuales sin documento origen. No aplica listas de precios de clientes ni de POS, descuentos ni ajustes de impuestos, y no modifica precios, cantidades, valoración ni órdenes de compra. Desde la versión 17.0.1.0.1 sustituye la columna previa de precio de compra conservando el nombre técnico stock_receipt_purchase_price."
         ],
         "highlights": [
-            "Columna informativa de solo lectura en las líneas de recepción (stock.picking).",
-            "Actualizada dinámicamente desde la ficha del producto.",
-            "Sin riesgo de alterar precios de venta desde perfiles de almacén."
+            "Columna Precio al público (readonly, optional=\"show\") tras Producto en recepciones entrantes (stock.picking).",
+            "Usa lst_price con extras de variante en la moneda del producto (sin listas de precios, descuentos ni impuestos).",
+            "Convierte automáticamente el precio desde la UdM del producto hacia la UdM del movimiento (p. ej. Unidades → Docenas).",
+            "Opera también en recepciones manuales sin orden de compra y valida compatibilidad de compañía.",
+            "Oculta automáticamente en salidas y transferencias internas (column_invisible cuando picking_type_code != 'incoming')."
         ],
         "usage_steps": [
-            "Instalar stock_receipt_purchase_price.",
-            "Abrir una recepción en Inventario para consultar la columna de precio al público."
-        ]
+            "Instala o actualiza stock_receipt_purchase_price (depende únicamente de purchase_stock).",
+            "Abre una recepción entrante (WH/IN/...) vinculada a una orden de compra para consultar Precio al público en cada línea.",
+            "Crea o abre una recepción manual sin documento origen y cambia la unidad del movimiento (p. ej. a Docenas) para confirmar la conversión automática.",
+            "Abre una orden de entrega (WH/OUT/...) para verificar que la columna permanece oculta fuera de recepciones entrantes."
+        ],
+        "deploy_notes": "Conserva el nombre técnico stock_receipt_purchase_price (y el ID de vista stock_picking_form_purchase_price) para actualizar desde versiones anteriores que mostraban precio de compra. Al actualizar a 17.0.1.0.1 la columna pasa a mostrar Precio al público (lst_price). Solo visible para el grupo stock.group_stock_user. No contiene pruebas automatizadas.",
+        "architecture": {
+            "nodes": [
+                {"id": "prod", "label": "Ficha de producto", "sub": "lst_price + extras + moneda", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "uom", "label": "Unidad movimiento", "sub": "product_uom._compute_price", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "move", "label": "stock.move", "sub": "receipt_public_price (readonly)", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "ui", "label": "Recepción entrante", "sub": "stock.picking (incoming)", "col": 2, "row": 1, "tone": "teal"}
+            ],
+            "edges": [["prod", "move"], ["uom", "move"], ["move", "ui"]]
+        }
     },
     "stock_receipt_review": {
         "title": "Revisión Visual de Recepciones",

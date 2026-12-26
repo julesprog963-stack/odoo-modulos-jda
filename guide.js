@@ -228,6 +228,34 @@ const bridgeGuides = {
       ["¿Marcar Revisado bloquea validar la recepción?", "No. El campo reception_reviewed es estrictamente visual y persistente por movimiento (copy=False); no interfiere con cantidades, reservas ni el botón Validar."],
       ["¿Necesito instalar product_multiple_barcodes?", "No es obligatorio. El módulo solo depende de stock y purchase, y detecta automáticamente barcode_ids si product_multiple_barcodes está instalado."]
     ]
+  },
+  stock_receipt_purchase_price: {
+    scope: "Agrega la columna informativa y de solo lectura Precio al público (lst_price con extras de variante y conversión de UdM) en recepciones entrantes, incluso sin orden de compra.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con purchase_stock y stock_receipt_purchase_price 17.0.1.0.1 en es_MX (grupo UdM activo). Productos: [FIL-001] (venta $ 145.00, costo $ 85.00), [BUJ-002] (venta $ 68.00/unidad, costo $ 42.00) y [ACE-003] (venta $ 245.00, costo $ 165.00).",
+    labExtra: "Además se validó por ORM un extra de variante (+ $ 25.00 sobre $ 100.00 → $ 125.00) y que en salidas el indicador receipt_has_public_price es False. Este módulo no incluye suite de pruebas automatizadas.",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["stock_receipt_review", "Revisión visual de recepciones"],
+      ["label_mass_print", "Impresión masiva de etiquetas"]
+    ],
+    steps: [
+      ["Recepción OC", "stock_receipt_purchase_price-recepcion", "Precio al público en recepción desde orden de compra",
+       "En WH/IN/00003 (origen P00002) aparece la columna de solo lectura Precio al público junto a Producto con $ 145.00, $ 68.00 y $ 245.00: toma lst_price de la ficha del producto, no el costo de compra.",
+       "La columna es opcional (visible por defecto) y solo accesible para usuarios de Inventario (stock.group_stock_user)."],
+      ["Sin OC + UdM", "stock_receipt_purchase_price-manual", "Recepción manual sin orden de compra y conversión a Docenas",
+       "En WH/IN/00004 (sin Documento origen) la columna sigue disponible. Al registrar [BUJ-002] en Docenas, _compute_price convierte automáticamente $ 68.00 × 12 = $ 816.00.",
+       "No aplica listas de precios de cliente/POS, descuentos ni ajustes de impuestos; solo muestra el precio base más extras de variante."],
+      ["Entrega oculta", "stock_receipt_purchase_price-entrega", "Columna oculta automáticamente en órdenes de entrega",
+       "En WH/OUT/00002 (picking_type_code = 'outgoing'), la columna Precio al público no se muestra gracias a column_invisible=\"parent.picking_type_code != 'incoming'\".",
+       "Tampoco aparece en transferencias internas ni modifica valoración, cantidades o documentos de venta/compra."]
+    ],
+    help: [
+      ["¿Por qué el módulo se llama stock_receipt_purchase_price si muestra precio al público?", "Se mantuvo el nombre técnico original para permitir actualizar instalaciones existentes sin reinstalar. Desde la versión 17.0.1.0.1 sustituyó la columna de precio de compra por Precio al público."],
+      ["No veo la columna en una recepción", "Verifica que sea una transferencia de tipo Recepción (picking_type_code = 'incoming'), que el usuario pertenezca al grupo stock.group_stock_user y que la columna no esté desmarcada en el selector de columnas opcionales."],
+      ["Una línea aparece vacía o en blanco", "Ocurre cuando no hay producto seleccionado o cuando el producto pertenece a una compañía distinta a la del movimiento (product.company_id != move.company_id)."],
+      ["¿Por qué no coincide con el precio en Punto de Venta?", "Por diseño muestra lst_price (más extras de variante) convertido a la UdM del movimiento, en la moneda del producto, sin aplicar listas de precios, descuentos ni impuestos."]
+    ]
   }
 };
 
@@ -292,7 +320,10 @@ const guideTargets = {
   "stock_receipt_review-compra":[2,54,18,7],
   "stock_receipt_review-compra-filtro":[2,54,95,20],
   "stock_receipt_review-recepcion":[2,52,50,17],
-  "stock_receipt_review-recepcion-filtro":[2,52,95,16]
+  "stock_receipt_review-recepcion-filtro":[2,52,95,16],
+  "stock_receipt_purchase_price-recepcion":[46,50,9.5,21],
+  "stock_receipt_purchase_price-manual":[45,45.5,41,16.5],
+  "stock_receipt_purchase_price-entrega":[2,52,95,16]
 };
 
 function installGuide(mod, release, esc) {
