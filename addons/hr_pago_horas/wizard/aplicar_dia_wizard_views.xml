@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_pago_aplicar_dia_wizard_form" model="ir.ui.view">
+        <field name="name">hr.pago.aplicar.dia.wizard.form</field>
+        <field name="model">hr.pago.aplicar.dia.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Aplicar vacaciones o día festivo">
+                <field name="pago_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="employee_id"/>
+                        <field name="mode" widget="radio"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Ej. Navidad / Vacaciones diciembre"/>
+                        <field name="vacaciones_modo_pago" invisible="mode != 'vacation'"/>
+                        <field name="incluir_prima_vacacional" invisible="mode != 'vacation'"/>
+                        <field name="prima_vacacional_pct" invisible="mode != 'vacation' or not incluir_prima_vacacional"/>
+                        <field name="apply_all_company" invisible="mode != 'holiday'"/>
+                    </group>
+                </group>
+                <p class="text-muted small mb-0" invisible="mode != 'vacation'">
+                    Crea y valida automáticamente la solicitud en <strong>Tiempo personal</strong> descontando del saldo de vacaciones del empleado (omitiendo días de descanso y festivos globales) y recalcula este recibo.
+                </p>
+                <p class="text-muted small mb-0" invisible="mode != 'holiday'">
+                    Crea un día festivo en Odoo (<code>resource.calendar.leaves</code>) para que se pague como jornada normal sin marcar <strong>Falta</strong> ni descontar vacaciones.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Aplicar y recalcular" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

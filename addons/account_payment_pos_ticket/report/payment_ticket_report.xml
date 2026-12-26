@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_payment_ticket_80mm" model="report.paperformat">
+        <field name="name">Recibo de pago 80 mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">150</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field>
+        <field name="margin_bottom">3</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_payment_ticket" model="ir.actions.report">
+        <field name="name">Ticket de pago</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">account_payment_pos_ticket.report_payment_ticket</field>
+        <field name="report_file">account_payment_pos_ticket.report_payment_ticket</field>
+        <field name="print_report_name">'Ticket de pago - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="account_payment_pos_ticket.paperformat_payment_ticket_80mm"/>
+    </record>
+
+    <template id="report_payment_ticket">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-set="documents" t-value="o.reconciled_invoice_ids | o.reconciled_bill_ids"/>
+                <div
+                    class="article"
+                    t-att-data-oe-model="o._name"
+                    t-att-data-oe-id="o.id">
+                    <div class="page payment-ticket">
+                        <style>
+                            html, body, #wrapwrap, main {
+                                margin: 0 !important;
+                                padding: 0 !important;
+                            }
+                            .payment-ticket * {
+                                box-sizing: border-box;
+                            }
+                            .payment-ticket .pos-receipt {
+                                width: 266px;
+                                margin: 0 auto;
+                                padding: 15px 15px 30px;
+                                color: #000;
+                                font-family: Arial, Helvetica, sans-serif;
+                                font-size: 14px;
+                                line-height: 1.25;
+                            }
+                            .payment-ticket .pos-receipt-right-align {
+                                display: flex;
+                                float: right;
+                            }
+                            .payment-ticket .pos-receipt-center-align {
+                                text-align: center;
+                            }
+                            .payment-ticket .pos-receipt-logo {
+                                display: block;
+                                margin: 0 auto;
+                                width: 50%;
+                            }
+                            .payment-ticket .pos-receipt-contact {
+                                overflow-wrap: anywhere;
+                                text-align: center;
+                                font-size: 75%;
+                            }
+                            .payment-ticket .company-name {
+                                font-weight: 700;
+                            }
+                            .payment-ticket .pos-receipt-order-data {
+                                overflow-wrap: anywhere;
+                                text-align: center;
+                                font-size: 75%;
+                            }
+                            .payment-ticket .pos-receipt-title {
+                                font-weight: 700;
+                                font-size: 125%;
+                                text-align: center;
+                            }
+                            .payment-ticket .pos-receipt-amount {
+                                align-items: baseline;
+                                display: flex;
+                                gap: 8px;
+                                justify-content: space-between;
+                                min-height: 20px;
+                                padding-left: 0;
+                                font-size: 125%;
+                                font-weight: 700;
+                            }
+                            .payment-ticket .pos-receipt-amount .pos-receipt-right-align {
+                                display: block;
+                                float: none;
+                                margin-left: auto;
+                            }
+                            .payment-ticket .payment-ticket-line {
+                                display: flex;
+                                gap: 8px;
+                                justify-content: space-between;
+                                margin: 4px 0;
+                            }
+                            .payment-ticket .payment-ticket-line .value {
+                                margin-left: auto;
+                                overflow-wrap: anywhere;
+                                text-align: right;
+                            }
+                            .payment-ticket .payment-ticket-documents {
+                                margin-top: 4px;
+                                text-align: left;
+                                font-size: 75%;
+                            }
+                            .payment-ticket .payment-ticket-document {
+                                display: flex;
+                                justify-content: space-between;
+                                gap: 8px;
+                                margin: 3px 0;
+                            }
+                            .payment-ticket .payment-ticket-document .value {
+                                margin-left: auto;
+                                text-align: right;
+                            }
+                            .payment-ticket .muted {
+                                color: #555;
+                            }
+                        </style>
+
+                        <div class="pos-receipt">
+                            <img
+                                t-if="company.logo"
+                                class="pos-receipt-logo"
+                                t-att-src="image_data_uri(company.logo)"
+                                alt="Logo"/>
+                            <div class="pos-receipt-contact">
+                                <div class="company-name" t-esc="company.name"/>
+                                <div
+                                    t-if="company.partner_id.contact_address"
+                                    t-esc="company.partner_id.contact_address"/>
+                                <div t-if="company.phone">Tel: <t t-esc="company.phone"/></div>
+                                <div t-if="company.vat">RFC: <t t-esc="company.vat"/></div>
+                                <div t-if="company.email" t-esc="company.email"/>
+                            </div>
+
+                            <br/>
+                            <div class="pos-receipt-center-align">--------------------------------</div>
+                            <br/>
+                            <div class="pos-receipt-title">RECIBO DE PAGO</div>
+                            <div class="pos-receipt-order-data muted">Comprobante interno</div>
+                            <div class="pos-receipt-center-align">--------------------------------</div>
+
+                            <div class="payment-ticket-line">
+                                <span>Folio</span>
+                                <span class="value" t-esc="o.name"/>
+                            </div>
+                            <div class="payment-ticket-line">
+                                <span>Fecha</span>
+                                <span class="value" t-field="o.date" t-options="{'widget': 'date'}"/>
+                            </div>
+                            <div t-if="o.partner_id" class="payment-ticket-line">
+                                <span>Cliente</span>
+                                <span class="value" t-esc="o.partner_id.name"/>
+                            </div>
+                            <div t-if="o.partner_id.vat" class="payment-ticket-line">
+                                <span>RFC</span>
+                                <span class="value" t-esc="o.partner_id.vat"/>
+                            </div>
+
+                            <br/>
+                            <div class="pos-receipt-center-align">--------------------------------</div>
+                            <br/>
+                            <div class="pos-receipt-amount">
+                                TOTAL
+                                <span
+                                    class="pos-receipt-right-align"
+                                    t-field="o.amount"
+                                    t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                            </div>
+                            <div class="payment-ticket-line">
+                                <span>Método</span>
+                                <span class="value" t-esc="o.payment_method_line_id.name or 'Manual'"/>
+                            </div>
+                            <div class="payment-ticket-line">
+                                <span>Diario</span>
+                                <span class="value" t-esc="o.journal_id.name"/>
+                            </div>
+                            <div t-if="o.ref or o.payment_reference" class="payment-ticket-line">
+                                <span>Referencia</span>
+                                <span class="value" t-esc="o.ref or o.payment_reference"/>
+                            </div>
+
+                            <t t-if="documents">
+                                <br/>
+                                <div class="pos-receipt-center-align">--------------------------------</div>
+                                <div class="payment-ticket-documents">
+                                    <div class="company-name">DOCUMENTOS APLICADOS</div>
+                                    <div
+                                        t-foreach="documents"
+                                        t-as="document"
+                                        class="payment-ticket-document">
+                                        <span t-esc="document.name"/>
+                                        <span class="value">Aplicado</span>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <br/>
+                            <div class="pos-receipt-center-align">--------------------------------</div>
+                            <br/>
+                            <div class="pos-receipt-center-align">
+                                Gracias por su pago
+                                <br/>
+                                <br/>
+                                <span class="muted">Conserve este comprobante</span>
+                            </div>
+                            <br/>
+                            <div class="pos-receipt-order-data">
+                                <p>Powered by Odoo</p>
+                                <div t-esc="o.name"/>
+                                <div t-field="o.date" t-options="{'widget': 'date'}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

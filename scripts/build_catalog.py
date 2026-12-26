@@ -1,0 +1,1234 @@
+#!/usr/bin/env python3
+"""Genera data/modules.json y data/modules.js para el portal estático de documentación Odoo 17 CE."""
+
+from __future__ import annotations
+
+import ast
+import csv
+import xml.etree.ElementTree as ET
+import json
+import pathlib
+import re
+from datetime import datetime, timezone
+from typing import Any
+
+ADDONS_ROOT = pathlib.Path(
+    "/home/itadmin/Escritorio/Arsenio_Odoo17/dev-hp-20261209/custom-addons"
+)
+OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "data"
+
+AUTHOR = "Julio César Arias Gaytán · JDA Solutions"
+
+CATEGORIES = [
+    {
+        "id": "rrhh",
+        "name": "RR. HH. y Nómina",
+        "description": "Nómina semanal para Odoo Community, control de retardos, vacaciones LFT y biometría ADMS.",
+    },
+    {
+        "id": "pos",
+        "name": "Punto de Venta",
+        "description": "Extensiones operativas, crédito, garantías, devoluciones, sincronización delta y tickets en POS.",
+    },
+    {
+        "id": "inventario",
+        "name": "Inventario y Compras",
+        "description": "Conteo físico ciego, etiquetas masivas, importación desde Excel, UoM por proveedor y recepciones.",
+    },
+    {
+        "id": "ventas",
+        "name": "Ventas y Facturación",
+        "description": "Reglas de listas de precios, tickets de pago desde facturación y formatos compactos de cotización.",
+    },
+    {
+        "id": "iot",
+        "name": "IoT e Impresión",
+        "description": "Gestión de IoT Boxes para Odoo Community y puentes de impresión para POS y Ventas.",
+    },
+]
+
+# 35 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
+MODULE_PLAN: list[tuple[str, str, bool]] = [
+    # RR. HH. y Nómina (2)
+    ("hr_pago_horas", "rrhh", True),
+    ("hr_zk_adms", "rrhh", True),
+    # Punto de Venta (19)
+    ("pos_abonos_cuenta_cliente", "pos", True),
+    ("pos_encargos", "pos", True),
+    ("pos_apartados", "pos", False),
+    ("pos_garantias_piezas", "pos", False),
+    ("pos_vales_de_devolucion", "pos", False),
+    ("pos_origin_cashier", "pos", False),
+    ("pos_origin_cashier_dashboard", "pos", False),
+    ("pos_customer_signature", "pos", False),
+    ("pos_reemplazos_autorizados", "pos", False),
+    ("pos_ticketless_exchange", "pos", False),
+    ("pos_local_order_save", "pos", False),
+    ("pos_product_delta_sync", "pos", False),
+    ("pos_package_sale", "pos", False),
+    ("pos_quotation_receipt", "pos", False),
+    ("pos_compact_receipt", "pos", False),
+    ("pos_send_confirm_receipt", "pos", False),
+    ("pos_associated_product", "pos", False),
+    ("pos_associated_service", "pos", False),
+    ("pos_multiple_barcodes_search", "pos", False),
+    # Inventario y Compras (6)
+    ("pos_inventario_inicial", "inventario", True),
+    ("label_mass_print", "inventario", False),
+    ("purchase_order_line_excel_import", "inventario", False),
+    ("purchase_supplier_uom", "inventario", False),
+    ("stock_receipt_purchase_price", "inventario", False),
+    ("stock_receipt_review", "inventario", False),
+    # Ventas y Facturación (5)
+    ("account_payment_pos_ticket", "ventas", False),
+    ("minimum_pricelist_rule", "ventas", False),
+    ("product_pricelist_brand_rule", "ventas", False),
+    ("sale_quotation_direct_pdf", "ventas", False),
+    ("sale_report_compact", "ventas", False),
+    # IoT e Impresión (3)
+    ("community_iot_box", "iot", True),
+    ("pos_community_iot", "iot", False),
+    ("sale_community_iot_bridge", "iot", False),
+]
+
+# Contenido editorial curado y neutralizado en español
+EDITORIAL: dict[str, dict[str, Any]] = {
+    "hr_pago_horas": {
+        "title": "Nómina Semanal por Horas y Retardos",
+        "tagline": "Suite completa de nómina semanal para Odoo 17 Community con LFT, retardos, fondo común, vacaciones, aguinaldo y tickets de 58 mm.",
+        "overview": [
+            "Implementa una aplicación de nómina semanal completa para Odoo 17 Community sin depender de Enterprise. Centraliza la generación y recálculo de recibos desde un tablero semanal cronológico de lunes a domingo, integrando asistencias biométricas, tiempo personal, días festivos y deducciones por préstamos o compras a cuenta provenientes del Punto de Venta.",
+            "Separa el horario contratado del empleado de las horas laborales estándar de Odoo, admite vigencias temporales por fecha y aplica reglas configurables de horas pagables por día (por ejemplo, jornadas dominicales reducidas pagadas a horas completas). Para entornos multiusuario, garantiza integridad contable mediante inmutabilidad de recibos pagados/cancelados y una restricción de exclusión en PostgreSQL (btree_gist) que impide pagos traslapados simultáneos.",
+            "Incluye fondo común proporcional de retardos con redondeo por resto mayor, cálculo automático de vacaciones conforme a la Ley Federal del Trabajo (Art. 76 y Art. 77), conciliación automática cuando el empleado asiste en un día con vacaciones aprobadas, aguinaldo con ticket térmico y bonos o deducciones programadas."
+        ],
+        "highlights": [
+            "Hub semanal con recálculo masivo, desglose Lun → Dom, pago anticipado y detección de jornada corrida.",
+            "Reglas configurables de retardos (tolerancia, monto fijo, descuento por hora o porcentaje del día) con justificación manual.",
+            "Fondo común mensual repartido proporcionalmente solo sobre horas trabajadas reales, con botón de reversión antes del cobro.",
+            "Vacaciones LFT (Art. 76 fijos y Art. 77 discontinuos), prima vacacional configurable y devolución automática si hay checada.",
+            "Días festivos automáticos por contrato o con asistente de confirmación por semana sin alterar festivos globales.",
+            "Integración segura con abonos y préstamos de POS validando titularidad, empresa y saldo en servidor.",
+            "Tickets PDF térmicos de 58 mm para nómina y aguinaldo con saldos actualizados y días de vacaciones restantes."
+        ],
+        "usage_steps": [
+            "Asegurar que la base PostgreSQL disponga de la extensión btree_gist e instalar hr_pago_horas junto con sus dependencias (hr_attendance, hr_holidays, hr_zk_adms y pos_abonos_cuenta_cliente).",
+            "Configurar en Nómina › Configuración las reglas de horas pagables por día, la escala de retardos, los parámetros de vacaciones LFT y los días festivos.",
+            "Asignar a cada empleado su horario contratado (y vigencias temporales si aplica), tarifa por hora y, opcionalmente, bonos o deducciones programadas.",
+            "Abrir Nómina › Nómina semanal, crear o seleccionar la semana y ejecutar Cargar / Recalcular semana para generar los recibos en borrador.",
+            "Usar el menú rápido de fila (⋮) para aplicar festivos, vacaciones de día completo o medio día, o justificar retardos antes de confirmar el pago.",
+            "Confirmar el pago del recibo para aplicar abonos de forma idempotente, bloquear modificaciones históricas e imprimir el ticket de 58 mm."
+        ],
+        "deploy_notes": "Requiere la extensión PostgreSQL btree_gist para la restricción de no traslape en recibos pagados (hr_pago_empleado_no_overlap_paid). En entornos con pos_abonos_cuenta_cliente, actualizar siempre junto con pos_origin_cashier.",
+        "architecture": {
+            "nodes": [
+                {"id": "zk", "label": "Asistencias ADMS", "sub": "hr_zk_adms", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "vac", "label": "Vacaciones LFT", "sub": "hr.leave", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "pos", "label": "Préstamos / Abonos", "sub": "pos.customer.account", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "hub", "label": "Nómina Semanal", "sub": "hr.nomina.semana", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "rec", "label": "Recibo de Pago", "sub": "hr.pago.empleado", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "panes", "label": "Fondo Común", "sub": "hr.panes.corte", "col": 2, "row": 2, "tone": "teal"},
+                {"id": "pdf", "label": "Ticket 58 mm", "sub": "PDF QWeb / Aguinaldo", "col": 3, "row": 1, "tone": "neutral"},
+            ],
+            "edges": [
+                ["zk", "hub"], ["vac", "hub"], ["pos", "rec"],
+                ["hub", "rec"], ["hub", "panes"], ["rec", "pdf"], ["panes", "pdf"]
+            ]
+        }
+    },
+    "hr_zk_adms": {
+        "title": "ZKTeco ADMS Asistencia Biométrica",
+        "tagline": "Recepción en tiempo real de checadas biométricas ZKTeco por protocolo ADMS Push y vistas legibles de Asistencias.",
+        "overview": [
+            "Integra relojes checadores ZKTeco compatibles con protocolo ADMS Push directamente contra Odoo 17 sin agentes intermedios ni descargas manuales por USB. Expone los endpoints HTTP /iclock/cdata, /iclock/getrequest, /iclock/devicecmd y /iclock/ping para recibir marcajes, entregar comandos en cola y monitorear telemetría.",
+            "Procesa los eventos de forma idempotente hacia hr.attendance, evitando registros duplicados incluso ante reenvíos de red o reconexiones del dispositivo. Calcula la duración total de la jornada sin descontar automáticamente horas de comida y protege la actualización concurrente de telemetría del reloj mediante bloqueo no bloqueante en PostgreSQL.",
+            "Mejora la experiencia operativa de Recursos Humanos con un selector de empleado filtrado a usuarios pendientes por vincular (excluyendo PIN vacíos), formato de fecha/hora legible mediante un widget OWL y un tablero Kanban de asistencias con horas del día y filtro de semana actual."
+        ],
+        "highlights": [
+            "Endpoints ADMS Push nativos en Odoo (/iclock/cdata, getrequest, devicecmd, ping).",
+            "Sincronización idempotente de checadas hacia hr.attendance con tolerancia a reintentos.",
+            "Bitácora auditable de eventos (zk.attendance.log), catálogo de dispositivos y cola de comandos remotos.",
+            "Mapeo de empleados filtrado a usuarios libres e identificados del checador.",
+            "Widget OWL readable_datetime_field y tablero Kanban con horas del día y filtro semanal.",
+            "Actualización segura de telemetría bajo concurrencia (FOR UPDATE SKIP LOCKED)."
+        ],
+        "usage_steps": [
+            "Instalar hr_zk_adms y configurar la URL de servidor ADMS en el reloj biométrico apuntando a la instancia Odoo (puerto y ruta /iclock/cdata).",
+            "Verificar que el dispositivo aparezca en Asistencias › Dispositivos ZKTeco con estado activo y última conexión actualizada.",
+            "Sincronizar o recibir el listado de usuarios del checador en zk.device.user.",
+            "Asignar cada empleado en su ficha seleccionando únicamente el usuario pendiente correspondiente.",
+            "Supervisar marcajes entrantes en la bitácora y revisar jornadas desde el tablero Kanban de Asistencias."
+        ],
+        "deploy_notes": "Los endpoints /iclock/* deben ser accesibles desde la red donde opera el reloj biométrico. Configure los permisos de lectura mínimos para RR. HH. si vincula empleados sin administrar dispositivos.",
+        "architecture": {
+            "nodes": [
+                {"id": "dev", "label": "Reloj ZKTeco", "sub": "ADMS Push HTTP", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "ctrl", "label": "Controlador ADMS", "sub": "/iclock/cdata", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "log", "label": "Bitácora Raw", "sub": "zk.attendance.log", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "map", "label": "Mapeo PIN", "sub": "zk.device.user", "col": 2, "row": 2, "tone": "neutral"},
+                {"id": "att", "label": "Asistencias", "sub": "hr.attendance", "col": 3, "row": 0, "tone": "teal"},
+                {"id": "ui", "label": "Kanban OWL", "sub": "Semana / Horas", "col": 3, "row": 2, "tone": "neutral"},
+            ],
+            "edges": [
+                ["dev", "ctrl"], ["ctrl", "log"], ["ctrl", "map"],
+                ["log", "att"], ["map", "att"], ["att", "ui"]
+            ]
+        }
+    },
+    "pos_abonos_cuenta_cliente": {
+        "title": "Abonos y Préstamos en Cuenta de Cliente",
+        "tagline": "Control de cuentas por cobrar, préstamos y abonos parciales o totales integrados entre Punto de Venta y Nómina.",
+        "overview": [
+            "Permite administrar saldos pendientes por cliente directamente desde el Punto de Venta y desde el backend, soportando tanto ventas de productos a cuenta como préstamos con cuota sugerida. Cada cuenta mantiene trazabilidad completa de movimientos, origen, empresa y titular.",
+            "En la caja POS los cajeros pueden localizar rápidamente al cliente o préstamo, recibir abonos parciales o liquidar el saldo total y emitir comprobante inmediato. Todas las aplicaciones de pago validan saldo disponible en servidor para impedir sobreabonos incluso ante operaciones simultáneas desde POS y Nómina.",
+            "Incluye vistas filtradas para gestión de cuentas de empleados, facilitando su integración directa con recibos de nómina semanal donde los abonos se precargan y aplican de forma idempotente al confirmar el pago."
+        ],
+        "highlights": [
+            "Soporte unificado para cuentas por venta a crédito y préstamos con cuota de abono sugerida.",
+            "Búsqueda y registro ágil de abonos parciales o totales desde la interfaz del Punto de Venta.",
+            "Validación transaccional en servidor contra saldos negativos, sobreabonos y concurrencia POS/Nómina.",
+            "Integración nativa con pos_origin_cashier para atribución del cajero o vendedor de origen.",
+            "Vistas dedicadas para cuentas de empleados reutilizadas por el módulo de nómina."
+        ],
+        "usage_steps": [
+            "Instalar o actualizar pos_abonos_cuenta_cliente siempre junto con pos_origin_cashier.",
+            "Habilitar el método de pago y permisos correspondientes en la configuración del Punto de Venta.",
+            "Registrar ventas a cuenta o crear préstamos desde el menú de Cuentas de cliente especificando titular y cuota sugerida.",
+            "Recibir abonos desde la caja POS o vincularlos a recibos de nómina semanal.",
+            "Consultar el historial de movimientos y saldo restante en la ficha de la cuenta o en los reportes."
+        ],
+        "deploy_notes": "Acoplamiento obligatorio: siempre que se actualice pos_abonos_cuenta_cliente, debe actualizarse en conjunto con pos_origin_cashier (nunca de forma aislada).",
+        "architecture": {
+            "nodes": [
+                {"id": "pos", "label": "Caja POS", "sub": "Abonos / Crédito", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "nom", "label": "Nómina Semanal", "sub": "Descuento nómina", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "acc", "label": "Cuenta Cliente", "sub": "pos.customer.account", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "mov", "label": "Movimientos", "sub": "Validación atómica", "col": 2, "row": 1, "tone": "teal"},
+                {"id": "rep", "label": "Saldo / Ticket", "sub": "Comprobante", "col": 3, "row": 1, "tone": "neutral"},
+            ],
+            "edges": [
+                ["pos", "acc"], ["nom", "acc"], ["acc", "mov"], ["mov", "rep"]
+            ]
+        }
+    },
+    "pos_encargos": {
+        "title": "POS Encargos de Productos",
+        "tagline": "Gestión completa de encargos de productos no catalogados desde Punto de Venta con anticipo, seguimiento y entrega.",
+        "overview": [
+            "Resuelve el flujo de solicitud de artículos que no están dados de alta o no tienen existencia inmediata en mostrador. Desde la propia sesión POS el vendedor levanta el encargo, captura la descripción del producto, datos del cliente y monto de anticipo.",
+            "En backend el módulo proporciona seguimiento por estados desde la solicitud hasta la recepción de mercancía, notificación o cierre y liquidación final en caja, conservando en todo momento la relación con la orden de venta y el cajero de origen.",
+            "Cuenta con pruebas automatizadas para validar transiciones, permisos y coherencia de importes entre anticipos y saldo final."
+        ],
+        "highlights": [
+            "Alta rápida de encargos de artículos no catalogados directamente dentro de la interfaz POS.",
+            "Control de anticipos, saldo pendiente y liquidación al momento de la entrega.",
+            "Seguimiento estructurado por estados operativos desde solicitud hasta entregado/cancelado.",
+            "Trazabilidad de vendedor de origen, cliente y tickets emitidos en cada fase."
+        ],
+        "usage_steps": [
+            "Instalar pos_encargos y configurar las opciones de encargos en los ajustes del Punto de Venta.",
+            "Desde la pantalla del POS, abrir la acción de Encargos para registrar artículo, cliente y anticipo.",
+            "Dar seguimiento al pedido en backend conforme se gestiona la compra o llegada del producto.",
+            "Al recibir el artículo, liquidar el saldo restante desde el POS y marcar el encargo como entregado."
+        ],
+        "architecture": {
+            "nodes": [
+                {"id": "ui", "label": "Pantalla POS", "sub": "Captura encargo", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "ord", "label": "Registro Encargo", "sub": "Anticipo / Estado", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "buy", "label": "Gestión / Arribo", "sub": "Backend Odoo", "col": 2, "row": 1, "tone": "teal"},
+                {"id": "end", "label": "Entrega en Caja", "sub": "Liquidación saldo", "col": 3, "row": 1, "tone": "neutral"},
+            ],
+            "edges": [["ui", "ord"], ["ord", "buy"], ["buy", "end"]]
+        }
+    },
+    "pos_inventario_inicial": {
+        "title": "Inventario Inicial Ciego",
+        "tagline": "Sesiones trazables de conteo físico ciego con roles, zonas, lotes de escaneo, verificación y aplicación auditada a stock.",
+        "overview": [
+            "Proporciona un motor completo de conteo físico ciego dentro de Inventario para arranques de almacén o auditorías periódicas sin sesgar al personal con las cantidades teóricas del sistema. Organiza el trabajo en sesiones, zonas, ubicaciones y lotes de captura.",
+            "Separando claramente los perfiles de capturista y verificador, permite registrar conteos múltiples, detectar discrepancias automáticamente, solicitar reconteos específicos y aprobar el ajuste final antes de impactar las existencias reales en stock.quant.",
+            "Incorpora una suite extensa de pruebas automatizadas y vistas operativas ágiles para grandes volúmenes de SKU, incluyendo historial de incidencias y métricas de avance por sesión."
+        ],
+        "highlights": [
+            "Conteo físico ciego real: oculta existencias teóricas a los operadores durante la captura.",
+            "Estructura por sesiones, zonas, asignaciones y lotes con soporte para reconteos.",
+            "Flujo de revisión y aprobación con trazabilidad completa de diferencias antes de aplicar ajustes.",
+            "Aplicación controlada y auditable sobre cantidades de inventario en Odoo.",
+            "Extensa cobertura de pruebas automatizadas en backend."
+        ],
+        "usage_steps": [
+            "Instalar pos_inventario_inicial y asignar los grupos de seguridad de capturista, supervisor o aprobador.",
+            "Crear una sesión de inventario ciego seleccionando almacén, ubicaciones o alcance de productos.",
+            "Abrir la sesión y asignar zonas o lotes de conteo al equipo operativo.",
+            "Registrar conteos físicos desde las vistas de captura sin exponer stock teórico.",
+            "Revisar discrepancias, ejecutar reconteos necesarios y aprobar la aplicación final de existencias."
+        ],
+        "architecture": {
+            "nodes": [
+                {"id": "ses", "label": "Sesión Ciega", "sub": "Alcance / Zonas", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "cap", "label": "Captura Física", "sub": "Sin stock teórico", "col": 1, "row": 0, "tone": "primary"},
+                {"id": "rec", "label": "Reconteos", "sub": "Resolución diff", "col": 1, "row": 2, "tone": "neutral"},
+                {"id": "rev", "label": "Revisión / Aprob.", "sub": "Auditoría", "col": 2, "row": 1, "tone": "teal"},
+                {"id": "stk", "label": "Ajuste Stock", "sub": "stock.quant", "col": 3, "row": 1, "tone": "neutral"},
+            ],
+            "edges": [["ses", "cap"], ["cap", "rev"], ["rev", "rec"], ["rec", "rev"], ["rev", "stk"]]
+        }
+    },
+    "community_iot_box": {
+        "title": "IoT Box Community",
+        "tagline": "Gestión de IoT Boxes, dispositivos y cola de trabajos de impresión para Odoo 17 Community.",
+        "overview": [
+            "Ofrece una capa de integración de dispositivos e impresión silenciosa para Odoo 17 Community, permitiendo registrar estaciones IoT, monitorear su disponibilidad y encolar trabajos de impresión remota sin requerir la suscripción Enterprise de IoT.",
+            "Expone una arquitectura extensible mediante puentes específicos para Punto de Venta (pos_community_iot) y Ventas (sale_community_iot_bridge), centralizando la configuración de impresoras, formatos y trazabilidad de cada trabajo enviado.",
+            "Permite diagnosticar rápidamente trabajos fallidos, pendientes o completados desde el panel administrativo con registros de estado claros."
+        ],
+        "highlights": [
+            "Registro centralizado de IoT Boxes y dispositivos conectados en Odoo 17 Community.",
+            "Cola persistente de trabajos de impresión con estados y trazabilidad de errores.",
+            "Arquitectura modular consumida por puentes de Punto de Venta y Ventas.",
+            "Gestión de permisos y configuración por dispositivo desde backend."
+        ],
+        "usage_steps": [
+            "Instalar community_iot_box en Odoo 17 Community.",
+            "Dar de alta la estación IoT y registrar las impresoras o dispositivos disponibles.",
+            "Instalar el puente correspondiente (pos_community_iot o sale_community_iot_bridge) según el flujo requerido.",
+            "Enviar una prueba de impresión y supervisar el estado del trabajo en la cola."
+        ],
+        "architecture": {
+            "nodes": [
+                {"id": "pos", "label": "Puente POS", "sub": "pos_community_iot", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "sale", "label": "Puente Ventas", "sub": "sale_community_iot", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "hub", "label": "IoT Box Community", "sub": "Cola de trabajos", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "dev", "label": "Dispositivo IoT", "sub": "Estado / Reintento", "col": 2, "row": 1, "tone": "teal"},
+                {"id": "prt", "label": "Impresora Red", "sub": "Térmica / Láser", "col": 3, "row": 1, "tone": "neutral"},
+            ],
+            "edges": [["pos", "hub"], ["sale", "hub"], ["hub", "dev"], ["dev", "prt"]]
+        }
+    },
+    # Punto de Venta (17 adicionales)
+    "pos_apartados": {
+        "title": "POS Apartados",
+        "tagline": "Gestión de apartados en Punto de Venta con reserva, abonos y entrega sin crear clientes temporales.",
+        "overview": [
+            "Permite reservar mercancía mediante apartados desde la interfaz POS registrando los datos de contacto directamente en el apartado sin saturar el catálogo de contactos con clientes temporales.",
+            "Controla vigencia, abonos parciales, liberación de mercancía en caso de cancelación y liquidación final en caja."
+        ],
+        "highlights": [
+            "Flujo completo de apartado sin contaminar la tabla res.partner.",
+            "Registro de abonos parciales y saldo pendiente por apartado.",
+            "Seguimiento de entregas, vencimientos y cancelaciones."
+        ],
+        "usage_steps": [
+            "Instalar pos_apartados y habilitar la opción en la configuración del POS.",
+            "Crear un apartado desde el carrito indicando referencia del cliente y abono inicial.",
+            "Gestionar abonos posteriores o liquidar y entregar desde la misma pantalla."
+        ]
+    },
+    "pos_garantias_piezas": {
+        "title": "POS Garantías de Productos",
+        "tagline": "Registro, seguimiento y resolución de garantías y reclamaciones directamente desde Punto de Venta.",
+        "overview": [
+            "Facilita el control de garantías vinculadas a ventas de mostrador, permitiendo iniciar reclamaciones desde la sesión POS o el backend, adjuntar evidencia y registrar la resolución final.",
+            "Mantiene historial trazable por ticket, producto, cliente y responsable para reducir pérdidas y agilizar la atención postventa."
+        ],
+        "highlights": [
+            "Alta y consulta de reclamaciones de garantía desde el Punto de Venta.",
+            "Estados operativos claros desde recepción hasta reposición, reparación o rechazo.",
+            "Trazabilidad contra orden de venta original y cliente."
+        ],
+        "usage_steps": [
+            "Instalar pos_garantias_piezas y definir políticas/estados de garantía.",
+            "Registrar una reclamación vinculando el ticket o producto correspondiente.",
+            "Dar seguimiento técnico y documentar el cierre de la garantía."
+        ]
+    },
+    "pos_vales_de_devolucion": {
+        "title": "POS Vales de Devolución",
+        "tagline": "Emisión y canje de vales de devolución con saldo reutilizable y código de barras imprimible.",
+        "overview": [
+            "Genera vales de crédito con código de barras único al procesar devoluciones en Punto de Venta. El saldo puede utilizarse en una o varias compras posteriores hasta agotarse.",
+            "Incluye validación en servidor contra reutilización indebida o montos superiores al disponible."
+        ],
+        "highlights": [
+            "Emisión automática de vale con código de barras imprimible en ticket.",
+            "Canje parcial o total en múltiples órdenes POS manteniendo saldo restante.",
+            "Control de vigencia, estado y auditoría de movimientos por vale."
+        ],
+        "usage_steps": [
+            "Instalar pos_vales_de_devolucion y configurar el método de pago para canje.",
+            "Al emitir una devolución, generar e imprimir el vale con código de barras.",
+            "Escanear el vale en futuras compras para descontar total o parcialmente su saldo."
+        ]
+    },
+    "pos_origin_cashier": {
+        "title": "POS Cajero / Vendedor de Origen",
+        "tagline": "Conserva el empleado o cajero que originó la orden al transferirla a caja para su cobro.",
+        "overview": [
+            "Registra el vendedor o cajero de origen cuando un pedido se prepara en mostrador y se envía a otro punto para cobro, evitando que la atribución se pierda al cambiar de usuario.",
+            "Sirve como base para tableros de productividad y para módulos dependientes como pos_abonos_cuenta_cliente."
+        ],
+        "highlights": [
+            "Preserva la autoría original de la orden POS durante el flujo enviar-a-caja.",
+            "Expone el vendedor de origen en vistas backend y recibos.",
+            "Módulo base de atribución requerido por otros complementos POS."
+        ],
+        "usage_steps": [
+            "Instalar pos_origin_cashier (actualizar junto con pos_abonos_cuenta_cliente cuando ambos estén activos).",
+            "Validar que las órdenes enviadas a caja conserven el empleado de origen en backend."
+        ]
+    },
+    "pos_origin_cashier_dashboard": {
+        "title": "Dashboard de Productividad POS",
+        "tagline": "Tablero de ventas y desempeño por vendedor o cajero de origen en Punto de Venta.",
+        "overview": [
+            "Explota la información registrada por pos_origin_cashier para ofrecer indicadores claros de ventas, volumen de tickets y productividad por colaborador y periodo.",
+            "Facilita el seguimiento comercial diario sin necesidad de exportar datos a hojas de cálculo."
+        ],
+        "highlights": [
+            "Resumen visual de ventas y operaciones agrupado por vendedor de origen.",
+            "Filtros dinámicos por fecha, sesión y punto de venta.",
+            "Integración directa con los datos de pos_origin_cashier."
+        ],
+        "usage_steps": [
+            "Instalar pos_origin_cashier_dashboard (requiere pos_origin_cashier).",
+            "Acceder al tablero desde el menú de Punto de Venta para consultar métricas."
+        ]
+    },
+    "pos_customer_signature": {
+        "title": "Firma de Cliente en POS",
+        "tagline": "Captura digital de firma del cliente en órdenes POS de crédito/pago posterior y facturas.",
+        "overview": [
+            "Permite capturar y almacenar la firma del cliente directamente en pantalla cuando la venta se liquida bajo modalidad de pago posterior o requiere conformidad física.",
+            "La firma queda ligada a la orden y disponible para consulta o impresión en comprobantes."
+        ],
+        "highlights": [
+            "Pad de firma digital integrado en el flujo de cobro del POS.",
+            "Almacenamiento asociado a la orden POS para respaldo y auditoría.",
+            "Soporte en impresión de comprobantes y facturas vinculadas."
+        ],
+        "usage_steps": [
+            "Instalar pos_customer_signature y habilitar la captura para métodos de pago seleccionados.",
+            "Solicitar la firma en pantalla al validar la orden y verificarla en backend."
+        ]
+    },
+    "pos_reemplazos_autorizados": {
+        "title": "Reemplazos Autorizados POS",
+        "tagline": "Entrega controlada de productos de reemplazo a precio cero con autorización mediante PIN.",
+        "overview": [
+            "Permite registrar salidas de mercancía en reemplazo a precio cero únicamente cuando un supervisor aprueba la operación con su PIN personal.",
+            "Documenta motivo, autorizador, producto y cliente para mantener control de inventario y auditoría."
+        ],
+        "highlights": [
+            "Bloqueo de entregas a precio cero sin autorización por PIN.",
+            "Registro del responsable autorizador y motivo de la operación.",
+            "Impacto correcto en inventario y trazabilidad en el historial del POS."
+        ],
+        "usage_steps": [
+            "Instalar pos_reemplazos_autorizados y configurar usuarios autorizadores con PIN.",
+            "Seleccionar la acción de reemplazo en POS, ingresar el PIN y confirmar el motivo."
+        ]
+    },
+    "pos_ticketless_exchange": {
+        "title": "Intercambios sin Ticket POS",
+        "tagline": "Registro auditable de intercambios de mercancía sin ticket original con trazabilidad de cajero.",
+        "overview": [
+            "Estandariza el proceso operativo cuando un cliente solicita un intercambio sin presentar comprobante previo, preservando el cajero de origen y las condiciones aplicadas.",
+            "Evita ajustes manuales fuera de sistema y mantiene visibilidad completa para supervisión."
+        ],
+        "highlights": [
+            "Flujo guiado de intercambio sin depender de una orden POS previa.",
+            "Trazabilidad de vendedor/cajero de origen y diferencia de importe.",
+            "Registro consultable desde backend para control de merma y atención."
+        ],
+        "usage_steps": [
+            "Instalar pos_ticketless_exchange.",
+            "Desde la sesión POS ejecutar el flujo de intercambio registrando producto entrante, saliente y motivo."
+        ]
+    },
+    "pos_local_order_save": {
+        "title": "Guardado Local de Órdenes POS",
+        "tagline": "Guarda órdenes pendientes por punto de venta para retomarlas y cobrarlas posteriormente.",
+        "overview": [
+            "Agiliza la atención en mostrador permitiendo estacionar órdenes en curso por PDV y recuperarlas en cualquier momento sin perder líneas, precios ni cliente.",
+            "Reduce filas cuando un cliente necesita verificar un dato o completar su pedido antes de pagar."
+        ],
+        "highlights": [
+            "Guardado y recuperación rápida de órdenes pendientes por caja.",
+            "Preserva líneas, cantidades, cliente y descuentos aplicados.",
+            "Listado claro de órdenes estacionadas listo para cobro inmediato."
+        ],
+        "usage_steps": [
+            "Instalar pos_local_order_save.",
+            "En el POS utilizar Guardar orden para estacionar el carrito y recuperarla desde la lista cuando el cliente regrese."
+        ]
+    },
+    "pos_product_delta_sync": {
+        "title": "Sincronización Delta de Productos POS",
+        "tagline": "Actualiza en caliente productos y listas de precios modificados sin recargar la sesión POS.",
+        "overview": [
+            "Elimina la necesidad de cerrar y volver a abrir el Punto de Venta cada vez que se ajusta un precio, nombre o código de barras en backend.",
+            "Consulta únicamente los registros modificados desde la última sincronización (delta), reduciendo ancho de banda y tiempos de espera en cajas con catálogos extensos."
+        ],
+        "highlights": [
+            "Sincronización incremental de productos y reglas de listas de precios.",
+            "Actualización en sesión abierta sin interrumpir al cajero ni perder el carrito.",
+            "Optimizado para catálogos grandes en operación continua."
+        ],
+        "usage_steps": [
+            "Instalar pos_product_delta_sync.",
+            "Editar precios o productos en backend y usar o esperar la sincronización incremental en la caja."
+        ]
+    },
+    "pos_package_sale": {
+        "title": "Venta por Paquete en POS",
+        "tagline": "Asistente de cantidades por paquete o caja directamente en las líneas del carrito POS.",
+        "overview": [
+            "Agiliza la venta cuando un artículo se despacha frecuentemente en múltiplos de paquete o caja, calculando automáticamente la cantidad total de unidades en la línea.",
+            "Reduce errores aritméticos en mostrador manteniendo intacto el control de inventario en unidades base."
+        ],
+        "highlights": [
+            "Selector rápido de múltiplos/paquetes por línea de orden POS.",
+            "Conversión automática a unidades base para cobro y descuento de inventario.",
+            "Interfaz ligera compatible con pantallas táctiles."
+        ],
+        "usage_steps": [
+            "Instalar pos_package_sale.",
+            "Usar el asistente de paquete en la línea del producto dentro del carrito POS."
+        ]
+    },
+    "pos_quotation_receipt": {
+        "title": "Ticket de Cotización desde POS",
+        "tagline": "Imprime hojas o tickets de cotización directamente desde el carrito del Punto de Venta.",
+        "overview": [
+            "Permite entregar al cliente un presupuesto impreso con el detalle del carrito actual sin validar la venta ni afectar existencias.",
+            "Ideal para clientes que requieren comparar o autorizar el importe antes de volver a pagar."
+        ],
+        "highlights": [
+            "Generación instantánea de cotización desde el carrito activo del POS.",
+            "No altera inventario, sesión contable ni secuencia de tickets cobrados.",
+            "Formato claro y listo para impresora térmica."
+        ],
+        "usage_steps": [
+            "Instalar pos_quotation_receipt.",
+            "Cargar productos en el carrito POS y presionar el botón de imprimir cotización."
+        ]
+    },
+    "pos_compact_receipt": {
+        "title": "Ticket POS Compacto",
+        "tagline": "Diseño optimizado de recibo POS que reduce tipografía, interlineado y márgenes para ahorrar papel.",
+        "overview": [
+            "Ajusta la maquetación QWeb/CSS del ticket estándar de Odoo para mostrar la misma información en menos centímetros de papel térmico sin sacrificar legibilidad.",
+            "Disminuye el consumo de rollos en puntos de venta de alto volumen."
+        ],
+        "highlights": [
+            "Tipografía, márgenes y espaciado vertical calibrados para papel térmico.",
+            "Mantiene legibles precios, cantidades, totales y datos fiscales básicos.",
+            "No altera la lógica de cálculo ni la estructura de datos de la orden."
+        ],
+        "usage_steps": [
+            "Instalar pos_compact_receipt y actualizar activos del Punto de Venta.",
+            "Imprimir un ticket de prueba para validar márgenes en su impresora térmica."
+        ]
+    },
+    "pos_send_confirm_receipt": {
+        "title": "Botón Enviar con Confirmación en POS",
+        "tagline": "Añade flujo de envío a caja con confirmación explícita y ventana de recibo en POS.",
+        "overview": [
+            "Estandariza el paso entre el vendedor que arma el pedido y la caja encargada de cobrarlo, mostrando una confirmación clara antes de enviar y un popup resumen de recibo.",
+            "Ayuda a evitar envíos accidentales o incompletos en operaciones con varios mostradores."
+        ],
+        "highlights": [
+            "Acción Enviar integrada en la pantalla del Punto de Venta.",
+            "Diálogo de confirmación previo y vista rápida de recibo al completar.",
+            "Facilita flujos colaborativos entre vendedores y cajeros."
+        ],
+        "usage_steps": [
+            "Instalar pos_send_confirm_receipt.",
+            "Armar una orden en POS, pulsar Enviar y confirmar el envío desde el popup."
+        ]
+    },
+    "pos_associated_product": {
+        "title": "Productos Asociados en POS",
+        "tagline": "Sugiere y agrega productos complementarios o accesorios al seleccionar un artículo en POS.",
+        "overview": [
+            "Vincula artículos complementarios en la ficha del producto para que el cajero pueda ofrecerlos o añadirlos al carrito en un solo paso.",
+            "Incrementa el ticket promedio y evita olvidar insumos indispensables en una venta."
+        ],
+        "highlights": [
+            "Configuración de productos asociados desde el catálogo.",
+            "Asistente ágil en POS para agregar complementos al carrito.",
+            "Mantiene independientes las cantidades y precios de cada línea."
+        ],
+        "usage_steps": [
+            "Instalar pos_associated_product y definir artículos asociados en los productos.",
+            "Al agregar el producto principal en POS, seleccionar los complementos deseados."
+        ]
+    },
+    "pos_associated_service": {
+        "title": "Servicios Asociados en POS",
+        "tagline": "Vincula servicios adicionales (instalación, armado, mano de obra) a productos del POS.",
+        "overview": [
+            "Permite ofrecer servicios complementarios asociados a cada artículo directamente al agregarlo a la orden en Punto de Venta.",
+            "Separando el servicio como línea propia facilita comisiones, facturación y análisis de rentabilidad."
+        ],
+        "highlights": [
+            "Asociación de servicios por producto desde backend.",
+            "Selección rápida del servicio en la interfaz POS.",
+            "Contabilización y reporte independiente respecto al producto físico."
+        ],
+        "usage_steps": [
+            "Instalar pos_associated_service y vincular los servicios correspondientes.",
+            "Validar en POS que el servicio aparezca disponible al elegir el producto."
+        ]
+    },
+    "pos_multiple_barcodes_search": {
+        "title": "Búsqueda por Múltiples Códigos de Barras en POS",
+        "tagline": "Amplía el buscador y escáner del POS para encontrar productos por códigos de barras adicionales.",
+        "overview": [
+            "Integra los códigos secundarios del producto en el índice de búsqueda del Punto de Venta, permitiendo escanear o escribir cualquier referencia equivalente de proveedor.",
+            "Evita duplicar productos cuando un mismo artículo cambia de código de empaque o proveedor."
+        ],
+        "highlights": [
+            "Soporte en buscador manual y lector de código de barras en POS.",
+            "Compatible con múltiples equivalencias por producto sin duplicar SKUs.",
+            "Mantiene tiempos de respuesta rápidos en sesiones activas."
+        ],
+        "usage_steps": [
+            "Instalar pos_multiple_barcodes_search y cargar los códigos adicionales en el producto.",
+            "Escanear o buscar cualquiera de los códigos en el Punto de Venta."
+        ]
+    },
+    # Inventario y Compras (5 adicionales)
+    "label_mass_print": {
+        "title": "Impresión Masiva de Etiquetas",
+        "tagline": "Menú dedicado para preparar e imprimir etiquetas de múltiples productos con cantidades individuales.",
+        "overview": [
+            "Simplifica el etiquetado de mercancía recién llegada o reorganizada permitiendo armar una lista con varios productos y definir cuántas etiquetas imprimir de cada uno en una sola pasada.",
+            "Ahorra tiempo frente a la impresión uno por uno desde cada ficha de producto."
+        ],
+        "highlights": [
+            "Asistente/vista dedicada para cargar lotes de productos.",
+            "Control de cantidad exacta de copias por artículo.",
+            "Compatible con los formatos de etiqueta configurados en Odoo."
+        ],
+        "usage_steps": [
+            "Instalar label_mass_print y abrir el menú de impresión masiva en Inventario.",
+            "Agregar los productos con sus cantidades y generar el documento de etiquetas."
+        ]
+    },
+    "purchase_order_line_excel_import": {
+        "title": "Importación de Líneas de Compra desde Excel",
+        "tagline": "Carga masiva de líneas en órdenes de compra desde archivos Excel buscando por código de barras.",
+        "overview": [
+            "Agiliza la captura de pedidos extensos de proveedor permitiendo subir un archivo Excel y emparejar automáticamente cada fila con el producto correspondiente mediante su código de barras.",
+            "Reporta filas no encontradas o con datos inválidos para que el comprador corrija antes de confirmar."
+        ],
+        "highlights": [
+            "Importación directa desde asistente dentro de la orden de compra.",
+            "Búsqueda automática por código de barras evitando errores de captura manual.",
+            "Validación previa de cantidades y códigos no reconocidos."
+        ],
+        "usage_steps": [
+            "Instalar purchase_order_line_excel_import.",
+            "Abrir una orden de compra en borrador, ejecutar Importar desde Excel y seleccionar el archivo."
+        ]
+    },
+    "purchase_supplier_uom": {
+        "title": "Unidad de Medida de Compra por Proveedor",
+        "tagline": "Define unidades de compra específicas por proveedor para cada producto.",
+        "overview": [
+            "Resuelve el escenario en que distintos proveedores venden el mismo artículo en presentaciones diferentes (pieza, caja, paquete o docena), precargando automáticamente la UoM acordada al generar la orden de compra.",
+            "Conserva la conversión exacta hacia la unidad de almacenamiento interna."
+        ],
+        "highlights": [
+            "Configuración de UoM por proveedor dentro de las tarifas de compra del producto.",
+            "Autocompletado de unidad al crear o editar líneas de purchase.order.",
+            "Menor riesgo de errores de cantidad al comparar cotizaciones."
+        ],
+        "usage_steps": [
+            "Instalar purchase_supplier_uom.",
+            "En la pestaña Compras del producto asignar la UoM correspondiente a cada proveedor."
+        ]
+    },
+    "stock_receipt_purchase_price": {
+        "title": "Precio al Público en Recepciones",
+        "tagline": "Muestra el precio de venta al público de forma informativa y de solo lectura en recepciones de almacén.",
+        "overview": [
+            "Ayuda al equipo de almacén a etiquetar o verificar mercancía recién recibida mostrando el precio público vigente directamente en la vista de recepción sin otorgar permisos de modificación.",
+            "Evita consultas repetitivas al área de ventas durante el proceso de entrada."
+        ],
+        "highlights": [
+            "Columna informativa de solo lectura en las líneas de recepción (stock.picking).",
+            "Actualizada dinámicamente desde la ficha del producto.",
+            "Sin riesgo de alterar precios de venta desde perfiles de almacén."
+        ],
+        "usage_steps": [
+            "Instalar stock_receipt_purchase_price.",
+            "Abrir una recepción en Inventario para consultar la columna de precio al público."
+        ]
+    },
+    "stock_receipt_review": {
+        "title": "Revisión Visual de Recepciones",
+        "tagline": "Agiliza la revisión de mercancía entrante y la búsqueda de productos en órdenes de compra.",
+        "overview": [
+            "Incorpora ayudas visuales y mejoras de búsqueda durante la validación de recepciones de compra para confirmar rápidamente artículo, presentación y cantidad esperada frente a la recibida.",
+            "Reduce discrepancias de inventario originadas en ingresos con múltiples referencias similares."
+        ],
+        "highlights": [
+            "Interfaz optimizada para verificación visual en recepciones de almacén.",
+            "Búsqueda mejorada de productos en órdenes de compra vinculadas.",
+            "Integrable con flujos de etiquetado e inventario inicial."
+        ],
+        "usage_steps": [
+            "Instalar stock_receipt_review.",
+            "Validar recepciones utilizando las columnas y herramientas de revisión integradas."
+        ]
+    },
+    # Ventas y Facturación (5)
+    "account_payment_pos_ticket": {
+        "title": "Recibo de Pago Tipo Ticket POS",
+        "tagline": "Imprime un comprobante compacto tipo ticket térmico al registrar pagos desde Facturación.",
+        "overview": [
+            "Permite entregar inmediatamente al cliente un comprobante en formato ticket de 58/80 mm cuando se registra un pago en el módulo de Facturación/Contabilidad.",
+            "Mantiene homogeneidad entre los comprobantes emitidos en caja y los cobros realizados en oficina."
+        ],
+        "highlights": [
+            "Reporte QWeb PDF en formato ticket compacto vinculado a account.payment.",
+            "Incluye datos de pago, fecha, monto, referencia y facturas asociadas.",
+            "Ideal para cobradores o mostradores que atienden abonos desde backend."
+        ],
+        "usage_steps": [
+            "Instalar account_payment_pos_ticket.",
+            "Registrar un pago en Facturación y seleccionar Imprimir ticket de pago."
+        ]
+    },
+    "minimum_pricelist_rule": {
+        "title": "Monto Mínimo para Lista de Precios",
+        "tagline": "Aplica tarifas preferenciales de cliente en POS solo al superar un monto mínimo configurado.",
+        "overview": [
+            "Protege el margen comercial condicionando la activación de listas de precios especiales (por ejemplo mayoreo) a que la orden del Punto de Venta alcance el importe mínimo establecido.",
+            "Si el carrito no cumple el mínimo, mantiene la tarifa pública automáticamente."
+        ],
+        "highlights": [
+            "Umbral mínimo configurable por lista de precios.",
+            "Evaluación automática en tiempo real dentro del carrito POS.",
+            "Sin intervención manual ni cálculos externos por parte del cajero."
+        ],
+        "usage_steps": [
+            "Instalar minimum_pricelist_rule y definir el monto mínimo en la lista de precios.",
+            "Probar en POS órdenes por debajo y por encima del umbral configurado."
+        ]
+    },
+    "product_pricelist_brand_rule": {
+        "title": "Regla de Lista de Precios por Marca",
+        "tagline": "Agrega condición por marca de producto en las reglas de listas de precios de Odoo.",
+        "overview": [
+            "Extiende el motor estándar de product.pricelist.item para aplicar descuentos, márgenes o precios fijos a todos los artículos de una marca específica sin crear decenas de reglas por categoría o SKU.",
+            "Compatible con Ventas y Punto de Venta."
+        ],
+        "highlights": [
+            "Selector de marca en reglas de lista de precios.",
+            "Aplica automáticamente en cálculos de precio de Odoo.",
+            "Reduce drásticamente el mantenimiento de tarifas por fabricante."
+        ],
+        "usage_steps": [
+            "Instalar product_pricelist_brand_rule.",
+            "Crear o editar una regla en una lista de precios seleccionando la marca objetivo."
+        ]
+    },
+    "sale_quotation_direct_pdf": {
+        "title": "Descarga Directa de Cotización PDF",
+        "tagline": "Agrega un botón en el formulario de ventas para descargar el PDF de la cotización en un clic.",
+        "overview": [
+            "Ahorra clics al personal comercial evitando navegar al menú desplegable Imprimir cuando se requiere descargar o compartir rápidamente la cotización en PDF.",
+            "Respeta la configuración de reporte vigente en el pedido o cotización."
+        ],
+        "highlights": [
+            "Acción directa en la barra superior de sale.order.",
+            "Compatible con formatos estándar y compactos de cotización.",
+            "Cero impacto en lógica de negocio o flujos contables."
+        ],
+        "usage_steps": [
+            "Instalar sale_quotation_direct_pdf.",
+            "Abrir cualquier cotización o pedido de venta y usar el botón de descarga directa PDF."
+        ]
+    },
+    "sale_report_compact": {
+        "title": "Reporte de Ventas Compacto",
+        "tagline": "Reduce el espaciado vertical en las líneas PDF de cotizaciones y pedidos de venta manteniendo la tipografía estándar de Odoo.",
+        "overview": [
+            "Hereda la plantilla QWeb sale.report_saleorder_document y agrega un bloque <style> justo antes de la tabla .o_main_table. No crea modelos, campos, ACL, vistas de backend ni lógica de negocio; únicamente compacta el diseño visual al generar el PDF de cotizaciones y pedidos de venta.",
+            "En la versión 17.0.1.0.1 se eliminó el font-size: 18px heredado de 17.0.1.0.0 (que agrandaba el texto y provocaba saltos de línea innecesarios en A4), conservando la tipografía nativa de Odoo 17 con padding vertical de 3 px en filas de producto (4 px en encabezado, secciones, notas y subtotales) y line-height de 1.15.",
+            "En la prueba real de laboratorio sobre Odoo 17 Community (cotización S00001 en A4 a 90 DPI con 12 partidas, 2 secciones, 1 nota y nota final), el reporte estándar genera 2 páginas (la nota final salta a la hoja 2), mientras que con sale_report_compact v17.0.1.0.1 todo el documento cabe en 1 sola página manteniendo todas las columnas en una línea."
+        ],
+        "highlights": [
+            "Herencia QWeb mínima (report/sale_report_templates.xml) sin modificar el ORM ni los datos fiscales.",
+            "Compacta padding vertical a 3 px en filas de producto y 4 px en encabezados, secciones, notas y subtotales.",
+            "Respeta la tipografía estándar de Odoo 17 y fija line-height: 1.15 con vertical-align: top.",
+            "Resultado verificado en A4 (90 DPI): reduce la cotización de muestra S00001 de 2 páginas a 1 página."
+        ],
+        "usage_steps": [
+            "Instala o actualiza sale_report_compact a 17.0.1.0.1 en una base con sale activo.",
+            "Abre una cotización o pedido con varias partidas, secciones y notas para comparar el resultado.",
+            "Descarga el PDF desde Imprimir → Cotización / Pedido y verifica que las columnas queden en una sola línea.",
+            "Comprueba que el bloque Total y la nota final aprovechen mejor la primera página."
+        ],
+        "deploy_notes": "En v17.0.1.0.1 se corrigió el font-size: 18px de v17.0.1.0.0 para conservar la fuente nativa de Odoo 17. Al actualizar desde 17.0.1.0.0, ejecuta -u sale_report_compact. No contiene pruebas automatizadas.",
+        "architecture": {
+            "nodes": [
+                {"id": "tpl", "label": "Plantilla estándar", "sub": "sale.report_saleorder_document", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "css", "label": "sale_report_compact", "sub": "Inyección <style> · 3 px / 1.15", "col": 1, "row": 0, "tone": "primary"},
+                {"id": "pdf", "label": "PDF Cotización", "sub": "wkhtmltopdf · 1 pág. A4", "col": 2, "row": 0, "tone": "teal"}
+            ],
+            "edges": [["tpl", "css"], ["css", "pdf"]]
+        }
+    },
+    # IoT e Impresión (2 adicionales)
+    "pos_community_iot": {
+        "title": "POS Community IoT",
+        "tagline": "Conecta la impresión del Punto de Venta con dispositivos registrados en IoT Box Community.",
+        "overview": [
+            "Este puente enlaza cada punto de venta con una caja IoT. El ticket y el folio tienen destinos y cantidades independientes. Las comandas usan la configuración de cada impresora de preparación.",
+            "El módulo modifica los ajustes del POS y las vistas de lista y formulario de las impresoras. También modifica el servicio de impresión de recibos del navegador. Si el envío del recibo falla, el servicio puede volver a la impresión predeterminada."
+        ],
+        "highlights": [
+            "Envío de recibos desde el POS cuando están habilitados el puente y Auto print ticket.",
+            "Folios con código de barras y copias independientes.",
+            "Envío de comandas y botón de prueba en la impresora de preparación."
+        ],
+        "usage_steps": [
+            "Instala point_of_sale y community_iot_box junto con pos_community_iot. Registra una caja y una impresora activa.",
+            "Abre los ajustes del Punto de Venta y selecciona el establecimiento. En Community IoT Printing elige la caja, los destinos de tickets y folios y al menos una copia de cada uno.",
+            "Activa Auto print ticket para que el servicio de impresión de recibos use Community IoT. Guarda y vuelve a cargar el POS.",
+            "Si usas comandas, asigna una impresora de preparación al punto de venta. Activa Use Community IoT en su ficha y selecciona la caja y el dispositivo.",
+            "Envía una prueba y comprueba los trabajos en IoT Jobs antes de repetir el envío."
+        ]
+    },
+    "sale_community_iot_bridge": {
+        "title": "Ventas Community IoT Bridge",
+        "tagline": "Envía cotizaciones desde Ventas a una impresora estándar conectada a la caja IoT de la compañía.",
+        "overview": [
+            "Este puente sustituye la acción de descarga directa de sale_quotation_direct_pdf por Imprimir cotización PDF en el formulario de venta. El botón se muestra en registros guardados que no están cancelados.",
+            "Odoo genera el PDF del reporte y convierte cada página en una imagen. Por cada página y copia crea un trabajo asociado al documento de venta. La notificación de envío confirma el alta en la cola."
+        ],
+        "highlights": [
+            "Caja, impresora y número de copias por compañía.",
+            "Validación de impresora estándar, cola CUPS y estación en línea.",
+            "Conversión del reporte con pypdfium2 y Pillow."
+        ],
+        "usage_steps": [
+            "Instala sale, community_iot_box, sale_quotation_direct_pdf y sale_community_iot_bridge. Comprueba que el entorno de Odoo tenga pypdfium2 y Pillow.",
+            "En IoT Devices elige una Standard Printer activa con CUPS Printer Name y verifica que su caja esté en línea.",
+            "Para acceder a los ajustes en una instalación mínima, instala la aplicación Ventas (sale_management). En los ajustes de Ventas habilita Community IoT Direct Print para la compañía. Selecciona la caja, la impresora y una o más copias. Guarda los cambios.",
+            "Abre una cotización guardada, pulsa Imprimir cotización PDF y revisa la notificación y los trabajos en IoT Jobs."
+        ]
+    },
+}
+
+# Neutralización estricta de referencias privadas
+REPLACEMENTS = [
+    (re.compile(r"refaccionaria\s+arsenio", re.I), "entorno comercial"),
+    (re.compile(r"refacciones\s+arsenio", re.I), "entorno comercial"),
+    (re.compile(r"arsenio\s+it", re.I), "JDA Solutions"),
+    (re.compile(r"\barsenio\b", re.I), "JDA"),
+    (re.compile(r"\bNYU7262600717\b", re.I), "<SERIAL_RELOJ>"),
+    (re.compile(r"\b192\.168\.\d{1,3}\.\d{1,3}\b"), "<IP_LOCAL>"),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "contacto@jdasolutions.example"),
+]
+
+
+def neutralize(value: Any) -> str:
+    if not value:
+        return ""
+    text = str(value).strip()
+    for pat, repl in REPLACEMENTS:
+        text = pat.sub(repl, text)
+    return text
+
+
+def extract_str_or_list(node: ast.AST) -> list[str]:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [
+            elt.value
+            for elt in node.elts
+            if isinstance(elt, ast.Constant) and isinstance(elt.value, str)
+        ]
+    return []
+
+
+def parse_python_metrics(mod_dir: pathlib.Path) -> dict[str, Any]:
+    models_new: list[dict[str, Any]] = []
+    seen_new: set[str] = set()
+    models_ext: set[str] = set()
+    controllers: list[dict[str, Any]] = []
+    test_files: list[str] = []
+    test_methods = 0
+    py_lines = 0
+
+    for py_file in sorted(mod_dir.rglob("*.py")):
+        if "__pycache__" in py_file.parts:
+            continue
+        rel = py_file.relative_to(mod_dir).as_posix()
+        try:
+            source = py_file.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        py_lines += sum(1 for ln in source.splitlines() if ln.strip())
+
+        is_test = rel.startswith("tests/") and py_file.name.startswith("test_")
+        if is_test:
+            test_files.append(rel)
+
+        try:
+            tree = ast.parse(source, filename=rel)
+        except SyntaxError:
+            continue
+
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef):
+                continue
+
+            if is_test:
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
+                        test_methods += 1
+                continue
+
+            # Rutas HTTP en controllers
+            if rel.startswith("controllers/"):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef):
+                        for dec in item.decorator_list:
+                            if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute):
+                                if dec.func.attr == "route" and dec.args:
+                                    routes = extract_str_or_list(dec.args[0])
+                                    if routes:
+                                        controllers.append(
+                                            {
+                                                "routes": [neutralize(r) for r in routes],
+                                                "method": item.name,
+                                                "file": rel,
+                                            }
+                                        )
+
+            # Modelos ORM
+            name_val = None
+            inherit_vals: list[str] = []
+            desc_val = ""
+            fields_count = 0
+            methods_count = 0
+
+            for stmt in node.body:
+                if isinstance(stmt, ast.Assign):
+                    for target in stmt.targets:
+                        if isinstance(target, ast.Name):
+                            if target.id == "_name" and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                                name_val = stmt.value.value
+                            elif target.id == "_inherit":
+                                inherit_vals.extend(extract_str_or_list(stmt.value))
+                            elif target.id == "_description" and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                                desc_val = stmt.value.value
+                    # Contar fields.*
+                    if isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Attribute):
+                        if isinstance(stmt.value.func.value, ast.Name) and stmt.value.func.value.id == "fields":
+                            fields_count += 1
+                elif isinstance(stmt, ast.FunctionDef) and not stmt.name.startswith("__"):
+                    methods_count += 1
+
+            is_model = any(
+                (isinstance(b, ast.Attribute) and b.attr in {"Model", "TransientModel", "AbstractModel"})
+                for b in node.bases
+            )
+            if not is_model:
+                continue
+
+            if name_val and name_val not in seen_new:
+                seen_new.add(name_val)
+                models_new.append(
+                    {
+                        "name": name_val,
+                        "description": neutralize(desc_val or ast.get_docstring(node) or "").split("\n")[0][:140],
+                        "fields": fields_count,
+                        "methods": methods_count,
+                        "transient": any(
+                            isinstance(b, ast.Attribute) and b.attr == "TransientModel"
+                            for b in node.bases
+                        ),
+                    }
+                )
+            elif not name_val:
+                for inh in inherit_vals:
+                    models_ext.add(inh)
+
+    models_new.sort(key=lambda m: (m["transient"], m["name"]))
+    return {
+        "models_new": models_new,
+        "models_ext": sorted(models_ext),
+        "controllers": controllers,
+        "test_files": test_files,
+        "test_methods": test_methods,
+        "py_lines": py_lines,
+    }
+
+
+def parse_acl(mod_dir: pathlib.Path) -> list[dict[str, Any]]:
+    acl_file = mod_dir / "security" / "ir.model.access.csv"
+    if not acl_file.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    try:
+        with acl_file.open("r", encoding="utf-8", errors="ignore", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for row in reader:
+                if not row.get("id") and not row.get("model_id:id"):
+                    continue
+                rows.append(
+                    {
+                        "id": neutralize(row.get("id", "")),
+                        "model": neutralize(row.get("model_id:id", "").replace("model_", "").replace("_", ".")),
+                        "group": neutralize(row.get("group_id:id", "") or "Todos los internos"),
+                        "r": row.get("perm_read", "0").strip() == "1",
+                        "w": row.get("perm_write", "0").strip() == "1",
+                        "c": row.get("perm_create", "0").strip() == "1",
+                        "u": row.get("perm_unlink", "0").strip() == "1",
+                    }
+                )
+    except OSError:
+        return []
+    return rows
+
+
+def default_architecture(slug: str, category: str, depends: list[str], models_new: list[dict[str, Any]], js_files: list[str]) -> dict[str, Any]:
+    dep_label = depends[0] if depends else "base"
+    if js_files:
+        left_sub = f"OWL / {len(js_files)} JS"
+    elif category == "inventario":
+        left_sub = "stock / purchase"
+    elif category == "ventas":
+        left_sub = "sale / account"
+    else:
+        left_sub = dep_label
+
+    mid_sub = models_new[0]["name"] if models_new else "Extensión ORM"
+    right_sub = "Vistas XML / PDF" if category in {"ventas", "inventario"} else "Operación diaria"
+    return {
+        "nodes": [
+            {"id": "in", "label": "Odoo Core", "sub": left_sub, "col": 0, "row": 1, "tone": "neutral"},
+            {"id": "mod", "label": slug, "sub": mid_sub, "col": 1, "row": 1, "tone": "primary"},
+            {"id": "out", "label": "Salida / UI", "sub": right_sub, "col": 2, "row": 1, "tone": "teal"},
+        ],
+        "edges": [["in", "mod"], ["mod", "out"]],
+    }
+
+
+def view_inventory(folder, manifest):
+    """Only include backend views loaded by the manifest."""
+    views = []
+    for rel in manifest.get("data", []):
+        if not rel.endswith(".xml"):
+            continue
+        root = ET.parse(folder / rel)
+        for rec in root.iter("record"):
+            if rec.get("model") != "ir.ui.view":
+                continue
+            fields = {f.get("name"): f for f in rec.findall("field")}
+            if "arch" not in fields or "model" not in fields:
+                continue
+            kind = next(iter(fields["arch"]), None)
+            inherited = "inherit_id" in fields
+            views.append({
+                "model": (fields["model"].text or "").strip(),
+                "type": "extension" if inherited else kind.tag if kind is not None else "view",
+                "parent": fields["inherit_id"].get("ref", "") if inherited else "",
+                "id": rec.get("id", ""),
+            })
+    return views
+
+
+def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
+    manifest_path = mod_dir / "__manifest__.py"
+    if not manifest_path.exists():
+        raise SystemExit(f"Falta __manifest__.py en {slug}")
+
+    manifest = ast.literal_eval(manifest_path.read_text(encoding="utf-8"))
+    py = parse_python_metrics(mod_dir)
+    acl = parse_acl(mod_dir)
+
+    js_files = sorted(
+        p.relative_to(mod_dir).as_posix()
+        for p in mod_dir.rglob("*.js")
+        if "static/" in p.relative_to(mod_dir).as_posix()
+    )
+    qweb_files = sorted(
+        p.relative_to(mod_dir).as_posix()
+        for p in mod_dir.rglob("*.xml")
+        if "static/" in p.relative_to(mod_dir).as_posix()
+    )
+    xml_views = sorted(
+        p.relative_to(mod_dir).as_posix()
+        for p in mod_dir.rglob("*.xml")
+        if p.relative_to(mod_dir).parts[0] in {"views", "wizard", "data"}
+    )
+    report_files = sorted(
+        p.relative_to(mod_dir).as_posix()
+        for p in mod_dir.rglob("*.xml")
+        if p.relative_to(mod_dir).parts[0] == "report"
+    )
+    security_xml = sorted(
+        p.relative_to(mod_dir).as_posix()
+        for p in (mod_dir / "security").glob("*.xml")
+    ) if (mod_dir / "security").exists() else []
+
+    depends = [str(d) for d in manifest.get("depends", [])]
+    internal_depends = [d for d in depends if d in catalog_set]
+    ed = EDITORIAL.get(slug, {})
+
+    if release:
+        ed = {
+            "title": "IoT Box Community",
+            "tagline": f"Conecta dispositivos, supervisa estaciones y gestiona la impresión remota desde Odoo {release} Community.",
+            "overview": [
+                f"En Odoo {release}, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
+                "Cuando envías una impresión, el trabajo queda en la cola hasta que el agente lo recoge. El agente comunica el resultado para que puedas distinguir los trabajos pendientes de los completados o fallidos."
+            ],
+            "highlights": [
+                "Registro de estaciones mediante token y seguimiento de la última conexión.",
+                "Sincronización de dispositivos desde el agente externo.",
+                "Consulta de la cola, reintento y cancelación de trabajos de documentos.",
+                "Prueba de conexión y envío de una página de prueba."
+            ],
+            "usage_steps": [
+                f"Instala community_iot_box de la rama {release}.0 en Odoo {release} Community.",
+                "Crea una estación y genera su token. Configura el agente externo con la dirección de Odoo y los datos de registro.",
+                "Comprueba la conexión y revisa los dispositivos sincronizados.",
+                "Selecciona una impresora, envía una página de prueba y comprueba el resultado en la cola."
+            ],
+            "architecture": {
+                "nodes": [
+                    {"id":"box","label":"Odoo " + release,"sub":"Cola de trabajos","col":0,"row":0,"tone":"primary"},
+                    {"id":"agent","label":"Agente IoT","sub":"Registro y consulta","col":1,"row":0,"tone":"teal"},
+                    {"id":"device","label":"Impresora","sub":"Dispositivo local","col":2,"row":0,"tone":"neutral"}
+                ],
+                "edges":[["box","agent"],["agent","device"]]
+            }
+        }
+
+    title = neutralize(ed.get("title") or manifest.get("name") or slug)
+    tagline = neutralize(ed.get("tagline") or manifest.get("summary") or "")
+    overview = [neutralize(p) for p in ed.get("overview", [])]
+    if not overview:
+        raw_desc = neutralize(manifest.get("description") or manifest.get("summary") or "")
+        if raw_desc:
+            overview = [raw_desc]
+
+    highlights = [neutralize(h) for h in ed.get("highlights", [])]
+    usage_steps = [neutralize(s) for s in ed.get("usage_steps", [])]
+    deploy_notes = neutralize(ed.get("deploy_notes", ""))
+    architecture = ed.get("architecture") or default_architecture(
+        slug, cat_id, depends, py["models_new"], js_files
+    )
+
+    # CLI commands
+    update_pkgs = f"{slug},pos_origin_cashier" if slug == "pos_abonos_cuenta_cliente" else slug
+    cli = {
+        "install": f"odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -i {slug} --stop-after-init",
+        "update": f"odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -u {update_pkgs} --stop-after-init",
+        "test": (
+            f"odoo-bin -c /etc/odoo/odoo.conf -d <BASE_PRUEBAS> --test-tags /{slug} --stop-after-init"
+            if py["test_files"]
+            else ""
+        ),
+    }
+
+    return (
+        {
+            "slug": slug,
+            "category": cat_id,
+            "featured": featured,
+            "title": title,
+            "tagline": tagline,
+            "version": str(manifest.get("version", "17.0.1.0.0")),
+            "license": str(manifest.get("license", "LGPL-3")),
+            "author": AUTHOR,
+            "application": bool(manifest.get("application", False)),
+            "depends": depends,
+            "internal_depends": internal_depends,
+            "overview": overview,
+            "highlights": highlights,
+            "usage_steps": usage_steps,
+            "deploy_notes": deploy_notes,
+            "architecture": architecture,
+            "models_new": py["models_new"],
+            "models_ext": py["models_ext"],
+            "controllers": py["controllers"],
+            "js_files": js_files,
+            "qweb_files": qweb_files,
+            "xml_views": xml_views,
+            "views": view_inventory(mod_dir, manifest),
+            "report_files": report_files,
+            "security_xml": security_xml,
+            "acl": acl,
+            "test_files": py["test_files"],
+            "test_methods": py["test_methods"],
+            "py_lines": py["py_lines"],
+            "repo_url": f"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/main/addons/{slug}",
+            "cli": cli,
+        }
+    )
+
+def build() -> None:
+    if not ADDONS_ROOT.exists():
+        raise SystemExit(f"No existe el directorio de addons: {ADDONS_ROOT}")
+
+    catalog_set = {slug for slug, _, _ in MODULE_PLAN}
+    modules_out: list[dict[str, Any]] = []
+
+    for slug, cat_id, featured in MODULE_PLAN:
+        mod_dir = ADDONS_ROOT / slug
+        def extract(folder, release=None):
+            return read_module(folder, slug, cat_id, featured, catalog_set, release)
+
+        base = extract(mod_dir)
+        if slug == "community_iot_box":
+            ports = {}
+            for major in ("17", "18", "19"):
+                suffix = "" if major == "17" else "_" + major
+                folder = pathlib.Path.home() / "Escritorio" / ("Iot_box_community" + suffix) / slug
+                port = extract(folder, major)
+                if not port["version"].startswith(major + "."):
+                    raise ValueError(f"Versión incorrecta en {folder}")
+                ports[major] = port
+            if base["version"] != ports["17"]["version"]:
+                ports["local"] = base
+            base = {**ports["17"], "ports": ports}
+        modules_out.append(base)
+
+    payload = {
+        "meta": {
+            "title": "Documentación de Módulos Odoo 17 Community",
+            "brand": "JDA Solutions",
+            "author": AUTHOR,
+            "odoo_version": "17.0 Community",
+            "repo_url": "https://github.com/julesprog963-stack/odoo-modulos-jda",
+            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "total_modules": len(modules_out),
+            "featured_count": sum(1 for m in modules_out if m["featured"]),
+        },
+        "categories": CATEGORIES,
+        "modules": modules_out,
+    }
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    json_path = OUT_DIR / "modules.json"
+    js_path = OUT_DIR / "modules.js"
+    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    json_path.write_text(json_text, encoding="utf-8")
+    js_path.write_text(f"window.ODOO_DOCS_CATALOG = {json_text};\n", encoding="utf-8")
+
+    print(f"OK: {len(modules_out)} módulos generados -> {json_path} y {js_path}")
+    print(f"    Destacados: {payload['meta']['featured_count']} | Con JS/OWL: {sum(1 for m in modules_out if m['js_files'])} | Con pruebas: {sum(1 for m in modules_out if m['test_files'])}")
+
+
+if __name__ == "__main__":
+    build()

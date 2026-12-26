@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_direct_quotation_pdf_iot_bridge" model="ir.ui.view">
+        <field name="name">sale.order.form.direct.quotation.pdf.iot.bridge</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_quotation_direct_pdf.view_order_form_direct_quotation_pdf"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_download_quotation_pdf']" position="attributes">
+                <attribute name="name">action_sale_community_iot_print_quotation_pdf</attribute>
+                <attribute name="type">object</attribute>
+                <attribute name="string">Imprimir cotización PDF</attribute>
+                <attribute name="context">{}</attribute>
+                <attribute name="invisible">not id or state == 'cancel'</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

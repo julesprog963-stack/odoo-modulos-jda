@@ -1,0 +1,175 @@
+/* POS Compact Receipt Styling */
+
+.pos-receipt.pos-compact-receipt {
+    font-size: 11px;
+    line-height: 1.15;
+    padding: 8px 10px;
+
+    /* Header & Logo */
+    .pos-receipt-logo {
+        max-width: 40%;
+        height: auto;
+        margin-bottom: 2px;
+    }
+
+    h1.tracking-number {
+        font-size: 42px !important;
+        line-height: 1 !important;
+        margin-top: 2px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .pos-receipt-contact {
+        font-size: 85%;
+        line-height: 1.15;
+
+        div {
+            margin-bottom: 1px;
+        }
+    }
+
+    .cashier {
+        margin-top: 2px;
+        margin-bottom: 2px;
+
+        div {
+            margin-bottom: 1px;
+        }
+    }
+
+    /* Product Lines (Orderline) */
+    .orderline {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        line-height: 1.15 !important;
+        margin-bottom: 2px;
+        border-bottom: 1px dashed #e8e8e8;
+
+        .product-name {
+            font-size: 11px;
+            line-height: 1.15;
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-size: 11px;
+            line-height: 1.15;
+            font-weight: 600;
+        }
+
+        .info-list {
+            margin-top: 1px !important;
+            margin-bottom: 1px !important;
+            margin-left: 0.4rem !important;
+            padding-left: 0 !important;
+            font-size: 90%;
+            line-height: 1.1;
+
+            li {
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+            }
+        }
+
+        .customer-note,
+        .internal-note {
+            padding: 2px 4px !important;
+            margin: 2px 0 !important;
+            font-size: 85%;
+            line-height: 1.1;
+        }
+    }
+
+    /* Amounts, Totals & Payment */
+    .pos-receipt-amount {
+        font-size: 115%;
+        padding-left: 0;
+        margin-top: 2px;
+        margin-bottom: 2px;
+        line-height: 1.2;
+    }
+
+    .pos-receipt-right-align {
+        line-height: 1.15;
+    }
+
+    .paymentlines {
+        font-size: 10.5px;
+        line-height: 1.15;
+        margin-top: 1px;
+        margin-bottom: 1px;
+    }
+
+    .receipt-change {
+        margin-top: 2px !important;
+        margin-bottom: 2px !important;
+    }
+
+    /* Taxes Table */
+    .pos-receipt-taxes {
+        font-size: 90%;
+        line-height: 1.15;
+        margin-top: 3px;
+        margin-bottom: 3px;
+        row-gap: 1px;
+    }
+
+    /* Footer & Order Metadata */
+    .pos-receipt-order-data {
+        font-size: 80%;
+        line-height: 1.15;
+        margin-top: 2px;
+        margin-bottom: 2px;
+
+        p {
+            margin-bottom: 2px;
+        }
+    }
+
+    .pos-receipt-center-align {
+        line-height: 1.15;
+        margin-top: 2px;
+        margin-bottom: 2px;
+    }
+
+    .pos-receipt-qrcode {
+        max-width: 100px;
+        height: auto;
+        margin-top: 2px;
+        margin-bottom: 2px;
+    }
+
+    /* Moderate vertical spacing from br tags */
+    br {
+        display: block;
+        content: "";
+        margin-bottom: 1px;
+    }
+
+    .after-footer {
+        margin-top: 2px;
+        margin-bottom: 2px;
+    }
+}
+
+/* Thermal Printer Offscreen Render (512px canvas) */
+.pos-receipt-print.pos-compact-receipt {
+    width: 512px;
+    font-size: 19px !important;
+    line-height: 1.15 !important;
+}
+
+/* Browser Print Dialog (@media print) */
+@media print {
+    .render-container .pos-receipt.pos-compact-receipt {
+        font-size: 11px !important;
+        line-height: 1.15 !important;
+        width: 266px !important;
+        margin: 0 auto !important;
+        padding: 4px !important;
+    }
+}

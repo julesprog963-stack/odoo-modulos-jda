@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_customer_signature.CustomerSignaturePopup">
+        <div class="popup popup-customer-signature">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <t t-esc="props.title"/>
+                </h4>
+            </div>
+            <main class="modal-body">
+                <div class="signature-instructions">
+                    Solicita la firma de conformidad del cliente para continuar.
+                </div>
+                <input
+                    class="signature-name-input"
+                    type="text"
+                    placeholder="Nombre de quien firma"
+                    t-model="state.signerName"
+                />
+                <div class="signature-pad">
+                    <canvas
+                        t-ref="canvas"
+                        t-on-mousedown="startDrawing"
+                        t-on-mousemove="draw"
+                        t-on-mouseup="stopDrawing"
+                        t-on-mouseleave="stopDrawing"
+                        t-on-touchstart="startDrawing"
+                        t-on-touchmove="draw"
+                        t-on-touchend="stopDrawing"
+                    />
+                </div>
+            </main>
+            <footer class="footer modal-footer">
+                <button class="button btn btn-secondary" t-on-click="clear">
+                    Reintentar
+                </button>
+                <button class="button btn btn-secondary" t-on-click="cancel">
+                    <t t-esc="props.cancelText"/>
+                </button>
+                <button
+                    class="button confirm btn btn-primary"
+                    t-att-disabled="!state.hasSignature"
+                    t-on-click="confirm">
+                    <t t-esc="props.confirmText"/>
+                </button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <t t-if="props.data.pos_customer_signature">
+                <br/>
+                <div class="pos-customer-signature-receipt">
+                    <img
+                        t-att-src="'data:image/png;base64,' + props.data.pos_customer_signature"
+                        alt="Firma de conformidad"
+                    />
+                    <div class="pos-customer-signature-line"/>
+                    <div class="pos-receipt-center-align">Firma de conformidad del cliente</div>
+                    <div t-if="props.data.pos_customer_signature_name" class="pos-receipt-center-align">
+                        <t t-esc="props.data.pos_customer_signature_name"/>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

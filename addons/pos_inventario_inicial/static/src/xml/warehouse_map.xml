@@ -1,0 +1,144 @@
+<templates xml:space="preserve">
+    <t t-name="pos_inventario_inicial.WarehouseMap">
+        <section class="inv_map">
+            <header t-if="!props.compact"><div><h3 t-esc="props.plan.name"/></div><strong t-if="props.session &amp;&amp; props.session.current_task">Tu anaquel: <t t-esc="props.session.current_task.name"/></strong></header>
+            <div t-if="props.session || (props.tasks &amp;&amp; props.tasks.length)" class="inv_map_legend"><span class="current">Tu posición de conteo</span><span class="pending">Por contar</span><span class="occupied">Reservado</span><span class="done">Terminado</span></div>
+            <p t-if="searchMarkers.length" t-att-class="'inv_map_search_legend' + (props.activeMarker ? ' active' : '')"><span aria-hidden="true"/> <t t-esc="props.activeMarker ? 'Producto seleccionado en el plano' : 'La chincheta señala el anaquel del producto encontrado'"/></p>
+            <div class="inv_map_zoom"><button class="btn btn-sm btn-light" aria-label="Alejar plano" t-on-click="() => this.zoom(-0.5)" t-att-disabled="state.zoom === 1">−</button><label class="inv_map_zoom_value"><input aria-label="Porcentaje de zoom" type="number" min="100" max="300" step="1" t-att-value="Math.round(state.zoom * 100)" t-on-change="setZoom" t-on-keydown="zoomKey"/><span aria-hidden="true">%</span></label><button class="btn btn-sm btn-light" aria-label="Acercar plano" t-on-click="() => this.zoom(0.5)" t-att-disabled="state.zoom === 3">+</button><button class="btn btn-sm btn-light" t-on-click="resetView">Ajustar</button><button t-if="props.compact" class="btn btn-sm btn-light" aria-label="Girar plano 90 grados" title="Girar plano 90 grados" t-on-click="rotateView"><i class="fa fa-rotate-right" aria-hidden="true"/> Girar <t t-esc="state.angle"/>°</button></div>
+            <div t-ref="mapCanvas" t-att-class="'inv_map_canvas' + (props.compact ? ' inv_map_pannable' : '') + (state.panning ? ' is_panning' : '')" t-on-wheel="wheelZoom" t-on-pointerdown="panStart" t-on-pointermove="panMove" t-on-pointerup="panEnd" t-on-pointercancel="panEnd" t-on-lostpointercapture="panEnd">
+                <svg t-ref="mapSvg" t-att-viewBox="viewBox" t-att-role="props.onMarkerSelect ? 'group' : 'img'" aria-label="Plano del almacén y recorrido de inventario" t-on-pointermove="move" t-on-pointerup="up" t-on-pointercancel="up" t-att-class="props.editable ? 'editable' : ''" t-att-style="mapStyle">
+                    <defs><marker id="inventory-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#127b75"/></marker><linearGradient id="inventory-box-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6bc82"/><stop offset=".58" stop-color="#bc844e"/><stop offset="1" stop-color="#8d5b35"/></linearGradient><linearGradient id="inventory-rack-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dae1db"/><stop offset=".35" stop-color="#899b97"/><stop offset=".7" stop-color="#536966"/><stop offset="1" stop-color="#c9d5cf"/></linearGradient></defs>
+                    <g t-att-transform="viewRotation"><rect x="0" y="0" t-att-width="width" t-att-height="height" rx="8" class="inv_map_floor" t-att-style="'fill:'+(props.plan.background || '#f7faf9')"/>
+                    <g class="inv_map_grid"><path t-foreach="gridX" t-as="x" t-key="x" t-att-d="'M '+x+' 0 V '+height"/><path t-foreach="gridY" t-as="y" t-key="y" t-att-d="'M 0 '+y+' H '+width"/></g>
+                    <g t-foreach="elements" t-as="item" t-key="item.id" t-att-class="'inv_map_item '+status(item)+(props.selected === item.id ? ' selected' : '')+(props.warehouseAppearance &amp;&amp; item.kind === 'shelf' ? ' warehouse_shelf' : '')" t-att-transform="transform(item)" t-att-style="paint(item)" t-att-role="!props.editable &amp;&amp; item.kind === 'shelf' ? 'button' : undefined" t-att-tabindex="!props.editable &amp;&amp; item.kind === 'shelf' ? 0 : undefined" t-att-aria-label="!props.editable &amp;&amp; item.kind === 'shelf' ? 'Consultar anaquel ' + item.label : undefined" t-on-pointerdown="(ev) => this.down(ev, item)" t-on-click="() => this.openDetails(item)" t-on-keydown="(ev) => this.shelfKey(ev, item)">
+                        <title><t t-esc="item.label"/> · <t t-esc="status(item)"/></title>
+                        <rect class="inv_map_item_base" t-att-x="item.x" t-att-y="item.y" t-att-width="item.w" t-att-height="item.h" rx="5"/>
+                        <t t-if="props.warehouseAppearance &amp;&amp; item.kind === 'shelf'">
+                            <g class="inv_map_shelf_decoration" aria-hidden="true"><path fill="#263b3a" t-att-d="'M '+(item.x+3)+' '+(item.y+3)+' h '+(item.w-6)+' v '+(item.h-6)+' h -'+(item.w-6)+' Z'"/><g t-foreach="this.shelfTiles(item)" t-as="tile" t-key="tile.id" t-att-transform="'translate('+tile.x+' '+tile.y+') scale('+tile.w/24+' '+tile.h/24+')'">
+                                <t t-if="!item.design || item.design === 'boxes'"><path fill="#523d2d" d="M1 2h22v21H1z"/><path fill="url(#inventory-box-top)" stroke="#67482f" stroke-width=".7" d="M2 1h19v19H2z"/><path fill="#895936" d="M21 2l2 2v17l-2-1z"/><path fill="#795032" d="M3 20h18l2 1-2 2H4z"/><path fill="#e9c998" opacity=".85" d="M10 2h3v7h-3z"/><path stroke="#f4d3a3" stroke-width=".7" opacity=".7" d="M3 3h17 M3 3v15"/></t>
+                                <t t-elif="item.design === 'tires'"><circle cx="12" cy="12" r="10" fill="#344444" stroke="#687877" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#a8b9b4" stroke="#1e3331" stroke-width="2"/><path d="M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2" stroke="#98a6a2" stroke-width="1"/></t>
+                                <t t-elif="item.design === 'helmets'"><path d="M3 13a9 9 0 0 1 18 0v7H6z" fill="#345a61" stroke="#1e3b40" stroke-width="1"/><path d="M7 11h11v5H7z" fill="#b8d0cc"/><path d="M6 6q4-4 8-3" stroke="#e7f2ee" fill="none"/></t>
+                                <t t-else=""><path d="M1 2h22v20H1z" fill="#a9bab8" stroke="#617876" stroke-width="1"/><path d="M3 6h18 M3 12h18 M3 18h18" stroke="#dce7e3" stroke-width="1.5"/></t>
+                            </g><path class="inv_map_shelf_rail" fill="none" stroke="url(#inventory-rack-metal)" stroke-width="3" t-att-d="'M '+(item.x+2)+' '+(item.y+2)+' H '+(item.x+item.w-2)+' V '+(item.y+item.h-2)+' H '+(item.x+2)+' Z'"/><g t-foreach="this.shelfCorners(item)" t-as="corner" t-key="corner_index" t-att-transform="'translate('+corner[0]+' '+corner[1]+')'"><path d="M-3-3h6v6h-6z" fill="#d76508" stroke="#713f1c" stroke-width=".7"/><path d="M-2-2h4v1h-4z" fill="#ffb544"/></g></g><path class="inv_map_shelf_plate" t-att-d="'M '+(item.x+(item.w-this.shelfPlateWidth(item))/2)+' '+(item.y+item.h/2-9)+' h '+this.shelfPlateWidth(item)+' v 18 h -'+this.shelfPlateWidth(item)+' Z'"/>
+                        </t>
+                        <text t-att-x="item.x+item.w/2" t-att-y="item.y+item.h/2+5" t-att-textLength="labelWidth(item)" lengthAdjust="spacingAndGlyphs" text-anchor="middle" t-esc="label(item)"/>
+                    </g>
+                    <g t-if="props.editable" class="inv_map_selection_layer">
+                        <g t-foreach="elements.filter((e) => e.id === props.selected)" t-as="item" t-key="item.id" t-att-transform="transform(item)">
+                            <rect class="inv_map_selection" t-att-x="item.x" t-att-y="item.y" t-att-width="item.w" t-att-height="item.h"/>
+                            <line class="inv_map_rotation_line" t-att-x1="item.x+item.w/2" t-att-y1="item.y" t-att-x2="item.x+item.w/2" t-att-y2="item.y-32"/>
+                            <circle class="inv_map_rotate_handle" aria-label="Girar elemento" t-att-cx="item.x+item.w/2" t-att-cy="item.y-32" r="9" t-on-pointerdown="(ev) => this.down(ev, item, 'rotate')"><title>Arrastra para girar · Mayús ajusta a 15°</title></circle>
+                            <rect t-foreach="handles(item)" t-as="handle" t-key="handle.id" t-att-class="'inv_map_resize_handle '+(handle.sx === handle.sy ? 'diagonal-down' : 'diagonal-up')" aria-label="Cambiar tamaño" t-att-x="handle.x-6" t-att-y="handle.y-6" width="12" height="12" rx="2" t-on-pointerdown="(ev) => this.down(ev, item, 'resize', handle)"><title>Arrastra para cambiar el tamaño</title></rect>
+                        </g>
+                    </g>
+                    <g class="inv_map_paths"><polyline t-foreach="navigation.lines" t-as="line" t-key="line.id" t-att-points="line.points" marker-end="url(#inventory-map-arrow)"/><g t-foreach="navigation.lines" t-as="line" t-key="line.id"><circle t-att-cx="line.target[0]" t-att-cy="line.target[1]" r="7"/><title>Acceso a <t t-esc="line.label"/></title></g></g>
+                    <g class="inv_map_search_markers" aria-label="Ubicaciones de los productos encontrados"><g t-foreach="searchMarkers" t-as="marker" t-key="marker.id" t-att-class="props.activeMarker ? 'inv_map_marker active' : 'inv_map_marker'" t-att-transform="'translate(' + marker.x + ' ' + marker.y + ') rotate(' + (-state.angle) + ') scale(2.4)'" t-att-role="props.onMarkerSelect ? 'button' : undefined" t-att-tabindex="props.onMarkerSelect ? 0 : undefined" t-att-aria-label="props.onMarkerSelect ? 'Ver productos encontrados en anaquel ' + marker.label : undefined" t-on-click.stop="() => this.selectSearchMarker(marker)" t-on-keydown="(ev) => this.markerKey(ev, marker)"><title>Producto encontrado en anaquel <t t-esc="marker.label"/></title><circle class="inv_map_marker_hit" cx="0" cy="-13" r="17"/><path class="inv_map_search_pin" d="M 0 0 C -3.5 -5.5 -9 -12 -9 -18 A 9 9 0 1 1 9 -18 C 9 -12 3.5 -5.5 0 0 Z"/><circle class="inv_map_search_center" cx="0" cy="-18" r="4"/></g></g>
+                    <g class="inv_map_entry" t-on-pointerdown="(ev) => this.down(ev, {id:'entry', ...this.props.plan.entry})"><circle t-att-cx="props.plan.entry.x" t-att-cy="props.plan.entry.y" r="13"/><text t-att-x="props.plan.entry.x+20" t-att-y="props.plan.entry.y+5">Entrada</text></g></g>
+                </svg>
+            </div>
+            <p t-foreach="navigation.warnings" t-as="warning" t-key="warning" class="inv_map_warning" t-esc="warning"/>
+            <p t-if="props.session" class="inv_map_hint">El plano indica tu anaquel asignado, no tu ubicación GPS. El recorrido muestra las próximas paradas disponibles y se actualiza con las reservas; usa Terminar anaquel y continuar para avanzar.</p>
+        </section>
+    </t>
+    <t t-name="pos_inventario_inicial.ShelfDetailsDialog">
+        <Dialog title="props.shelf.label" size="'lg'">
+            <p t-if="state.loading" role="status">Cargando información del anaquel…</p>
+            <div t-elif="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <t t-else="">
+                <p t-if="state.data.status === 'counting'" class="alert alert-info">Este anaquel está pendiente o en conteo. Su detalle estará disponible al terminarlo.</p>
+                <p t-elif="state.data.status === 'empty'">Todavía no hay un conteo terminado para este anaquel.</p>
+                <t t-else="">
+                    <div class="inv_shelf_summary"><p>Último conteo: <strong t-esc="formatDate(state.data.counted_at)"/> · <t t-esc="state.data.counted_by"/></p><small t-esc="state.data.session"/></div>
+                    <p t-if="state.data.manager" class="inv_shelf_note">La existencia actual corresponde a toda la ubicación interna de Odoo, no solo a este anaquel. La diferencia corresponde al momento de aplicar el conteo.</p>
+                    <t t-if="state.data.items.length">
+                        <div class="inv_shelf_toolbar"><label>Buscar en este anaquel<input class="form-control" type="search" placeholder="Nombre o referencia" t-model="state.query"/></label><span><t t-esc="filteredItems.length"/> / <t t-esc="state.data.items.length"/> productos</span></div>
+                        <div t-if="filteredItems.length" t-att-class="props.virtualStore ? 'inv_shelf_grid inv_shelf_rack' : 'inv_shelf_grid'"><div t-foreach="filteredItems" t-as="item" t-key="item.id" class="inv_shelf_slot"><article class="inv_shelf_card">
+                            <div class="inv_shelf_card_top"><img t-if="item.has_image" t-att-src="'/web/image/product.product/' + item.product_id + '/image_128'" alt="" loading="lazy"/><span t-else="" class="inv_shelf_no_image" aria-label="Sin imagen"><i class="fa fa-cube" aria-hidden="true"/></span><div class="inv_shelf_identity"><strong t-esc="item.name"/><small t-if="item.sku" t-esc="item.sku"/><span t-if="item.state === 'review'" class="inv_shelf_review">Pendiente de revisión</span></div></div>
+                            <div class="inv_shelf_count"><span t-esc="state.data.restricted ? 'Último conteo' : 'Contado'"/><strong t-if="state.data.restricted" t-esc="item.in_stock ? 'Con stock' : 'Sin stock'"/><strong t-else=""><t t-esc="quantity(item.quantity)"/> <small t-esc="item.unit"/></strong></div>
+                            <div t-if="state.data.manager" class="inv_shelf_stock"><div><span>Existencia en ubicación</span><strong t-esc="quantity(item.current_stock)"/></div><div><span>Diferencia al aplicar</span><strong t-esc="quantity(item.difference)"/></div></div>
+                            <small class="inv_shelf_meta"><t t-esc="formatDate(item.date)"/> · <t t-esc="item.user"/></small>
+                        </article></div></div><p t-else="" class="inv_shelf_empty">No hay productos que coincidan con la búsqueda.</p>
+                    </t><p t-else="">Este recorrido terminó sin productos contados en el anaquel.</p>
+                    <section t-if="state.data.incidents.length"><h3 class="h5 mt-4">Incidencias del recorrido</h3><ul><li t-foreach="state.data.incidents" t-as="incident" t-key="incident.id"><strong t-esc="incident.name"/> · <t t-esc="incident.type"/> · <t t-esc="incident.state === 'done' ? 'Atendida' : 'Pendiente'"/><p t-if="incident.note" t-esc="incident.note"/></li></ul></section>
+                </t>
+            </t>
+            <t t-set-slot="footer"><button class="btn btn-secondary" t-on-click="props.close">Cerrar</button></t>
+        </Dialog>
+    </t>
+    <t t-name="pos_inventario_inicial.InventoryVirtualStore">
+        <div class="inv_virtual_store">
+            <h1 class="visually-hidden">Tienda virtual</h1>
+            <div t-if="state.loading" role="status" class="inv_virtual_empty">Cargando tienda virtual…</div>
+            <div t-elif="state.error &amp;&amp; !state.maps.length" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <div t-elif="!state.maps.length" class="inv_virtual_empty"><h2>Sin planos disponibles</h2><p>Un responsable puede crear un plano en Inventario físico → Configuración → Planos del almacén.</p></div>
+            <t t-else="">
+                <section class="inv_virtual_controls" aria-label="Controles del mapa">
+                    <label class="inv_virtual_search">Buscar producto<input t-ref="productSearch" class="form-control" type="search" placeholder="Nombre, SKU o código de barras" t-att-value="state.query" t-on-input="queryChanged" t-att-disabled="!state.plan"/></label>
+                    <label>Sección<select class="form-select" t-att-value="state.sectionId" t-on-change="sectionChanged" t-att-disabled="!state.plan"><option value="">Todo el plano</option><option t-foreach="state.plan ? state.plan.sections : []" t-as="zone" t-key="zone.id" t-att-value="zone.id" t-esc="zone.name"/></select></label>
+                    <label>Plano<select class="form-select" t-att-value="state.mapId" t-on-change="changeMap"><option t-foreach="state.maps" t-as="map" t-key="map.id" t-att-value="map.id" t-esc="map.name + ' · ' + map.stock_location_id[1]"/></select></label>
+                </section>
+                <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+                <div t-att-class="'inv_virtual_workspace' + (state.query.trim().length >= 2 ? ' has-results' : '')">
+                    <div class="inv_virtual_map"><WarehouseMap t-if="state.plan" plan="state.plan" section="this.section" highlightedShelves="this.matchedShelves" onShelfOpen.bind="openShelf" onMarkerSelect.bind="selectMarker" activeMarker="state.selectedProductId !== null" compact="true" warehouseAppearance="true"/><p t-else="" role="status">Cargando plano…</p></div>
+                    <section t-if="state.query.trim().length >= 2" t-ref="resultsPanel" class="inv_virtual_results" aria-label="Resultados de búsqueda">
+                        <div class="inv_virtual_results_header"><h2>Resultados <span t-if="state.searched" t-esc="visibleResults.length"/></h2><button t-if="state.selectedProductId !== null" type="button" class="btn btn-sm btn-link" t-on-click="showAllProducts">Mostrar todos</button></div>
+                        <p t-if="state.searching" role="status">Buscando productos…</p>
+                        <t t-elif="state.searched"><p t-if="!visibleResults.length">No hay coincidencias en recorridos terminados disponibles.</p><p t-if="state.truncated">Se muestran los primeros 50 resultados. Afina la búsqueda para ver otros.</p>
+                            <p t-if="state.selectedProductId === null &amp;&amp; focusedShelfCount > 1" role="status">Hay varios productos encontrados en este anaquel. Selecciona uno de los resaltados.</p>
+                            <div class="inv_virtual_grid"><div t-foreach="visibleResults" t-as="item" t-key="item.product_id + '-' + item.shelf_id" t-att-class="'inv_virtual_result_card' + (state.selectedProductId === item.product_id ? ' selected' : '') + (state.focusedShelfId === item.shelf_id ? ' shelf-focus' : '')"><button type="button" class="inv_virtual_result" t-att-data-result-shelf="item.shelf_id" t-att-data-result-product="item.product_id" t-att-aria-pressed="state.selectedProductId === item.product_id ? 'true' : 'false'" t-on-click="() => this.selectProduct(item)">
+                                <img t-if="item.has_image" t-att-src="'/web/image/product.product/' + item.product_id + '/image_128'" alt="" loading="lazy"/><span t-else="" class="inv_virtual_no_image" aria-hidden="true"><i class="fa fa-cube"/></span>
+                                <span class="inv_virtual_result_content"><strong t-esc="item.name"/><small t-esc="item.sku"/><span>Anaquel <b t-esc="item.shelf"/></span><span t-if="state.plan.restricted" t-esc="item.in_stock ? 'Con stock' : 'Sin stock'"/><span t-else="">Contado: <b t-esc="quantity(item.quantity)"/> <t t-esc="item.unit"/></span><small>Fecha del conteo: <t t-esc="date(item.date)"/></small><small t-if="item.state === 'review'">Pendiente de revisión</small></span>
+                            </button><button t-if="state.selectedProductId === item.product_id" type="button" class="inv_virtual_details" t-att-aria-label="'Ver detalle del anaquel ' + item.shelf" t-on-click="() => this.details(item)">Ver anaquel</button></div></div>
+                        </t>
+                    </section>
+                </div>
+                <p class="inv_virtual_hint"><t t-esc="state.plan &amp;&amp; state.plan.restricted ? 'La disponibilidad corresponde al último conteo terminado y puede cambiar por movimientos posteriores.' : 'Las cantidades corresponden al último recorrido terminado y pueden cambiar por movimientos posteriores.'"/></p>
+            </t>
+        </div>
+    </t>
+    <t t-name="pos_inventario_inicial.WarehouseMapEditor">
+        <div class="inv_map_editor">
+            <header class="inv_map_toolbar"><button class="btn btn-light" t-on-click="back">Volver a planos</button><div><h2>Diseñar almacén</h2><span>Arrastra, dimensiona y gira los elementos para dibujar tu almacén.</span></div><div class="inv_map_history"><button class="btn btn-light" t-on-click="undo" t-att-disabled="!state.canUndo || state.saving" aria-label="Deshacer">↶ Deshacer</button><button class="btn btn-light" t-on-click="redo" t-att-disabled="!state.canRedo || state.saving" aria-label="Rehacer">↷ Rehacer</button></div><button class="btn btn-primary" t-on-click="save" t-att-disabled="state.loading || state.saving || !state.dirty"><t t-esc="state.saving ? 'Guardando…' : 'Guardar plano'"/><t t-if="state.dirty"> *</t></button></header>
+            <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <p t-if="state.loading">Cargando plano…</p>
+            <div t-elif="state.plan" class="inv_map_editor_body">
+                <aside>
+                    <h3>Agregar al plano</h3><label>Anaquel<select class="form-select" t-model="state.shelfId"><option value="">Selecciona un anaquel…</option><option t-foreach="unusedShelves" t-as="shelf" t-key="shelf.id" t-att-value="shelf.id.toString()" t-esc="shelf.name"/></select></label>
+                    <button class="btn btn-primary" t-on-click="() => this.add('shelf')" t-att-disabled="!state.shelfId || state.saving">Agregar anaquel</button>
+                    <button class="btn btn-outline-secondary" t-on-click="() => this.add('obstacle')" t-att-disabled="state.saving">Agregar pared u obstáculo</button>
+                    <button class="btn btn-outline-secondary" t-on-click="() => this.add('label')" t-att-disabled="state.saving">Agregar texto</button>
+                    <p class="text-muted">Selecciona un elemento: arrastra sus esquinas para dimensionarlo y el círculo superior para girarlo. La entrada también se puede mover.</p>
+                    <div class="inv_map_properties"><h3>Secciones</h3><label>Ver sección<select class="form-select" t-att-value="state.sectionId" t-on-change="selectSection"><option value="">Todo el plano</option><option t-foreach="state.plan.sections" t-as="zone" t-key="zone.id" t-att-value="zone.id" t-esc="zone.name"/></select></label>
+                        <label>Nueva sección<input class="form-control" placeholder="Nombre de la sección" maxlength="80" t-model="state.sectionName"/></label><button class="btn btn-outline-secondary" t-on-click="addSection" t-att-disabled="!state.sectionName.trim() || state.saving">Agregar sección</button>
+                        <t t-if="section"><label>Nombre<input class="form-control" maxlength="80" t-att-value="section.name" t-on-change="(ev) => this.changeSection('name', ev)"/></label><div class="inv_map_dimensions"><label>X<input type="number" class="form-control" t-att-value="section.x" t-on-change="(ev) => this.changeSection('x', ev)"/></label><label>Y<input type="number" class="form-control" t-att-value="section.y" t-on-change="(ev) => this.changeSection('y', ev)"/></label><label>Ancho<input type="number" class="form-control" t-att-value="section.w" t-on-change="(ev) => this.changeSection('w', ev)"/></label><label>Alto<input type="number" class="form-control" t-att-value="section.h" t-on-change="(ev) => this.changeSection('h', ev)"/></label></div><button class="btn btn-outline-danger" t-on-click="removeSection">Eliminar sección</button></t><p class="text-muted">Las secciones muestran una parte del plano; no cambian los anaqueles.</p></div>
+                    <div class="inv_map_properties">
+                        <h3>Lienzo</h3>
+                        <div class="inv_map_dimensions"><label>Ancho<input aria-label="Ancho del plano" type="number" min="250" max="3000" class="form-control" t-model="state.canvasWidth"/></label><label>Alto<input aria-label="Alto del plano" type="number" min="250" max="3000" class="form-control" t-model="state.canvasHeight"/></label></div>
+                        <button class="btn btn-outline-secondary" t-on-click="resizeCanvas" t-att-disabled="state.saving">Aplicar tamaño</button>
+                        <label>Color de fondo<input aria-label="Color de fondo" type="color" class="form-control form-control-color" t-att-value="state.plan.background" t-on-change="background" t-att-disabled="state.saving"/></label>
+                        <label class="inv_map_snap"><input type="checkbox" t-model="state.snap"/> Ajustar a cuadrícula de 25</label>
+                        <p class="text-muted">Medidas en unidades del plano. Cambiar el lienzo conserva el tamaño de los elementos.</p>
+                    </div>
+                    <h3>Ver recorrido</h3><select class="form-select" t-att-value="state.routeId" t-on-change="preview"><option value="">Selecciona una ruta…</option><option t-foreach="state.routes" t-as="route" t-key="route.id" t-att-value="route.id.toString()" t-esc="route.name"/></select><p class="text-muted">El orden se administra en Rutas de inventariado. Los puntos indican el lado por el que se cuenta cada anaquel.</p>
+                </aside>
+                <WarehouseMap plan="state.plan" tasks="state.tasks" editable="!state.saving" selected="state.selected" onSelect="select" onMove="move" onTransform="transform" onEditStart="editStart" snapToGrid="state.snap" section="this.section" warehouseAppearance="true"/>
+                <aside class="inv_map_inspector_panel">                    <div t-if="selected" class="inv_map_inspector">
+                        <h3 t-esc="state.selected === 'entry' ? 'Entrada' : selected.label"/>
+                        <label t-if="selected.kind === 'obstacle' || selected.kind === 'label'">Nombre<input class="form-control" t-att-value="selected.label" t-on-change="(ev) => this.change('label', ev)" maxlength="80"/></label>
+                        <div class="inv_map_dimensions"><label>X<input type="number" step="1" min="0" t-att-max="state.plan.width" class="form-control" t-att-value="selected.x" t-on-change="(ev) => this.change('x', ev)"/></label><label>Y<input type="number" step="1" min="0" t-att-max="state.plan.height" class="form-control" t-att-value="selected.y" t-on-change="(ev) => this.change('y', ev)"/></label></div>
+                        <div t-if="state.selected !== 'entry'" class="inv_map_dimensions"><label>Ancho<input type="number" step="1" min="25" class="form-control" t-att-value="selected.w" t-on-change="(ev) => this.change('w', ev)"/></label><label>Alto<input type="number" step="1" min="25" class="form-control" t-att-value="selected.h" t-on-change="(ev) => this.change('h', ev)"/></label></div>
+                        <div t-if="state.selected !== 'entry'" class="inv_map_appearance">
+                            <label>Rotación (°)<input aria-label="Rotación" type="number" step="1" class="form-control" t-att-value="selected.rotation" t-on-change="(ev) => this.change('rotation', ev)"/></label>
+                            <input aria-label="Ajustar rotación" type="range" min="0" max="359" t-att-value="selected.rotation" t-on-change="(ev) => this.change('rotation', ev)"/>
+                            <label>Color del elemento<input aria-label="Color del elemento" type="color" class="form-control form-control-color" t-att-value="selected.color" t-on-change="(ev) => this.change('color', ev)"/></label>
+                        </div>
+                        <label t-if="selected.kind === 'shelf'">Diseño del anaquel<select class="form-select" t-att-value="selected.design || 'boxes'" t-on-change="(ev) => this.change('design', ev)"><option value="boxes">Cajas</option><option value="metal">Mostrador metálico</option><option value="tires">Llantas</option><option value="helmets">Cascos</option></select></label>
+                        <label t-if="selected.kind === 'shelf'">Lado de acceso<select class="form-select" t-att-value="selected.side" t-on-change="(ev) => this.change('side', ev)"><option value="top">Arriba</option><option value="bottom">Abajo</option><option value="left">Izquierda</option><option value="right">Derecha</option></select></label>
+                        <button t-if="selected.kind === 'shelf'" class="btn btn-outline-primary" t-on-click="details">Ver productos contados</button>
+                        <button t-if="state.selected !== 'entry'" class="btn btn-outline-danger" t-on-click="remove">Quitar del plano</button>
+                    </div>
+<p t-if="!selected" class="text-muted">Selecciona un anaquel, obstáculo o la entrada para editar sus propiedades.</p></aside>
+            </div>
+        </div>
+    </t>
+</templates>

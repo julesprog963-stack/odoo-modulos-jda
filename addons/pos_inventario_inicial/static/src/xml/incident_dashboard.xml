@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_inventario_inicial.IncidentDashboard">
+        <div class="inv_incidents">
+            <header class="inc_header">
+                <div><p class="inc_eyebrow">INVENTARIO FÍSICO · SEGUIMIENTO</p><h1 t-esc="title"/>
+                    <p>Incidencias, atención y avance compartidos.</p></div>
+                <div class="inc_header_actions"><span class="inc_sync" role="status" t-if="state.updated">Actualizado <t t-esc="state.updated"/></span>
+                    <button class="btn btn-outline-secondary" t-on-click="openVirtualStore"><i class="fa fa-map-o me-2" aria-hidden="true"/>Tienda virtual</button>
+                    <button class="btn btn-light" t-on-click="() => this.reload()" t-att-disabled="state.loading"><i class="fa fa-refresh me-2" aria-hidden="true"/>Actualizar</button>
+                    <button t-if="isAdmin" class="btn btn-outline-secondary" t-on-click="configure">Configurar tipos</button></div>
+            </header>
+            <nav t-if="isAdmin" class="inc_tabs" aria-label="Secciones de administración">
+                <button t-att-aria-pressed="state.tab === 'cases'" t-att-class="state.tab === 'cases' ? 'active' : ''" t-on-click="() => this.switchTab('cases')">Incidencias</button>
+                <button t-att-aria-pressed="state.tab === 'counts'" t-att-class="state.tab === 'counts' ? 'active' : ''" t-on-click="() => this.switchTab('counts')">Reconteos y diferencias</button>
+            </nav>
+            <div t-if="state.error" class="alert alert-danger" role="alert"><t t-esc="state.error"/><button class="btn btn-link" t-on-click="() => this.reload()">Reintentar</button></div>
+            <div t-if="state.tab === 'cases'" class="inc_summary" aria-label="Estado de las incidencias">
+                <button t-on-click="() => this.setStatus('pending')" t-att-aria-pressed="state.status === 'pending'"><strong t-esc="state.pending"/> pendientes</button>
+                <span aria-hidden="true">/</span><button t-on-click="() => this.setStatus('done')" t-att-aria-pressed="state.status === 'done'"><strong t-esc="state.done"/> atendidas</button>
+            </div>
+            <section class="inc_filters" aria-label="Buscar y filtrar">
+                <label class="inc_search">Buscar<input class="form-control" type="search" t-att-value="state.query" t-on-input="searchChanged" t-att-placeholder="isAdmin ? 'Producto, código, anaquel, sesión o inventarista' : 'Producto, código o anaquel'"/></label>
+                <label t-if="state.tab === 'cases'">Tipo<select class="form-select" t-model="state.typeId" t-on-change="filterChanged"><option value="">Todos los tipos</option><option t-foreach="state.types" t-as="type" t-key="type.id" t-att-value="type.id" t-esc="type.name + (type.active ? '' : ' (archivado)')"/></select></label>
+                <label t-if="state.tab === 'cases'">Estado<select class="form-select" t-model="state.status" t-on-change="filterChanged"><option value="pending">Pendientes</option><option value="done">Atendidas</option><option value="all">Todas</option></select></label>
+                <label>Desde<input class="form-control" type="date" t-model="state.dateFrom" t-on-change="filterChanged"/></label>
+                <label>Hasta<input class="form-control" type="date" t-model="state.dateTo" t-on-change="filterChanged"/></label>
+            </section>
+            <div t-if="state.tab === 'cases'" class="inc_batch">
+                <label><input type="checkbox" t-att-checked="allSelected" t-on-change="toggleAll" t-att-disabled="state.loading || !state.items.some((i) => i.state === 'pending')"/> Seleccionar pendientes de esta página</label>
+                <span t-if="state.selected.length"><t t-esc="state.selected.length"/> seleccionadas</span>
+                <button class="btn btn-primary" t-att-disabled="!state.selected.length || state.loading" t-on-click="() => this.attend()">Atender seleccionadas</button>
+            </div>
+            <p t-if="state.tab === 'counts'" class="inc_explanation">Consulta cada intento y la diferencia final conciliada. Una diferencia de existencias puede ser un faltante real; no demuestra por sí sola un error del inventarista.</p>
+            <div t-if="state.loading" class="inc_skeleton" role="status"><span class="visually-hidden">Cargando incidencias…</span><div/><div/><div/></div>
+            <section t-elif="!state.items.length" class="inc_empty" role="status"><i class="fa fa-check-circle-o" aria-hidden="true"/>
+                <h2 t-esc="state.query || state.typeId || state.dateFrom || state.dateTo ? 'Sin coincidencias' : (state.tab === 'counts' ? 'Sin reconteos o diferencias registrados' : 'Sin incidencias en esta vista')"/>
+                <p>Prueba otros filtros o consulta más tarde. Los nuevos registros aparecerán automáticamente.</p></section>
+            <section t-elif="state.tab === 'cases'" class="inc_grid" aria-label="Fichas de incidencias">
+                <article t-foreach="state.items" t-as="item" t-key="item.id" t-att-class="'inc_card ' + (state.selected.includes(item.id) ? 'inc_selected' : '')">
+                    <div class="inc_card_top"><label t-if="item.state === 'pending'" class="inc_check"><input type="checkbox" t-att-checked="state.selected.includes(item.id)" t-on-change="() => this.toggle(item.id)" t-att-aria-label="'Seleccionar ' + item.name"/><span class="visually-hidden">Seleccionar ficha</span></label>
+                        <span class="inc_kind" t-esc="item.type"/><span t-att-class="'inc_state ' + item.state" t-esc="item.state === 'done' ? 'Atendida' : 'Pendiente'"/></div>
+                    <h2><button t-on-click="() => this.details(item)" t-esc="item.name"/></h2>
+                    <p class="inc_codes"><t t-esc="item.sku || 'Sin SKU'"/><span t-if="item.barcode"> · <t t-esc="item.barcode"/></span></p>
+                    <dl class="inc_context"><div><dt>Anaquel</dt><dd t-esc="item.location"/></div><div><dt>Reportó</dt><dd t-esc="item.reported_by"/></div></dl>
+                    <p t-if="item.note" class="inc_note" t-esc="item.note"/>
+                    <p t-if="item.observed_price" class="inc_price">Precio observado: <strong t-esc="quantity(item.observed_price)"/></p>
+                    <div t-if="item.state === 'done'" class="inc_attended"><strong>Atendió <t t-esc="item.attended_by"/></strong><p t-esc="item.attention_note"/><small t-esc="date(item.attended_at)"/></div>
+                    <footer><time t-esc="date(item.reported_at)"/><button t-if="isAdmin &amp;&amp; item.state === 'done'" class="btn btn-sm btn-link" t-on-click="() => this.attend([item.id], true)">Reabrir</button><button class="btn btn-sm btn-link" t-on-click="() => this.details(item)" t-att-disabled="state.detailsBusy">Ver historial</button></footer>
+                </article>
+            </section>
+            <section t-else="" class="inc_count_table" tabindex="0" aria-label="Historial de reconteos y diferencias">
+                <table><thead><tr><th>Producto / sesión</th><th>Inventarista</th><th>Esperado inicial</th><th>Intentos físicos</th><th>Resultado final</th><th>Diferencia conciliada</th><th>Estado</th><th><span class="visually-hidden">Detalle</span></th></tr></thead>
+                    <tbody><tr t-foreach="state.items" t-as="item" t-key="item.id"><td><strong t-esc="item.name"/><small><t t-esc="item.session"/> · <t t-esc="item.location"/> · rev. <t t-esc="item.revision"/></small></td><td t-esc="item.user"/><td class="inc_number" t-esc="quantity(item.expected)"/><td class="inc_number" t-esc="sequenceLabel(item)"/><td class="inc_number" t-esc="quantity(item.final)"/><td class="inc_number" t-esc="item.state === 'applied' ? quantity(item.difference) : 'Pendiente'"/><td t-esc="stateLabel(item.state)"/><td><button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.details(item)">Ver intentos</button></td></tr></tbody>
+                </table>
+            </section>
+            <footer class="inc_pagination"><span><t t-esc="pageStart"/>–<t t-esc="pageEnd"/> de <t t-esc="state.total"/></span><div><button class="btn btn-light" t-att-disabled="state.loading || !state.offset" t-on-click="() => this.page(-1)">Anterior</button><button class="btn btn-light" t-att-disabled="state.loading || pageEnd &gt;= state.total" t-on-click="() => this.page(1)">Siguiente</button></div></footer>
+        </div>
+    </t>
+    <t t-name="pos_inventario_inicial.IncidentNoteDialog">
+        <Dialog title="props.title" size="'md'">
+            <p><strong t-esc="props.count"/> ficha(s). La nota y el estado quedarán visibles en ambos dashboards.</p>
+            <label class="d-block" for="incident_attention_note" t-esc="props.reopen ? 'Motivo de reapertura' : 'Trabajo realizado'"/>
+            <textarea id="incident_attention_note" class="form-control" rows="4" maxlength="4000" t-model="state.note" t-att-disabled="state.saving" placeholder="Describe brevemente la atención realizada…"/>
+            <p t-if="state.error" class="text-danger mt-2" role="alert" t-esc="state.error"/>
+            <t t-set-slot="footer"><button class="btn btn-primary" t-on-click="save" t-att-disabled="state.saving || !state.note.trim()"><t t-esc="state.saving ? 'Guardando…' : (props.reopen ? 'Reabrir' : 'Guardar atención')"/></button><button class="btn btn-secondary" t-on-click="props.close" t-att-disabled="state.saving">Cancelar</button></t>
+        </Dialog>
+    </t>
+    <t t-name="pos_inventario_inicial.IncidentDetailDialog">
+        <Dialog title="props.item.name" size="'lg'">
+            <t t-if="props.count">
+                <p><t t-esc="props.item.session"/> · <t t-esc="props.item.location"/> · Revisión <t t-esc="props.item.revision"/> · <t t-esc="props.item.inventory_type === 'initial' ? 'Inventario inicial' : 'Inventario cíclico'"/></p>
+                <p t-if="props.item.correction_mode !== 'original'" class="alert alert-info">Esta revisión corresponde a una corrección posterior al conteo aplicado.</p>
+                <ol class="inc_attempts"><li t-foreach="props.item.attempts" t-as="attempt" t-key="attempt.id"><strong t-esc="attemptName(attempt.kind)"/>: <b t-esc="quantity(attempt.quantity)"/> · <t t-esc="attempt.user"/><small class="d-block" t-esc="date(attempt.date)"/></li></ol>
+                <p t-if="!props.item.attempts.length">No hay historial de intentos disponible.</p>
+                <dl class="inc_detail_values"><div><dt>Esperado al contar</dt><dd t-esc="quantity(props.item.expected)"/></div><div><dt>Movimientos conciliados</dt><dd t-esc="quantity(props.item.movement_delta)"/></div><div><dt>Esperado al confirmar</dt><dd t-esc="quantity(props.item.adjusted_expected)"/></div><div><dt>Resultado físico final</dt><dd t-esc="quantity(props.item.final)"/></div><div><dt>Cantidad aplicada</dt><dd t-esc="props.item.state === 'applied' ? quantity(props.item.applied) : 'Pendiente'"/></div><div><dt>Diferencia conciliada</dt><dd t-esc="props.item.state === 'applied' ? quantity(props.item.difference) : 'Pendiente'"/></div></dl>
+            </t>
+            <t t-else=""><p><strong t-esc="props.item.type"/> · <t t-esc="props.item.location"/></p><p t-esc="props.item.note || 'Sin comentario de origen.'"/>
+                <p>Reportó <t t-esc="props.item.reported_by"/> · <t t-esc="date(props.item.reported_at)"/></p>
+                <h3 class="h5 mt-4">Historial de atención</h3><p t-if="!props.item.history.length">Esta incidencia aún no tiene movimientos de atención.</p>
+                <ol class="inc_attempts"><li t-foreach="props.item.history" t-as="event" t-key="event_index"><strong t-esc="event.action === 'attend' ? 'Atendida' : 'Reabierta'"/> por <t t-esc="event.user"/><p t-esc="event.note"/><small t-esc="date(event.date)"/></li></ol>
+            </t>
+            <t t-set-slot="footer"><button class="btn btn-secondary" t-on-click="props.close">Cerrar</button></t>
+        </Dialog>
+    </t>
+</templates>

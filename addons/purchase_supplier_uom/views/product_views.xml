@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_supplierinfo_tree_vendor_uom" model="ir.ui.view">
+        <field name="name">product.supplierinfo.tree.vendor.uom</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="inherit_id" ref="purchase.product_supplierinfo_tree_view2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_uom']" position="replace">
+                <field name="vendor_purchase_uom_category_id" column_invisible="True"/>
+                <field name="vendor_purchase_uom_id" string="Purchase UoM" groups="uom.group_uom" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='price']" position="after">
+                <field name="vendor_pack_qty" string="Pack Qty" optional="show"/>
+                <field name="vendor_uom_equivalence" string="Equivalence" optional="show"/>
+                <field name="round_to_vendor_pack" string="Pack Only" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_supplierinfo_form_vendor_uom" model="ir.ui.view">
+        <field name="name">product.supplierinfo.form.vendor.uom</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="inherit_id" ref="product.product_supplierinfo_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_uom']" position="replace">
+                <field name="vendor_purchase_uom_category_id" invisible="1"/>
+                <field name="vendor_purchase_uom_id" string="Purchase UoM" groups="uom.group_uom"/>
+            </xpath>
+            <xpath expr="//field[@name='price']" position="after">
+                <field name="vendor_pack_qty" readonly="1"/>
+                <field name="vendor_uom_equivalence" readonly="1"/>
+                <field name="round_to_vendor_pack"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_receipt_review.ReceiptBarcodeSearchField">
+        <input
+            t-ref="input"
+            type="search"
+            class="o_input"
+            t-att-value="state.value"
+            t-att-placeholder="props.placeholder || 'Escriba o escanee un código...'"
+            t-on-input="onInput"
+            t-on-keydown="onKeydown"
+        />
+    </t>
+</templates>

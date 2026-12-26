@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentación Odoo · JDA Solutions</title>
+  <meta name="description" content="Catálogo y documentación técnica de módulos reutilizables para Odoo Community desarrollados por JDA Solutions." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css?v=studio3" />
+  <link rel="stylesheet" href="reader.css?v=studio7" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Saltar al contenido principal</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Abrir navegación de módulos" aria-expanded="false" aria-controls="doc-sidebar" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#/" class="brand-link" aria-label="Inicio — Documentación Odoo JDA Solutions">
+          <span class="brand-logo-wrap">
+            <img src="assets/jda-logo.png" alt="JDA Solutions" class="brand-logo" width="84" height="47" />
+          </span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-title">Documentación</span>
+        </a>
+      </div>
+
+      <nav class="topbar-center" aria-label="Navegación principal">
+        <a href="#/" class="nav-link" data-nav="catalog">Catálogo</a>
+        <a href="#/modulo/hr_pago_horas" class="nav-link" data-nav="hr_pago_horas">Nómina</a>
+        <a href="#/modulo/hr_zk_adms" class="nav-link" data-nav="hr_zk_adms">ADMS</a>
+        <a href="#/modulo/pos_abonos_cuenta_cliente" class="nav-link" data-nav="pos_abonos_cuenta_cliente">POS Abonos</a>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="open-palette-btn" class="search-trigger" type="button" aria-label="Buscar módulos o modelos (Ctrl+K)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="search-trigger-text">Búsqueda rápida</span>
+          <kbd class="search-kbd">Ctrl K</kbd>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main" tabindex="-1"></main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo-wrap footer-logo-wrap">
+          <img src="assets/jda-logo.png" alt="JDA Solutions" class="footer-logo" width="68" height="38" />
+        </span>
+        <div class="footer-meta">
+          <p class="footer-author">Julio César Arias Gaytán · JDA Solutions</p>
+          <p class="footer-note">Odoo Community · Documentación técnica estática</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#/">Catálogo completo</a>
+        <a href="#/modulo/hr_pago_horas">Nómina semanal</a>
+        <a href="#/modulo/pos_inventario_inicial">Inventario ciego</a>
+        <a href="#/modulo/community_iot_box">IoT Community</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="command-palette" class="palette-dialog" aria-label="Búsqueda rápida de módulos y modelos">
+    <div class="palette-header">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="palette-input" type="search" placeholder="Buscar por nombre, slug, modelo ORM o dependencia…" autocomplete="off" spellcheck="false" />
+      <button id="palette-close" class="palette-esc" type="button" aria-label="Cerrar buscador">Esc</button>
+    </div>
+    <div id="palette-results" class="palette-results" role="listbox" aria-label="Resultados de búsqueda"></div>
+    <div class="palette-footer">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span>
+      <span><kbd>Enter</kbd> abrir</span>
+      <span><kbd>Esc</kbd> cerrar</span>
+    </div>
+  </dialog>
+
+  <script src="data/modules.js"></script>
+  <script src="skyline.js?v=studio3"></script>
+  <script src="chapters.js?v=studio3"></script>
+  <script src="guide.js?v=studio6"></script>
+  <script src="app.js?v=studio7"></script>
+</body>
+</html>

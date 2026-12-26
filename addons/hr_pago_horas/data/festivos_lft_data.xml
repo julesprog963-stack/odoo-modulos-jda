@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Días de descanso obligatorio Art. 74 LFT (global: resource_id=False, calendar_id=False).
+         Horarios UTC considerando America/Mexico_City (UTC-6 todo el año desde 2022). -->
+
+    <!-- 2026 -->
+    <record id="festivo_lft_2026_01_01" model="resource.calendar.leaves">
+        <field name="name">Año Nuevo (Art. 74 LFT)</field>
+        <field name="date_from">2026-01-01 06:00:00</field>
+        <field name="date_to">2026-01-02 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_02_02" model="resource.calendar.leaves">
+        <field name="name">Día de la Constitución (Art. 74 LFT)</field>
+        <field name="date_from">2026-02-02 06:00:00</field>
+        <field name="date_to">2026-02-03 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_03_16" model="resource.calendar.leaves">
+        <field name="name">Natalicio de Benito Juárez (Art. 74 LFT)</field>
+        <field name="date_from">2026-03-16 06:00:00</field>
+        <field name="date_to">2026-03-17 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_05_01" model="resource.calendar.leaves">
+        <field name="name">Día del Trabajo (Art. 74 LFT)</field>
+        <field name="date_from">2026-05-01 06:00:00</field>
+        <field name="date_to">2026-05-02 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_09_16" model="resource.calendar.leaves">
+        <field name="name">Día de la Independencia (Art. 74 LFT)</field>
+        <field name="date_from">2026-09-16 06:00:00</field>
+        <field name="date_to">2026-09-17 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_11_16" model="resource.calendar.leaves">
+        <field name="name">Revolución Mexicana (Art. 74 LFT)</field>
+        <field name="date_from">2026-11-16 06:00:00</field>
+        <field name="date_to">2026-11-17 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2026_12_25" model="resource.calendar.leaves">
+        <field name="name">Navidad (Art. 74 LFT)</field>
+        <field name="date_from">2026-12-25 06:00:00</field>
+        <field name="date_to">2026-12-26 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <!-- 2027 -->
+    <record id="festivo_lft_2027_01_01" model="resource.calendar.leaves">
+        <field name="name">Año Nuevo (Art. 74 LFT)</field>
+        <field name="date_from">2027-01-01 06:00:00</field>
+        <field name="date_to">2027-01-02 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_02_01" model="resource.calendar.leaves">
+        <field name="name">Día de la Constitución (Art. 74 LFT)</field>
+        <field name="date_from">2027-02-01 06:00:00</field>
+        <field name="date_to">2027-02-02 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_03_15" model="resource.calendar.leaves">
+        <field name="name">Natalicio de Benito Juárez (Art. 74 LFT)</field>
+        <field name="date_from">2027-03-15 06:00:00</field>
+        <field name="date_to">2027-03-16 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_05_01" model="resource.calendar.leaves">
+        <field name="name">Día del Trabajo (Art. 74 LFT)</field>
+        <field name="date_from">2027-05-01 06:00:00</field>
+        <field name="date_to">2027-05-02 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_09_16" model="resource.calendar.leaves">
+        <field name="name">Día de la Independencia (Art. 74 LFT)</field>
+        <field name="date_from">2027-09-16 06:00:00</field>
+        <field name="date_to">2027-09-17 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_11_15" model="resource.calendar.leaves">
+        <field name="name">Revolución Mexicana (Art. 74 LFT)</field>
+        <field name="date_from">2027-11-15 06:00:00</field>
+        <field name="date_to">2027-11-16 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="festivo_lft_2027_12_25" model="resource.calendar.leaves">
+        <field name="name">Navidad (Art. 74 LFT)</field>
+        <field name="date_from">2027-12-25 06:00:00</field>
+        <field name="date_to">2027-12-26 05:59:59</field>
+        <field name="time_type">leave</field>
+        <field name="resource_id" eval="False"/>
+        <field name="calendar_id" eval="False"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

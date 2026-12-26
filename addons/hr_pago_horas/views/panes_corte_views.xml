@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_panes_corte_tree" model="ir.ui.view">
+        <field name="name">hr.panes.corte.tree</field>
+        <field name="model">hr.panes.corte</field>
+        <field name="arch" type="xml">
+            <tree string="Cortes de panes">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="semana_id" optional="show"/>
+                <field name="fondo_total" sum="Total fondo"/>
+                <field name="total_horas" widget="float_time"/>
+                <field name="empleado_count"/>
+                <field name="total_repartido" sum="Total repartido"/>
+                <field name="estado" widget="badge"
+                       decoration-info="estado == 'borrador'"
+                       decoration-success="estado == 'cerrado'"
+                       decoration-muted="estado == 'cancelado'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_panes_corte_form" model="ir.ui.view">
+        <field name="name">hr.panes.corte.form</field>
+        <field name="model">hr.panes.corte</field>
+        <field name="arch" type="xml">
+            <form string="Corte de panes">
+                <header>
+                    <button name="action_compute" type="object"
+                            string="Calcular"
+                            class="btn-primary"
+                            invisible="estado != 'borrador'"/>
+                    <button name="action_close_and_apply" type="object"
+                            string="Cerrar corte y repartir"
+                            class="btn-success"
+                            invisible="estado != 'borrador'"
+                            confirm="¿Cerrar este corte de panes y congelar los montos? Todo retardo posterior pasará al siguiente corte."/>
+                    <button name="action_apply_to_week" type="object"
+                            string="Aplicar a semana"
+                            class="btn-secondary"
+                            invisible="estado != 'cerrado' or not semana_id"/>
+                    <button name="action_reopen_draft" type="object"
+                            string="Revertir corte"
+                            class="btn-warning"
+                            invisible="estado != 'cerrado'"
+                            confirm="¿Revertir este corte a Borrador y quitar el bono '+ Reparto de panes' de los recibos en Borrador?"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancelar"
+                            class="btn-link text-danger"
+                            invisible="estado != 'borrador'"/>
+                    <field name="estado" widget="statusbar" statusbar_visible="borrador,cerrado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="estado != 'borrador'"/></h1>
+                    </div>
+                    <group>
+                        <group string="Periodo del corte">
+                            <field name="date_from" readonly="estado != 'borrador'"/>
+                            <field name="date_to" readonly="estado != 'borrador'"/>
+                            <field name="semana_id" readonly="estado != 'borrador'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="estado != 'borrador'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Resumen del fondo">
+                            <field name="fondo_total"/>
+                            <field name="total_horas" widget="float_time"/>
+                            <field name="valor_por_hora"/>
+                            <field name="empleado_count"/>
+                            <field name="total_repartido"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        <strong>Reparto proporcional:</strong> <code>Fondo × (Horas reales del empleado ÷ Horas totales reales)</code>.
+                        Solo cuentan horas trabajadas reales (no vacaciones ni festivos) y participan todos los empleados.
+                        Todo lo registrado después de la <strong>Fecha de corte</strong> pasa automáticamente al siguiente mes.
+                    </div>
+                    <notebook>
+                        <page string="Reparto por empleado" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="horas_trabajadas" widget="float_time" sum="Total hrs"/>
+                                    <field name="porcentaje" string="%"/>
+                                    <field name="panes_aportados" optional="show" sum="Generados"/>
+                                    <field name="monto_panes" decoration-bf="1" sum="Total repartido"/>
+                                    <field name="pago_id" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="observaciones" readonly="estado == 'cerrado'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_panes_corte_search" model="ir.ui.view">
+        <field name="name">hr.panes.corte.search</field>
+        <field name="model">hr.panes.corte</field>
+        <field name="arch" type="xml">
+            <search string="Buscar cortes de panes">
+                <field name="name"/>
+                <field name="date_to"/>
+                <filter name="borrador" string="Borrador" domain="[('estado', '=', 'borrador')]"/>
+                <filter name="cerrado" string="Cerrado" domain="[('estado', '=', 'cerrado')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_panes_corte" model="ir.actions.act_window">
+        <field name="name">Panes (Fondo común)</field>
+        <field name="res_model">hr.panes.corte</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_panes_corte_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">El corte se genera automáticamente en el primer pago de la última semana del mes, o puedes calcularlo aquí.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_encargos.CreateEncargoButton">
+        <button class="control-button btn btn-light rounded-0 fw-bolder" t-on-click="click">
+            <i class="fa fa-truck me-1"/>Encargo
+        </button>
+    </t>
+
+    <t t-name="pos_encargos.SearchEncargoButton">
+        <button class="control-button btn btn-light rounded-0 fw-bolder" t-on-click="click">
+            <i class="fa fa-search me-1"/>Buscar encargo
+        </button>
+    </t>
+
+    <t t-name="pos_encargos.EncargoCreatePopup">
+        <div class="popup" style="width:940px;max-width:96vw;">
+            <div class="modal-header"><h4 class="modal-title" t-esc="this.popupTitle"/></div>
+            <main class="modal-body text-start overflow-auto" style="max-height:70vh;">
+                <div t-if="state.validationMessage" class="alert alert-danger d-flex justify-content-between align-items-center py-2 mb-3">
+                    <span t-esc="state.validationMessage"/>
+                    <button type="button" class="btn-close" aria-label="Cerrar" t-on-click="dismissValidation"/>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Cliente *</label>
+                        <input class="form-control form-control-lg" t-model="state.customerName" t-att-disabled="this.isAddMode" placeholder="Nombre completo"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Teléfono *</label>
+                        <input class="form-control form-control-lg pos-encargo-phone-input" type="tel" autocomplete="off" t-on-input="() => this.state.validationMessage = ''" t-model="state.customerPhone" t-att-disabled="this.isAddMode" placeholder="10 dígitos"/>
+                    </div>
+                    <div class="col-md-3" t-if="!this.isAddMode">
+                        <label class="form-label fw-bold">Confirmar teléfono *</label>
+                        <input type="tel" class="form-control form-control-lg pos-encargo-phone-input"
+                               autocomplete="off" t-on-input="() => this.state.validationMessage = ''" t-model="state.phoneConfirmation" placeholder="Repita el número"
+                               t-att-class="{'is-invalid': this.phoneMismatch}" t-att-aria-invalid="this.phoneMismatch" aria-label="Confirmar teléfono" t-on-paste.prevent="() => false" t-on-drop.prevent="() => false"/>
+                        <div t-if="this.phoneMismatch" class="small text-danger fw-bold mt-1" role="alert">Ambos números de teléfono deben coincidir.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            <t t-if="this.isAddMode">Anticipo adicional</t>
+                            <t t-else="">Anticipo *</t>
+                        </label>
+                        <input type="number" t-att-min="this.isAddMode ? '0' : '0.01'" step="any" class="form-control form-control-lg" t-model="state.amount"/>
+                    </div>
+                </div>
+                <div t-foreach="state.lines" t-as="line" t-key="line_index" class="border rounded p-3 mb-3 pos-encargo-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Pieza <t t-esc="line_index + 1"/></strong>
+                        <button t-if="state.lines.length &gt; 1" class="btn btn-sm btn-outline-danger" t-on-click="() => this.removeLine(line_index)">Quitar</button>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Proveedor *</label>
+                            <select class="form-select" t-att-value="line.supplierId" t-on-change="(ev) => this.onSupplierChanged(line, ev)">
+                                <option value="" t-att-selected="!line.supplierId">Seleccione</option>
+                                <option t-foreach="props.suppliers" t-as="supplier" t-key="supplier.id"
+                                        t-att-value="supplier.id"
+                                        t-att-selected="this.isSameId(line.supplierId, supplier.id)">
+                                    <t t-esc="supplier.display_name"/>
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" t-if="this.hasMultipleLocations(line)">
+                            <label class="form-label">Ubicación (México / GDL) *</label>
+                            <select class="form-select" t-att-value="line.supplierLocationId" t-on-change="(ev) => this.onLocationChanged(line, ev)">
+                                <option value="" t-att-selected="!line.supplierLocationId">Seleccione</option>
+                                <option t-foreach="this.locationsFor(line)" t-as="location" t-key="location.id"
+                                        t-att-value="location.id"
+                                        t-att-selected="this.isSameId(line.supplierLocationId, location.id)">
+                                    <t t-esc="location.name"/>
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha esperada *</label>
+                            <input type="date" class="form-control" t-model="line.expectedDate"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre pieza *</label>
+                            <input class="form-control" t-model="line.productName" placeholder="Ej. Carter Izq / Carburador"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Código producto *</label>
+                            <input class="form-control" t-model="line.barcode" placeholder="Ej. F052859668"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Cantidad *</label>
+                            <input type="number" min="0.01" step="any" class="form-control" t-model="line.quantity"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Modelo *</label>
+                            <input class="form-control" t-model="line.motorcycleModel" placeholder="Ej. FT125 / At125rt"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Año (opcional)</label>
+                            <input class="form-control" t-model="line.motorcycleYear" placeholder="Ej. 2025"/>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary" t-on-click="addLine">
+                    <i class="fa fa-plus me-1"/>Agregar otra pieza
+                </button>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-lg btn-primary" t-on-click="confirm" t-esc="this.effectiveConfirmText"/>
+                <button class="btn btn-lg btn-secondary" t-on-click="cancel">Cancelar</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoBrowserPopup">
+        <div class="popup" style="width:1020px;max-width:96vw;">
+            <div class="modal-header">
+                <h4>Consultar encargos</h4>
+            </div>
+            <main class="modal-body text-start">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <input t-ref="searchInput"
+                           class="form-control form-control-lg flex-grow-1"
+                           t-model="state.term"
+                           t-on-input="onTermInput"
+                           t-on-keydown="onSearchKeydown"
+                           placeholder="Escanear código de ticket o buscar por folio, cliente, teléfono, pieza, código o gaveta"/>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'all' ? 'btn-dark' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('all')">Todos</button>
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'ready' ? 'btn-success' : 'btn-outline-success' }}"
+                            t-on-click="() => this.setFilter('ready')">Listos</button>
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'followup' ? 'btn-warning' : 'btn-outline-warning' }}"
+                            t-on-click="() => this.setFilter('followup')">Seguimiento</button>
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'expired' ? 'btn-danger' : 'btn-outline-danger' }}"
+                            t-on-click="() => this.setFilter('expired')">Vencidos</button>
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'refund' ? 'btn-danger' : 'btn-outline-danger' }}"
+                            t-on-click="() => this.setFilter('refund')">Reembolso</button>
+                    <button t-attf-class="btn btn-sm {{ state.stateFilter === 'in_progress' ? 'btn-primary' : 'btn-outline-primary' }}"
+                            t-on-click="() => this.setFilter('in_progress')">En compra</button>
+                    <span t-if="state.loading" class="small text-muted align-self-center ms-2">Buscando...</span>
+                </div>
+                <div class="overflow-auto" style="max-height:58vh;">
+                    <div t-if="!this.visibleEncargos.length" class="text-center text-muted p-4">
+                        No hay encargos que coincidan con el filtro.
+                    </div>
+                    <div t-foreach="this.visibleEncargos" t-as="encargo" t-key="encargo.id" class="pos-encargo-card p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <strong><t t-esc="encargo.name"/> · <t t-esc="encargo.customer_name"/></strong>
+                                <t t-if="state.editingPhoneEncargoId === encargo.id">
+                                    <input class="form-control form-control-sm d-inline-block" style="width:150px;"
+                                           type="tel" autocomplete="off" t-on-input="() => this.state.phoneError = ''" t-model="state.editingPhoneValue" placeholder="Teléfono"/>
+                                    <input class="form-control form-control-sm" style="width:180px;" type="tel"
+                                           autocomplete="off" t-on-input="() => this.state.phoneError = ''" t-model="state.phoneConfirmation" placeholder="Confirme el teléfono"
+                                           t-att-class="{'is-invalid': this.phoneMismatch}" t-att-aria-invalid="this.phoneMismatch" aria-label="Confirmar teléfono" t-on-paste.prevent="() => false" t-on-drop.prevent="() => false"/>
+                                    <div t-if="this.phoneMismatch" class="small text-danger fw-bold mt-1" role="alert">Ambos números de teléfono deben coincidir.</div>
+                                    <button class="btn btn-sm btn-success" t-on-click="() => this.savePhone(encargo)">Guardar</button>
+                                    <button class="btn btn-sm btn-outline-secondary" t-on-click="cancelEditPhone">Cancelar</button>
+                                    <span t-if="state.phoneError" class="small text-danger" t-esc="state.phoneError"/>
+                                </t>
+                                <t t-else="">
+                                    <span class="pos-encargo-phone-highlight ms-1"><t t-esc="encargo.customer_phone"/></span>
+                                    <button class="btn btn-sm btn-link p-0 text-decoration-none" title="Editar teléfono"
+                                            t-on-click="() => this.startEditPhone(encargo)">
+                                        <i class="fa fa-pencil"/> Tel.
+                                    </button>
+                                </t>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span t-if="encargo.pickup_overdue" class="pos-encargo-expired-badge">Retiro vencido</span>
+                                <span t-att-class="this.badgeClass(encargo.state)"><t t-esc="this.stateLabel(encargo.state)"/></span>
+                                <span>Abonado: <strong t-esc="props.formatCurrency(encargo.amount_paid)"/></span>
+                                <span t-if="encargo.available_credit &gt; 0" class="text-success">
+                                    Crédito: <strong t-esc="props.formatCurrency(encargo.available_credit)"/>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 pb-2 border-bottom gap-2">
+                            <span class="small text-muted">Los abonos del folio se aplican a las piezas conforme llegan.</span>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button t-if="encargo.can_edit !== false" class="btn btn-sm btn-outline-dark"
+                                        t-on-click="() => this.select(encargo, null, 'edit_encargo')">
+                                    <i class="fa fa-pencil me-1"/>Editar pedido
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.select(encargo, null, 'add_line')">
+                                    <i class="fa fa-plus me-1"/>Agregar pieza
+                                </button>
+                                <button class="btn btn-sm btn-primary" t-on-click="() => this.select(encargo, null, 'folio_payment')">Abonar al folio</button>
+                                <button t-if="encargo.available_credit &gt; 0" class="btn btn-sm btn-outline-warning"
+                                        t-on-click="() => this.select(encargo, null, 'folio_refund')">Devolver crédito</button>
+                                <button t-if="this.readyPaidLines(encargo).length" class="btn btn-sm btn-success"
+                                        t-on-click="() => this.select(encargo, null, 'deliver_all')">
+                                    Entregar todo (<t t-esc="this.readyPaidLines(encargo).length"/>)
+                                </button>
+                            </div>
+                        </div>
+                        <div t-foreach="encargo.lines" t-as="line" t-key="line.id" class="pos-encargo-line-box mt-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <strong t-esc="line.product_name"/> · <t t-esc="line.quantity"/> pieza(s)
+                                        <span t-att-class="this.badgeClass(line.state)"><t t-esc="this.stateLabel(line.state)"/></span>
+                                        <span t-if="line.shelf_location" class="pos-encargo-shelf-badge">
+                                            Ubic.: <t t-esc="line.shelf_location"/>
+                                        </span>
+                                        <span t-if="line.pickup_overdue" class="pos-encargo-expired-badge">
+                                            Vencido (<t t-esc="line.days_since_ready"/> d)
+                                        </span>
+                                        <span t-if="line.supplier_return_pending" class="pos-encargo-badge pos-encargo-badge-not_received">
+                                            Dev. proveedor
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        <t t-esc="line.motorcycle_model"/>
+                                        <t t-if="line.motorcycle_year"> <t t-esc="line.motorcycle_year"/></t>
+                                        <t t-if="line.barcode"> · Código: <t t-esc="line.barcode"/></t>
+                                        · <t t-esc="line.supplier_name"/>
+                                        <t t-if="line.supplier_location_name"> (<t t-esc="line.supplier_location_name"/>)</t>
+                                        <t t-if="line.purchase_order"> · <t t-esc="line.purchase_order"/></t>
+                                    </div>
+                                    <div class="small mt-1" t-if="line.quantity_received or line.received_date">
+                                        <t t-if="line.quantity_received">
+                                            Recibido <t t-esc="line.quantity_received"/> · Listo <t t-esc="line.quantity_ready"/> · Pendiente <t t-esc="line.quantity_remaining"/>
+                                        </t>
+                                        <t t-if="line.received_date"> · Fecha recibido: <t t-esc="line.received_date"/></t>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div>Valor: <strong t-esc="props.formatCurrency(line.final_price)"/></div>
+                                    <div>Saldo: <strong t-esc="props.formatCurrency(line.amount_due)"/></div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <button t-if="line.edit_mode"
+                                        class="btn btn-sm btn-outline-dark"
+                                        t-on-click="() => this.select(encargo, line, 'edit_encargo')">
+                                    <t t-if="line.edit_mode === 'missing_only'">Editar faltante</t>
+                                    <t t-else="">Editar</t>
+                                </button>
+                                <button t-if="line.final_price &gt; 0 &amp;&amp; line.amount_due &gt; 0"
+                                        class="btn btn-sm btn-primary"
+                                        t-on-click="() => this.select(encargo, line, 'payment')">Cobrar pieza</button>
+                                <button t-if="line.can_deliver"
+                                        class="btn btn-sm btn-success"
+                                        t-on-click="() => this.select(encargo, line, 'deliver')">Entregar lo recibido</button>
+                                <t t-if="this.canClientReject(line)">
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            t-on-click="() => this.select(encargo, line, 'client_reject')">Ya no la quiere</button>
+                                </t>
+                                <t t-elif="line.state === 'refund'">
+                                    <button t-if="line.refundable_amount &gt; 0"
+                                            class="btn btn-sm btn-danger"
+                                            t-on-click="() => this.select(encargo, line, 'refund_cancel')">Reembolsar / Vale</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            t-on-click="() => this.select(encargo, line, 'cancel')">Cancelar pieza</button>
+                                    <span t-if="line.refundable_amount &lt;= 0" class="small text-muted align-self-center">
+                                        El anticipo del folio ya está aplicado a otra pieza.
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <button t-if="line.refundable_amount &gt; 0"
+                                            class="btn btn-sm btn-outline-danger"
+                                            t-on-click="() => this.select(encargo, line, 'refund_cancel')">Cancelar y devolver</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            t-on-click="() => this.select(encargo, line, 'cancel')">
+                                        <t t-if="line.refundable_amount &gt; 0">Cancelar sin reembolso</t>
+                                        <t t-else="">Cancelar pieza</t>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-lg btn-secondary" t-on-click="cancel">Cerrar</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoAmountPopup">
+        <div class="popup">
+            <div class="modal-header"><h4 t-esc="props.title"/></div>
+            <main class="modal-body text-start">
+                <div t-if="state.validationMessage" class="alert alert-danger py-2 mb-2" t-esc="state.validationMessage"/>
+                <div t-if="props.hint" class="alert alert-info py-2 mb-2 small" t-esc="props.hint"/>
+                <label class="form-label">Importe</label>
+                <input type="number" min="0.01" step="any" class="form-control form-control-lg" t-model="state.amount"/>
+                <div t-if="props.reasonRequired" class="mt-3">
+                    <label class="form-label">Motivo obligatorio</label>
+                    <input class="form-control form-control-lg" t-model="state.reason"/>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-lg btn-primary" t-on-click="confirm"><t t-esc="props.confirmText"/></button>
+                <button class="btn btn-lg btn-secondary" t-on-click="cancel">Cancelar</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoSettlementPopup">
+        <div class="popup" style="width:560px">
+            <div class="modal-header"><h4>Pieza liquidada</h4></div>
+            <main class="modal-body text-start">
+                <strong t-esc="props.line.product_name"/>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>Saldo</span>
+                    <strong t-esc="props.formatCurrency(props.line.amount_due)"/>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Recogido por (si entrega ahora, opcional)</label>
+                    <input class="form-control" t-model="state.pickedUpBy" placeholder="Dejar vacío si recoge el titular"/>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" t-on-click="cancel">Cancelar</button>
+                <button class="btn btn-primary" t-on-click="() => this.select('keep')">Cobrar y guardar</button>
+                <button class="btn btn-success" t-on-click="() => this.select('deliver')">Cobrar y entregar</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoDeliverPopup">
+        <div class="popup" style="width:580px;max-width:95vw;">
+            <div class="modal-header"><h4 t-esc="props.title"/></div>
+            <main class="modal-body text-start">
+                <div class="mb-2">
+                    Se entregará a <strong t-esc="props.encargo.customer_name"/> (<t t-esc="props.encargo.name"/>):
+                </div>
+                <ul class="small mb-3">
+                    <li t-foreach="props.summaryLines" t-as="item" t-key="item_index" t-esc="item"/>
+                </ul>
+                <div class="mb-2">
+                    <label class="form-label">Recogido por (opcional)</label>
+                    <input class="form-control" t-model="state.pickedUpBy"
+                           t-att-placeholder="'Dejar vacío si recoge ' + (props.encargo.customer_name || 'el titular')"/>
+                </div>
+                <div>
+                    <label class="form-label">Nota de entrega (opcional)</label>
+                    <input class="form-control" t-model="state.note" placeholder="Ej. Mecánico / familiar con identificación"/>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-success" t-on-click="confirm" t-esc="props.confirmText"/>
+                <button class="btn btn-secondary" t-on-click="cancel" t-esc="props.cancelText"/>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoRejectChoicePopup">
+        <div class="popup" style="width:620px;max-width:95vw;">
+            <div class="modal-header"><h4 t-esc="props.title"/></div>
+            <main class="modal-body text-start">
+                <div class="alert alert-warning py-2 small">
+                    La pieza <strong t-esc="props.line.product_name"/> (<t t-esc="props.encargo.name"/>) ya fue recibida y quedará marcada como disponible en tienda.
+                </div>
+                <div class="mb-3 small">
+                    Importe máximo reembolsable en esta pieza:
+                    <strong t-esc="props.formatCurrency(props.line.refundable_amount)"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Motivo / observación</label>
+                    <input class="form-control" t-model="state.note"/>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <button t-if="props.line.refundable_amount &gt; 0" class="btn btn-danger"
+                            t-on-click="() => this.choose('refund')">
+                        Preparar reembolso para Caja Central (Efectivo o Vale)
+                    </button>
+                    <button class="btn btn-outline-secondary"
+                            t-on-click="() => this.choose('retain')">
+                        Cancelar pieza reteniendo anticipo en folio (sin reembolso)
+                    </button>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" t-on-click="cancel">Volver</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_encargos.EncargoEditPopup">
+        <div class="popup" style="width:980px;max-width:96vw;">
+            <div class="modal-header"><h4 class="modal-title" t-esc="this.popupTitle"/></div>
+            <main class="modal-body text-start overflow-auto" style="max-height:72vh;">
+                <div t-if="state.validationMessage" class="alert alert-danger d-flex justify-content-between align-items-center py-2 mb-3">
+                    <span t-esc="state.validationMessage"/>
+                    <button type="button" class="btn-close" aria-label="Cerrar" t-on-click="dismissValidation"/>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Cliente *</label>
+                        <input class="form-control" t-model="state.customerName" placeholder="Nombre completo"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Teléfono *</label>
+                        <input class="form-control form-control-lg pos-encargo-phone-input" type="tel" autocomplete="off" t-on-input="() => this.state.validationMessage = ''" t-model="state.customerPhone" placeholder="10 dígitos"/>
+                    </div>
+                    <div class="col-md-4" t-if="this.phoneChanged">
+                        <label class="form-label fw-bold">Confirmar teléfono *</label>
+                        <input type="tel" class="form-control form-control-lg pos-encargo-phone-input"
+                               autocomplete="off" t-on-input="() => this.state.validationMessage = ''" t-model="state.phoneConfirmation" placeholder="Repita el número"
+                               t-att-class="{'is-invalid': this.phoneMismatch}" t-att-aria-invalid="this.phoneMismatch" aria-label="Confirmar teléfono" t-on-paste.prevent="() => false" t-on-drop.prevent="() => false"/>
+                        <div t-if="this.phoneMismatch" class="small text-danger fw-bold mt-1" role="alert">Ambos números de teléfono deben coincidir.</div>
+                    </div>
+                </div>
+
+                <div t-foreach="state.editableLines" t-as="row" t-key="row.uid" class="border rounded p-3 mb-3 pos-encargo-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <strong>Pieza <t t-esc="row_index + 1"/></strong>
+                            <span t-if="row.isNew" class="badge bg-success">Nueva pieza</span>
+                            <span t-elif="row.editMode === 'missing_only'" class="badge bg-warning text-dark">
+                                Recibo parcial: <t t-esc="row.receivedQty"/> recibida(s) se conservan · editando faltante
+                            </span>
+                            <span t-elif="row.lineState === 'pending'" class="badge bg-info text-dark">Antes de encargar</span>
+                            <span t-else="" class="badge bg-danger">No llegó · editable</span>
+                            <span t-if="row.removed" class="badge bg-secondary">Marcada para quitar</span>
+                        </div>
+                        <button t-attf-class="btn btn-sm {{ row.removed ? 'btn-outline-success' : 'btn-outline-danger' }}"
+                                t-on-click="() => this.toggleRemoveLine(row)">
+                            <t t-if="row.isNew">Quitar</t>
+                            <t t-elif="row.removed">Restaurar</t>
+                            <t t-elif="row.editMode === 'missing_only'">Quitar faltante</t>
+                            <t t-else="">Quitar pieza</t>
+                        </button>
+                    </div>
+                    <div t-if="!row.removed" class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Proveedor *</label>
+                            <select class="form-select" t-att-value="row.supplierId" t-on-change="(ev) => this.onSupplierChanged(row, ev)">
+                                <option value="" t-att-selected="!row.supplierId">Seleccione</option>
+                                <option t-foreach="props.suppliers" t-as="supplier" t-key="supplier.id"
+                                        t-att-value="supplier.id"
+                                        t-att-selected="this.isSameId(row.supplierId, supplier.id)">
+                                    <t t-esc="supplier.display_name"/>
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" t-if="this.hasMultipleLocations(row)">
+                            <label class="form-label">Ubicación (México / GDL) *</label>
+                            <select class="form-select" t-att-value="row.supplierLocationId" t-on-change="(ev) => this.onLocationChanged(row, ev)">
+                                <option value="" t-att-selected="!row.supplierLocationId">Seleccione</option>
+                                <option t-foreach="this.locationsFor(row)" t-as="location" t-key="location.id"
+                                        t-att-value="location.id"
+                                        t-att-selected="this.isSameId(row.supplierLocationId, location.id)">
+                                    <t t-esc="location.name"/>
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha esperada *</label>
+                            <input type="date" class="form-control" t-model="row.expectedDate"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre pieza *</label>
+                            <input class="form-control" t-model="row.productName" placeholder="Pieza"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Código producto *</label>
+                            <input class="form-control" t-model="row.barcode" placeholder="Código"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">
+                                <t t-if="row.editMode === 'missing_only'">Cant. faltante *</t>
+                                <t t-else="">Cantidad *</t>
+                            </label>
+                            <input type="number" min="0.01" step="any" class="form-control" t-model="row.quantity"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Modelo *</label>
+                            <input class="form-control" t-model="row.motorcycleModel" placeholder="Modelo de moto"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Año (opcional)</label>
+                            <input class="form-control" t-model="row.motorcycleYear" placeholder="Ej. 2025"/>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-outline-primary mb-3" t-on-click="addLine">
+                    <i class="fa fa-plus me-1"/>Agregar otra pieza
+                </button>
+
+                <div t-if="state.lockedLines.length" class="border rounded p-3 bg-light">
+                    <div class="fw-bold small text-muted mb-2">
+                        <i class="fa fa-lock me-1"/>Piezas en compra o ya recibidas (no editables aquí)
+                    </div>
+                    <div t-foreach="state.lockedLines" t-as="locked" t-key="locked.id" class="small d-flex justify-content-between py-1 border-top">
+                        <span>
+                            <strong t-esc="locked.product_name"/> · <t t-esc="locked.quantity"/> pieza(s)
+                            (<t t-esc="this.stateLabel(locked.state)"/>)
+                        </span>
+                        <span class="text-muted" t-esc="locked.supplier_name"/>
+                    </div>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-lg btn-primary" t-on-click="confirm" t-esc="props.confirmText"/>
+                <button class="btn btn-lg btn-secondary" t-on-click="cancel" t-esc="props.cancelText"/>
+            </footer>
+        </div>
+    </t>
+
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="after">
+            <div t-if="props.data.pos_encargo_receipt" class="pos-encargo-receipt-box">
+                <div class="fw-bold">FOLIO ENCARGO: <t t-esc="props.data.pos_encargo_receipt.folio"/></div>
+                <div class="small" t-if="props.data.pos_encargo_receipt.customer_name">
+                    <t t-esc="props.data.pos_encargo_receipt.customer_name"/>
+                    <t t-if="props.data.pos_encargo_receipt.customer_phone"> · <strong style="font-size: 14px;"><t t-esc="props.data.pos_encargo_receipt.customer_phone"/></strong></t>
+                </div>
+                <img t-if="props.data.pos_encargo_receipt.barcode_url"
+                     t-att-src="props.data.pos_encargo_receipt.barcode_url"
+                     class="pos-encargo-receipt-barcode"
+                     alt="Código de barras folio encargo"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

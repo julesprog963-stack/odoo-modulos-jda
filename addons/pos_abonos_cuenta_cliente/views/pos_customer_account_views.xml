@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_customer_account_tree" model="ir.ui.view">
+        <field name="name">pos.customer.account.tree</field>
+        <field name="model">pos.customer.account</field>
+        <field name="arch" type="xml">
+            <tree string="Saldos de cuenta de cliente" delete="0">
+                <field name="reference"/>
+                <field name="account_type" widget="badge" decoration-info="account_type == 'loan'" decoration-muted="account_type == 'pos'"/>
+                <field name="partner_id"/>
+                <field name="concept" optional="show"/>
+                <field name="source_order_id" optional="hide"/>
+                <field name="date_order"/>
+                <field name="charge_amount"/>
+                <field name="agreed_installment_amount" optional="show"/>
+                <field name="paid_amount"/>
+                <field name="remaining_amount"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-warning="state == 'open'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_customer_account_form" model="ir.ui.view">
+        <field name="name">pos.customer.account.form</field>
+        <field name="model">pos.customer.account</field>
+        <field name="arch" type="xml">
+            <form string="Saldo de cuenta / Préstamo" delete="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="open,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <div class="mb-1">
+                            <field name="account_type" widget="badge" decoration-info="account_type == 'loan'" decoration-muted="account_type == 'pos'" readonly="1"/>
+                            <span class="ms-2 text-muted" invisible="not reference"><field name="reference" class="oe_inline" readonly="1"/></span>
+                        </div>
+                        <label for="partner_id"/>
+                        <h1><field name="partner_id" readonly="(account_type == 'pos' and source_order_id) or paid_amount &gt; 0 or state != 'open'"/></h1>
+                    </div>
+                    <group>
+                        <group string="Saldo y Abono Acordado">
+                            <field name="concept" placeholder="Ej. Préstamo personal, adelanto, herramienta..."/>
+                            <field name="charge_amount" readonly="(account_type == 'pos' and source_order_id) or paid_amount &gt; 0 or state != 'open'"/>
+                            <field name="agreed_installment_amount"/>
+                            <field name="paid_amount"/>
+                            <field name="remaining_amount"/>
+                            <field name="currency_id" groups="base.group_multi_currency" readonly="account_type == 'pos' or paid_amount &gt; 0 or state != 'open'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="account_type == 'pos' or paid_amount &gt; 0 or state != 'open'"/>
+                        </group>
+                        <group string="Origen">
+                            <field name="date_order" readonly="account_type == 'pos' and source_order_id"/>
+                            <field name="source_order_id" readonly="1" invisible="not source_order_id"/>
+                            <field name="pos_config_id" invisible="not pos_config_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Abonos">
+                            <field name="payment_ids" readonly="1">
+                                <tree create="0" delete="0">
+                                    <field name="payment_date"/>
+                                    <field name="reference_label"/>
+                                    <field name="method_label"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Observaciones" invisible="account_type == 'pos' and not notes">
+                            <field name="notes" placeholder="Notas o acuerdo de pago..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_customer_account_search" model="ir.ui.view">
+        <field name="name">pos.customer.account.search</field>
+        <field name="model">pos.customer.account</field>
+        <field name="arch" type="xml">
+            <search string="Saldos de cuenta de cliente">
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <field name="concept"/>
+                <field name="source_order_id"/>
+                <filter name="open" string="Pendientes" domain="[('state', '=', 'open')]"/>
+                <filter name="paid" string="Liquidados" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="type_pos" string="Piezas / Venta POS" domain="[('account_type', '=', 'pos')]"/>
+                <filter name="type_loan" string="Préstamos" domain="[('account_type', '=', 'loan')]"/>
+                <separator/>
+                <filter name="group_customer" string="Cliente / Empleado" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_type" string="Tipo de saldo" context="{'group_by': 'account_type'}"/>
+                <filter name="group_pos" string="Punto de Venta" context="{'group_by': 'pos_config_id'}"/>
+                <filter name="group_company" string="Compañía" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_customer_account" model="ir.actions.act_window">
+        <field name="name">Saldos de cuenta de cliente</field>
+        <field name="res_model">pos.customer.account</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pos_customer_account_search"/>
+        <field name="context">{'search_default_open': 1, 'default_account_type': 'loan'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra préstamos con abono acordado o consulta los saldos generados desde el POS.</p>
+        </field>
+    </record>
+</odoo>

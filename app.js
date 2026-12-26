@@ -1,0 +1,1068 @@
+(function () {
+  "use strict";
+
+  const DATA = window.ODOO_DOCS_CATALOG;
+  if (!DATA) {
+    document.getElementById("app-main").innerHTML =
+      '<div class="catalog-shell"><div class="empty-state"><h3>No se encontró el catálogo</h3><p>Ejecuta <code>python3 scripts/build_catalog.py</code> para generar <code>data/modules.js</code>.</p></div></div>';
+    return;
+  }
+
+  const CATEGORIES = DATA.categories;
+  const MODULES = DATA.modules;
+  const CAT_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
+  const MOD_MAP = new Map(MODULES.map((m) => [m.slug, m]));
+
+  const state = {
+    query: "",
+    category: "all",
+    onlyFeatured: false,
+    onlyTests: false,
+    onlyJs: false,
+    sidebarFilter: "",
+    paletteIndex: 0,
+    paletteResults: [],
+  };
+
+  let scrollSpyObserver = null;
+  const narrowFlow = matchMedia("(max-width: 650px)");
+
+  const ICONS = {
+    rrhh: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 11a3 3 0 1 0 0-6M19 20a5 5 0 0 0-2.5-4.3"/></svg>',
+    pos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h6M7 12h4"/></svg>',
+    inventario: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>',
+    ventas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    iot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 17h8v3H8zM16 12h.01"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3L16 9.5"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    copied: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  };
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function norm(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function linkFor(mod, query) {
+    const path = "#/modulo/" + encodeURIComponent(mod.slug);
+    const version = query.match(/\b(17|18|19)\b/)?.[1];
+    return mod.ports?.[version] ? path + "/" + version : path;
+  }
+
+  function moduleMatches(mod, rawQuery) {
+    const q = norm(rawQuery.trim());
+    if (!q) return true;
+    const haystack = [
+      mod.title,
+      mod.slug,
+      mod.tagline, mod.version,
+      ...Object.values(mod.ports || {}).map(port => "Odoo " + port.version),
+      CAT_MAP.get(mod.category)?.name || "",
+      ...(mod.depends || []),
+      ...(mod.models_ext || []),
+      ...(mod.models_new || []).map((m) => m.name + " " + m.description),
+    ]
+      .join(" ")
+      .toLowerCase();
+    const index = norm(haystack);
+    return index.includes(q) || (mod.ports && q.split(/\s+/).every(word => index.includes(word)));
+  }
+
+  function getFilteredModules() {
+    return MODULES.filter((m) => {
+      if (state.category !== "all" && m.category !== state.category) return false;
+      if (state.onlyFeatured && !m.featured) return false;
+      if (state.onlyTests && (!m.test_files || m.test_files.length === 0)) return false;
+      if (state.onlyJs && (!m.js_files || m.js_files.length === 0)) return false;
+      if (!moduleMatches(m, state.query)) return false;
+      return true;
+    });
+  }
+
+  function hasActiveFilter() {
+    return (
+      Boolean(state.query.trim()) ||
+      state.category !== "all" ||
+      state.onlyFeatured ||
+      state.onlyTests ||
+      state.onlyJs
+    );
+  }
+
+  const symbols = {
+    hr_pago_horas: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 3h2m4 0h2m-8 3h2m4 0h2"/>',
+    hr_zk_adms: '<path d="M3 10a9 9 0 0 1 17-3M3 14v-1m18-2c0 3-.3 6-1 7M6 18c1-3-1-7 2-10a6 6 0 0 1 10 4q0 5-2 9M9 20c1-3 0-6 0-8a3 3 0 0 1 6 0q0 6-2 10M12 12v4"/>',
+    pos_abonos_cuenta_cliente: '<path d="M4 7l13-4v4M20 11V9a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2"/><path d="M21 11h-5a2.5 2.5 0 0 0 0 5h5z"/>',
+    pos_encargos: '<path d="M4 8h16l1 13H3zM8 10V7a4 4 0 0 1 8 0v3"/>',
+    community_iot_box: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3m0 14v3m-6-3v3M2 9h3m-3 6h3m14 0h3m-3-6h3M9 9h6v6H9z"/>'
+  };
+
+  function renderCard(mod, featuredVariant) {
+    const tags = mod.ports || bridgeGuides[mod.slug] ? ['<span class="tag tag-accent">Manual visual</span>'] : [];
+    if (mod.js_files.length > 0) {
+      tags.push('<span class="tag tag-teal">OWL / JS</span>');
+    }
+    if (mod.test_files.length > 0) {
+      tags.push(`<span class="tag">${mod.test_methods || mod.test_files.length} pruebas</span>`);
+    } else if (mod.models_new.length > 0) {
+      tags.push(`<span class="tag">${mod.models_new.length} modelos</span>`);
+    }
+    const maxTags = tags.slice(0, 3).join("");
+    const icon = symbols[mod.slug]
+      ? `<svg viewBox="0 0 24 24" aria-hidden="true">${symbols[mod.slug]}</svg>`
+      : ICONS[mod.category] || ICONS.pos;
+
+    return `
+      <a class="module-card${featuredVariant ? " is-featured" : ""}" data-family="${esc(mod.category)}" href="${linkFor(mod, state.query)}">
+        ${featuredVariant ? `<div class="district" aria-hidden="true"><canvas data-district="${esc(mod.slug)}"></canvas></div>` : ""}
+        <div class="card-head">
+          <span class="cat-icon" data-cat="${esc(mod.category)}">${icon}</span>
+          <span class="card-category">${esc(CAT_MAP.get(mod.category)?.name)}</span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </div>
+        <h3 class="card-title">${esc(mod.title)}</h3>
+        <p class="card-tagline">${esc(mod.tagline)}</p>
+        <div class="card-tags"><span class="card-version">${mod.ports ? "Odoo 17 · 18 · 19" : "v" + esc(mod.version)}</span>${maxTags}</div>
+        ${featuredVariant ? "" : `<span class="card-slug">${esc(mod.slug)}</span>`}
+      </a>
+    `;
+  }
+
+  let stopScene;
+  function startScene(district) {
+    stopScene?.();
+    stopScene = skyline(document.querySelector(".city"), district);
+  }
+  function renderCatalog() {
+    cleanupScrollSpy();
+    document.title = "Documentación Odoo · JDA Solutions";
+    setMobileMenuVisible(false);
+    updateTopNav("catalog");
+
+    const catCounts = new Map([["all", MODULES.length]]);
+    CATEGORIES.forEach((c) => {
+      catCounts.set(c.id, MODULES.filter((m) => m.category === c.id).length);
+    });
+
+    const pillsHtml = [
+      `<button type="button" class="pill-btn${state.category === "all" ? " is-active" : ""}" data-cat-filter="all">Todos <span class="pill-count">${catCounts.get("all")}</span></button>`,
+      ...CATEGORIES.map(
+        (c) =>
+          `<button type="button" class="pill-btn${state.category === c.id ? " is-active" : ""}" data-cat-filter="${esc(c.id)}">${esc(c.name)} <span class="pill-count">${catCounts.get(c.id)}</span></button>`
+      ),
+    ].join("");
+
+    const main = document.getElementById("app-main");
+    main.innerHTML = `
+      <div class="catalog-shell">
+        <header class="catalog-header">
+          <canvas class="city" aria-hidden="true"></canvas>
+          <h1>JDS SOLUTIONS <span>Módulos</span></h1>
+          <p class="catalog-lead">Manuales de ${MODULES.length} módulos para Odoo Community. Explora sus vistas y sigue la configuración paso a paso.</p>
+          <div class="catalog-search-box">
+            ${ICONS.search}
+            <input id="catalog-search" class="catalog-search-input" type="search" placeholder="Buscar módulos o modelos…" value="${esc(state.query)}" aria-label="Filtrar catálogo de módulos" />
+          </div>
+          <nav class="visual-links" aria-label="Manuales visuales de IoT">
+            <span>Manuales visuales</span>
+            <a href="#/modulo/community_iot_box/17">IoT Box</a>
+            <a href="#/modulo/pos_community_iot">POS</a>
+            <a href="#/modulo/sale_community_iot_bridge">Ventas</a>
+          </nav>
+        </header>
+        <section class="catalog-toolbar" aria-label="Filtros del catálogo">
+          <div class="category-pills" role="group" aria-label="Categorías de módulos">${pillsHtml}</div>
+          <select id="category-mobile" aria-label="Categoría del módulo">
+            <option value="all">Todos los módulos (${MODULES.length})</option>
+            ${CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${catCounts.get(c.id)})</option>`).join("")}
+          </select>
+          <details class="extra">
+            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Filtros<span id="active-count"></span></summary>
+            <div class="toolbar-toggles">
+              <label class="toggle-check">
+                <input type="checkbox" id="flt-featured" ${state.onlyFeatured ? "checked" : ""} />
+                Solo destacados
+              </label>
+              <label class="toggle-check">
+                <input type="checkbox" id="flt-tests" ${state.onlyTests ? "checked" : ""} />
+                Con pruebas
+              </label>
+              <label class="toggle-check">
+                <input type="checkbox" id="flt-js" ${state.onlyJs ? "checked" : ""} />
+                Con OWL / JS
+              </label>
+            </div>
+          </details>
+        </section>
+        <div id="matches"></div>
+      </div>`;
+
+    startScene(0);
+    const categorySelect = main.querySelector("#category-mobile");
+    categorySelect.onchange = () => {
+      state.category = categorySelect.value;
+      refresh();
+    };
+    function refresh() {
+      categorySelect.value = state.category;
+      const filtered = getFilteredModules();
+      const showFeaturedBand = !hasActiveFilter();
+      const featured = MODULES.filter(m => m.featured).sort((a,b)=>Number(!!b.ports)-Number(!!a.ports));
+      const count = [state.onlyFeatured, state.onlyTests, state.onlyJs].filter(Boolean).length;
+      document.getElementById("active-count").textContent = count || "";
+      main.querySelectorAll("[data-cat-filter]").forEach(btn => {
+        const selected = btn.dataset.catFilter === state.category;
+        btn.classList.toggle("is-active", selected);
+        btn.setAttribute("aria-pressed", selected);
+      });
+      document.getElementById("matches").innerHTML = `
+        ${
+          showFeaturedBand
+            ? `<section class="catalog-section" aria-labelledby="heading-featured">
+                <div class="section-heading-row">
+                  <h2 id="heading-featured">Módulos destacados</h2>
+                  <div class="arrows">
+                    <span class="rail-position" aria-hidden="true"></span>
+                    <button class="icon-btn" aria-label="Destacados anteriores">${ICONS.chev}</button>
+                    <button class="icon-btn" aria-label="Destacados siguientes">${ICONS.chev}</button>
+                  </div>
+                </div>
+                <div class="module-grid showcase">
+                  ${featured.map((m) => renderCard(m, true)).join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        <section class="catalog-section" aria-labelledby="heading-all">
+          <div class="section-heading-row">
+            <h2 id="heading-all">${state.category === "all" ? "Catálogo completo" : esc(CAT_MAP.get(state.category)?.name || "Resultados")}</h2>
+            <span class="section-count" role="status">${filtered.length} de ${MODULES.length} módulos</span>
+          </div>
+          ${
+            filtered.length > 0
+              ? `<div class="module-grid">${filtered.map((m) => renderCard(m, false)).join("")}</div>`
+              : `<div class="empty-state">
+                  ${ICONS.search}
+                  <h3>Sin módulos coincidentes</h3>
+                  <p>No encontramos resultados para la búsqueda o filtros activos.</p>
+                  <button type="button" class="btn btn-primary" id="clear-filters-btn">Limpiar filtros</button>
+                </div>`
+          }
+        </section>
+      `;
+      const rail = main.querySelector(".showcase");
+      if (rail) {
+        rail.querySelectorAll("canvas").forEach(paintDistrict);
+        const motion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+        rail.onpointermove = event => {
+          const card = event.target.closest(".module-card");
+          if (!card || !motion.matches) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--spot", ((event.clientX - rect.left) / rect.width * 100) + "%");
+        };
+        const [prev, next] = main.querySelectorAll(".arrows button");
+        const update = () => {
+          const stride = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+          const first = Math.round(rail.scrollLeft / stride) + 1;
+          const last = Math.min(rail.childElementCount, first - 1 + Math.round(rail.clientWidth / stride));
+          rail.parentElement.querySelector(".rail-position").textContent = (last===first?first:first+"–"+last) + " / " + rail.childElementCount;
+          prev.disabled = rail.scrollLeft < 2;
+          next.disabled = rail.scrollWidth - rail.scrollLeft <= rail.clientWidth + 2;
+        };
+        const step = dir => {
+          const stride = rail.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(rail).gap);
+          rail.scrollBy({ left: dir * stride });
+        };
+        prev.onclick = () => step(-1);
+        next.onclick = () => step(1);
+        rail.onscroll = update;
+        new ResizeObserver(update).observe(rail);
+        update();
+      }
+      main.querySelector("#clear-filters-btn")?.addEventListener("click", () => {
+        Object.assign(state, {query:"",category:"all",onlyFeatured:false,onlyTests:false,onlyJs:false});
+        renderCatalog();
+        document.getElementById("catalog-search").focus();
+      });
+    }
+    refresh();
+    const extra = main.querySelector(".extra");
+    main.querySelector(".catalog-shell").onclick = e => {
+      if (!extra.contains(e.target)) extra.open = false;
+    };
+    extra.onkeydown = e => {
+      if (e.key === "Escape") {
+        extra.open = false;
+        extra.querySelector("summary").focus();
+      }
+    };
+    extra.addEventListener("focusout", e => {
+      if (e.relatedTarget && !extra.contains(e.relatedTarget)) extra.open = false;
+    });
+    const search = document.getElementById("catalog-search");
+    search.oninput = e => {
+      state.query = e.target.value;
+      refresh();
+    };
+    main.querySelectorAll("[data-cat-filter]").forEach(btn => {
+      btn.onclick = () => {
+        state.category = btn.dataset.catFilter;
+        refresh();
+      };
+    });
+    for (const [id,key] of Object.entries({"flt-featured":"onlyFeatured","flt-tests":"onlyTests","flt-js":"onlyJs"})) {
+      document.getElementById(id).onchange = e => {
+        state[key] = e.target.checked;
+        refresh();
+      };
+    }
+  }
+
+  function renderArchitectureSvg(arch) {
+    if (!arch || !Array.isArray(arch.nodes) || arch.nodes.length === 0) {
+      return "";
+    }
+    const vertical = narrowFlow.matches && new Set(arch.nodes.map(n=>n.row)).size===1;
+    if(vertical) arch={...arch,nodes:arch.nodes.map(n=>({...n,row:n.col,col:0}))};
+    const maxCol = Math.max(...arch.nodes.map((n) => n.col || 0));
+    const minRow = Math.min(...arch.nodes.map(n=>n.row||0));
+    const maxRow = Math.max(...arch.nodes.map(n=>n.row||0))-minRow;
+    const nodeW = 192;
+    const nodeH = vertical && arch.nodes.every(n=>n.label.length<=21 && (n.sub||"").length<=22)?74:96;
+    const colGap = 50;
+    const rowGap = vertical?33:24;
+    const padX = 16;
+    const padY = 16;
+
+    const width = padX * 2 + (maxCol + 1) * nodeW + maxCol * colGap;
+    const height = padY * 2 + (maxRow + 1) * nodeH + maxRow * rowGap;
+
+    const pos = new Map();
+    arch.nodes.forEach((n) => {
+      const x = padX + (n.col || 0) * (nodeW + colGap);
+      const y = padY + ((n.row || 0)-minRow) * (nodeH + rowGap);
+      pos.set(n.id, { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2, node: n });
+    });
+
+    const markerId = "arrow-" + Math.random().toString(36).slice(2, 8);
+    const edgesSvg = (arch.edges || [])
+      .map(([fromId, toId]) => {
+        const a = pos.get(fromId);
+        const b = pos.get(toId);
+        if (!a || !b) return "";
+        const x=a.x+nodeW, y=a.cy, end=b.x-6, middle=(x+end)/2;
+        let d=`M${x} ${y} C${middle} ${y},${middle} ${b.cy},${end} ${b.cy}`;
+        if(a.node.col===b.node.col){
+          const sign=a.y<b.y?1:-1;
+          d=`M${a.cx} ${a.cy+sign*nodeH/2} V${b.cy-sign*(nodeH/2+6)}`;
+        }else if(b.node.col-a.node.col>1){
+          const lane=a.y-12;
+          d=`M${x} ${y} H${x+18} V${lane} H${end-20} V${b.cy+20} H${end}`;
+        }
+        return `<g class="connection" data-from="${esc(fromId)}" data-to="${esc(toId)}"><path class="arch-edge" d="${d}" marker-end="url(#${markerId})"/><path class="signal" d="${d}"/></g>`;
+      })
+      .join("");
+
+    const nodesSvg = arch.nodes
+      .map((n) => {
+        const p = pos.get(n.id);
+        const toneClass =
+          n.tone === "primary"
+            ? "arch-node-primary"
+            : n.tone === "teal"
+            ? "arch-node-teal"
+            : "";
+        const split=(text,size)=>{
+          const parts=[];
+          while(text.length>size){
+            const cut=Math.max(text.lastIndexOf(" ",size),text.lastIndexOf("_",size));
+            const index=cut>size/2 ? cut+1 : size;
+            parts.push(text.slice(0,index));text=text.slice(index);
+          }
+          return [...parts,text];
+        };
+        const title=split(n.label,21), sub=split(n.sub||"",22);
+        const top=(nodeH-title.length*19-sub.length*16-5)/2;
+        return `
+          <g class="arch-node ${toneClass}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(n.label)} · ${esc(n.sub)}" data-node="${esc(n.id)}" transform="translate(${p.x}, ${p.y})">
+            <rect class="arch-node-rect" width="${nodeW}" height="${nodeH}" rx="14"/>
+            ${title.map((t,i)=>`<text class="arch-node-title" x="96" y="${top+15+19*i}" text-anchor="middle">${esc(t)}</text>`).join("")}
+            ${sub.map((t,i)=>`<text class="arch-node-sub" x="96" y="${top+title.length*19+17+i*16}" text-anchor="middle">${esc(t)}</text>`).join("")}
+          </g>`;
+      })
+      .join("");
+
+    return `
+      <div class="diagram-tools"><span>Selecciona un elemento para ver sus conexiones.</span>
+        <button type="button" class="diagram-zoom" aria-pressed="false">Ampliar</button></div>
+      <div class="diagram-frame${vertical?" vertical":""}" tabindex="0" aria-label="Diagrama desplazable">
+        <svg class="arch-svg" style="--diagram-width:${Math.round(width*.87)}px" viewBox="0 0 ${width} ${height}" role="group" aria-label="Diagrama de arquitectura del módulo">
+          <defs>
+            <marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" style="fill:var(--wire);stroke:none"></path>
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      </div>
+      <div class="route-info" role="status"></div>
+    `;
+  }
+
+  function bindDiagram(){
+    const frame=document.querySelector(".diagram-frame");
+    if(!frame)return;
+    const nodes=[...frame.querySelectorAll("[data-node]")];
+    const lines=[...frame.querySelectorAll(".connection")];
+    const status=document.querySelector(".route-info");
+    const zoom=document.querySelector(".diagram-zoom");
+    zoom.onclick=()=>{
+      const expanded=frame.classList.toggle("is-large");
+      zoom.setAttribute("aria-pressed",expanded);
+      zoom.textContent=expanded?"Ajustar":"Ampliar";
+    };
+    function select(node){
+      const id=node?.dataset.node;
+      const names=new Map(nodes.map(n=>[n.dataset.node,n.getAttribute("aria-label").split(" · ")[0]]));
+      const links=[];
+      lines.forEach(line=>{
+        const {from,to}=line.dataset;
+        const active=from===id||to===id;
+        if(active)links.push(names.get(from)+" → "+names.get(to));
+        line.classList.toggle("is-dim",!!id&&!active);
+      });
+      nodes.forEach(n=>n.setAttribute("aria-pressed",String(n===node)));
+      status.textContent=links.join("   •   ");
+      if(node)frame.scrollLeft+=node.getBoundingClientRect().left-frame.getBoundingClientRect().left+(node.getBoundingClientRect().width-frame.clientWidth)/2;
+    }
+    nodes.forEach(n=>{
+      n.onclick=()=>select(n.getAttribute("aria-pressed")==="true"?null:n);
+      n.onkeydown=e=>{
+        if(["Enter"," "].includes(e.key)){e.preventDefault();n.onclick()}
+        if(e.key==="Escape")select(null);
+      };
+    });
+  }
+
+  function renderSidebarGroups(activeSlug) {
+    const q = norm(state.sidebarFilter.trim());
+    return CATEGORIES.map((cat) => {
+      const items = MODULES.filter(
+        (m) => m.category === cat.id && (!q || norm(m.title + " " + m.slug).includes(q))
+      );
+      if (items.length === 0) return "";
+      const containsActive = items.some((m) => m.slug === activeSlug);
+      const isOpen = containsActive || Boolean(q) || cat.id === "rrhh";
+      return `
+        <details class="sidebar-group"${isOpen ? " open" : ""}>
+          <summary>
+            <span>${esc(cat.name)}</span>
+            ${ICONS.chev}
+          </summary>
+          <ul class="sidebar-list">
+            ${items
+              .map(
+                (m) =>
+                  `<li><a class="sidebar-link${m.slug === activeSlug ? " is-active" : ""}" href="#/modulo/${encodeURIComponent(m.slug)}"${m.slug === activeSlug ? ' aria-current="page"' : ""}>${esc(m.title)}</a></li>`
+              )
+              .join("")}
+          </ul>
+        </details>
+      `;
+    }).join("");
+  }
+
+  function renderCodeBlock(label, code) {
+    return `
+      <div class="code-block">
+        <div class="code-head">
+          <span>${esc(label)}</span>
+          <button type="button" class="copy-btn" data-copy="${esc(code)}">
+            ${ICONS.copy}
+            <span>Copiar</span>
+          </button>
+        </div>
+        <pre><code>${esc(code)}</code></pre>
+      </div>
+    `;
+  }
+
+  function renderDoc(slug, requested) {
+    cleanupScrollSpy();
+    const base = MOD_MAP.get(slug);
+    const ports = base?.ports;
+    const release = ports && Object.hasOwn(ports, requested) ? requested : "17";
+    const mod = ports ? ports[release] : base;
+    if (!mod) {
+      location.hash = "#/";
+      return;
+    }
+
+    const cat = CAT_MAP.get(mod.category);
+    const idx = MODULES.findIndex((m) => m.slug === slug);
+    const prevMod = idx > 0 ? MODULES[idx - 1] : null;
+    const nextMod = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+
+    document.title = `${mod.title} · Odoo ${mod.version.split(".")[0]} · JDA Solutions`;
+    const versions = ports ? `<nav class="releases" aria-label="Versión de Odoo">
+      ${Object.entries(ports).map(([key,port]) =>
+        `<a href="#/modulo/${slug}/${key}" ${release === key ? 'aria-current="page"' : ''} title="v${esc(port.version)}">${key === "local" ? "Anterior · " + esc(port.version) : "Odoo " + key}</a>`
+      ).join("")}
+    </nav>` : "";
+    setMobileMenuVisible(true);
+    updateTopNav(slug);
+
+    const dependsHtml = mod.depends
+      .map((d) =>
+        MOD_MAP.has(d)
+          ? `<a class="dep-chip" href="#/modulo/${encodeURIComponent(d)}">${esc(d)}</a>`
+          : `<span class="dep-chip">${esc(d)}</span>`
+      )
+      .join("");
+
+    const tocItems = [
+      { id: "manual", label: "Manual paso a paso" },
+      { id: "descripcion", label: "Alcance" },
+      ...(mod.highlights.length ? [{ id: "funcionalidades", label: "Funcionalidades clave" }] : []),
+      { id: "arquitectura", label: "Arquitectura y flujo" },
+      ...(mod.usage_steps.length ? [{ id: "uso", label: "Configuración y uso" }] : []),
+      { id: "vistas", label: "Vistas" },
+      { id: "referencia", label: "Referencia técnica" },
+      { id: "instalacion", label: "Instalación y pruebas" },
+    ];
+
+    const modelsNewHtml =
+      mod.models_new.length > 0
+        ? `<h3>Modelos nuevos (${mod.models_new.length})</h3>
+           <div class="table-wrap">
+             <table class="data-table">
+               <thead>
+                 <tr><th>Modelo</th><th>Tipo</th><th>Campos</th><th>Métodos</th><th>Descripción</th></tr>
+               </thead>
+               <tbody>
+                 ${mod.models_new
+                   .map(
+                     (m) => `<tr>
+                       <td><code>${esc(m.name)}</code></td>
+                       <td>${m.transient ? "Wizard" : "Persistente"}</td>
+                       <td class="tabular">${m.fields}</td>
+                       <td class="tabular">${m.methods}</td>
+                       <td>${esc(m.description || "—")}</td>
+                     </tr>`
+                   )
+                   .join("")}
+               </tbody>
+             </table>
+           </div>`
+        : "";
+
+    const modelsExtHtml =
+      mod.models_ext.length > 0
+        ? `<h3>Modelos estándar extendidos (${mod.models_ext.length})</h3>
+           <div class="file-chip-list">
+             ${mod.models_ext.map((m) => `<span class="file-chip">${esc(m)}</span>`).join("")}
+           </div>`
+        : "";
+
+    const controllersHtml =
+      mod.controllers && mod.controllers.length > 0
+        ? `<h3>Rutas HTTP y controladores (${mod.controllers.length})</h3>
+           <div class="table-wrap">
+             <table class="data-table">
+               <thead><tr><th>Ruta</th><th>Método</th><th>Archivo</th></tr></thead>
+               <tbody>
+                 ${mod.controllers
+                   .map(
+                     (c) => `<tr>
+                       <td>${c.routes.map((r) => `<code>${esc(r)}</code>`).join(" ")}</td>
+                       <td><code>${esc(c.method)}</code></td>
+                       <td>${esc(c.file)}</td>
+                     </tr>`
+                   )
+                   .join("")}
+               </tbody>
+             </table>
+           </div>`
+        : "";
+
+    const assetsHtml =
+      mod.js_files.length || mod.xml_views.length || mod.report_files.length
+        ? `<h3>Vistas, reportes y activos OWL / JS</h3>
+           ${mod.js_files.length ? `<div class="file-chip-list">${mod.js_files.map((f) => `<span class="file-chip">${esc(f)}</span>`).join("")}</div>` : ""}
+           ${mod.report_files.length ? `<div class="file-chip-list">${mod.report_files.map((f) => `<span class="file-chip">${esc(f)}</span>`).join("")}</div>` : ""}
+           ${mod.xml_views.length ? `<div class="file-chip-list">${mod.xml_views.slice(0, 14).map((f) => `<span class="file-chip">${esc(f)}</span>`).join("")}${mod.xml_views.length > 14 ? `<span class="file-chip">+${mod.xml_views.length - 14} archivos XML</span>` : ""}</div>` : ""}`
+        : "";
+
+    const aclHtml =
+      mod.acl && mod.acl.length > 0
+        ? `<details class="tech-details">
+             <summary>
+               <span>Permisos de acceso ACL (<code>ir.model.access.csv</code> · ${mod.acl.length} reglas)</span>
+               ${ICONS.chev}
+             </summary>
+             <div class="table-wrap">
+               <table class="data-table">
+                 <thead><tr><th>Modelo</th><th>Grupo</th><th>R</th><th>W</th><th>C</th><th>U</th></tr></thead>
+                 <tbody>
+                   ${mod.acl
+                     .map(
+                       (a) => `<tr>
+                         <td><code>${esc(a.model)}</code></td>
+                         <td>${esc(a.group)}</td>
+                         <td class="${a.r ? "perm-yes" : "perm-no"}">${a.r ? "1" : "0"}</td>
+                         <td class="${a.w ? "perm-yes" : "perm-no"}">${a.w ? "1" : "0"}</td>
+                         <td class="${a.c ? "perm-yes" : "perm-no"}">${a.c ? "1" : "0"}</td>
+                         <td class="${a.u ? "perm-yes" : "perm-no"}">${a.u ? "1" : "0"}</td>
+                       </tr>`
+                     )
+                     .join("")}
+                 </tbody>
+               </table>
+             </div>
+           </details>`
+        : "";
+
+    const main = document.getElementById("app-main");
+    main.innerHTML = `
+      <div class="docs-layout">
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+        <aside id="doc-sidebar" class="doc-sidebar" aria-label="Navegación de módulos">
+          <div class="sidebar-filter-wrap">
+            ${ICONS.search}
+            <input id="sidebar-filter" class="sidebar-filter" type="search" placeholder="Filtrar módulos…" value="${esc(state.sidebarFilter)}" aria-label="Filtrar lista lateral de módulos" />
+          </div>
+          <div id="sidebar-groups">
+            ${renderSidebarGroups(slug)}
+          </div>
+        </aside>
+
+        <div class="doc-article-wrap">
+          <article class="doc-article">
+            <nav class="breadcrumbs" aria-label="Ruta de navegación">
+              <a href="#/">Catálogo</a>
+              <span aria-hidden="true">/</span>
+              <span>${esc(cat ? cat.name : mod.category)}</span>
+              <span aria-hidden="true">/</span>
+              <span>${esc(mod.slug)}</span>
+            </nav>
+
+            <header class="doc-header">
+              <div class="doc-cover">
+                <canvas class="city" aria-hidden="true"></canvas>
+                <h1>${esc(mod.title)}</h1>
+                <code>${esc(mod.slug)}</code>
+              </div>
+              ${versions}
+              <p class="doc-lead">${esc(mod.tagline)}</p>
+              ${mod.repo_url ? `<p class="repo-bar"><a class="repo-link" href="${esc(mod.repo_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Ver código en GitHub</span><code>addons/${esc(mod.slug)}</code></a></p>` : ""}
+              <details class="specs"><summary>Ficha técnica <span>v${esc(mod.version)}</span>${ICONS.chev}</summary>
+              <div class="meta-strip">
+                <div class="meta-item">
+                  <span class="meta-label">Versión</span>
+                  <span class="meta-value">${esc(mod.version)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Licencia</span>
+                  <span class="meta-value">${esc(mod.license)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Código Python</span>
+                  <span class="meta-value">${mod.py_lines.toLocaleString("es-MX")} líneas</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Pruebas</span>
+                  <span class="meta-value">${mod.test_files.length ? `${mod.test_methods || mod.test_files.length} métodos` : "Manual"}</span>
+                </div>
+                <div class="meta-item" style="grid-column: 1 / -1;">
+                  <span class="meta-label">Dependencias</span>
+                  <div class="depends-list">${dependsHtml}</div>
+                </div>
+                ${mod.repo_url ? `<div class="meta-item" style="grid-column: 1 / -1;">
+                  <span class="meta-label">Código fuente en GitHub</span>
+                  <span class="meta-value"><a href="${esc(mod.repo_url)}" target="_blank" rel="noopener noreferrer"><code>${esc(mod.repo_url.replace("https://github.com/", ""))}</code></a></span>
+                </div>` : ""}
+              </div></details>
+            </header>
+
+            ${
+              mod.deploy_notes
+                ? `<div class="callout" role="note">
+                    ${ICONS.alert}
+                    <div><strong>Nota de despliegue:</strong> ${esc(mod.deploy_notes)}</div>
+                  </div>`
+                : ""
+            }
+
+            <nav class="doc-shortcuts" aria-label="Secciones del manual">
+              ${tocItems.map(({id,label})=>`<button type="button" data-jump="${id}">${({manual:"Manual",funcionalidades:"Funciones",arquitectura:"Diagrama",uso:"Configuración",referencia:"Referencia",instalacion:"Instalación"})[id]||label}</button>`).join("")}
+            </nav>
+            <section id="manual" class="doc-section"></section>
+            <section id="descripcion" class="doc-section">
+              <h2>Alcance</h2>
+              ${mod.overview.map((p) => `<p>${esc(p)}</p>`).join("")}
+            </section>
+
+            ${
+              mod.highlights.length
+                ? `<section id="funcionalidades" class="doc-section">
+                    <h2>Funcionalidades clave</h2>
+                    <ul class="check-list">
+                      ${mod.highlights.map((h) => `<li>${ICONS.check}<span>${esc(h)}</span></li>`).join("")}
+                    </ul>
+                  </section>`
+                : ""
+            }
+
+            <section id="arquitectura" class="doc-section">
+              <h2>Arquitectura y flujo</h2>
+              ${renderArchitectureSvg(mod.architecture)}
+            </section>
+
+            ${
+              mod.usage_steps.length
+                ? `<section id="uso" class="doc-section">
+                    <h2>Configuración y uso</h2>
+                    <ol class="step-list">
+                      ${mod.usage_steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("")}
+                    </ol>
+                  </section>`
+                : ""
+            }
+
+            ${viewList(mod, esc)}
+            <section id="referencia" class="doc-section">
+              <h2>Referencia técnica</h2>
+              ${modelsNewHtml}
+              ${modelsExtHtml}
+              ${controllersHtml}
+              ${assetsHtml}
+              ${aclHtml}
+            </section>
+
+            <section id="instalacion" class="doc-section">
+              <h2>Instalación y pruebas</h2>
+              ${renderCodeBlock("Instalar módulo", mod.cli.install)}
+              ${renderCodeBlock("Actualizar módulo", mod.cli.update)}
+              ${mod.cli.test ? renderCodeBlock("Ejecutar suite de pruebas", mod.cli.test) : ""}
+            </section>
+
+            <nav class="doc-pager" aria-label="Navegación entre módulos">
+              ${
+                prevMod
+                  ? `<a class="pager-card prev" href="#/modulo/${encodeURIComponent(prevMod.slug)}">
+                      <span class="pager-dir">Anterior</span>
+                      <span class="pager-title">${esc(prevMod.title)}</span>
+                    </a>`
+                  : `<div></div>`
+              }
+              ${
+                nextMod
+                  ? `<a class="pager-card next" href="#/modulo/${encodeURIComponent(nextMod.slug)}">
+                      <span class="pager-dir">Siguiente</span>
+                      <span class="pager-title">${esc(nextMod.title)}</span>
+                    </a>`
+                  : `<div></div>`
+              }
+            </nav>
+          </article>
+        </div>
+
+        <aside class="doc-toc" aria-label="En esta página">
+          <p class="toc-title">En esta página</p>
+          <ul class="toc-list">
+            ${tocItems.map((t, i) => `<li><a class="toc-link${i === 0 ? " is-active" : ""}" href="#${t.id}" data-toc-link="${t.id}">${esc(t.label)}</a></li>`).join("")}
+          </ul>
+        </aside>
+      </div>
+    `;
+
+    document.querySelectorAll("[data-jump]").forEach(button => {
+      button.onclick = () => document.getElementById(button.dataset.jump)?.scrollIntoView();
+    });
+    setActiveToc("manual");
+    installGuide(mod, release, esc);
+    styleChapters(mod);
+    bindDiagram();
+    startScene(idx + 1);
+    // Sidebar filter
+    const sbFilter = document.getElementById("sidebar-filter");
+    if (sbFilter) {
+      sbFilter.addEventListener("input", (e) => {
+        state.sidebarFilter = e.target.value;
+        const container = document.getElementById("sidebar-groups");
+        if (container) container.innerHTML = renderSidebarGroups(slug);
+      });
+    }
+
+    // Mobile drawer backdrop
+    const backdrop = document.getElementById("sidebar-backdrop");
+    if (backdrop) {
+      backdrop.addEventListener("click", () => toggleDrawer(false));
+    }
+
+    // Smooth TOC anchor clicks without breaking hash route
+    document.querySelectorAll("[data-toc-link]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = document.getElementById(a.getAttribute("data-toc-link"));
+        if (target) {
+          target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+
+        }
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy");
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        btn.classList.add("is-copied");
+        btn.innerHTML = `${ICONS.copied}<span>Copiado</span>`;
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.innerHTML = `${ICONS.copy}<span>Copiar</span>`;
+        }, 1600);
+      });
+    });
+
+    setupScrollSpy(tocItems.map(t=>t.id),mod.architecture);
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+
+  function setActiveToc(id) {
+    const short = document.querySelector(".doc-shortcuts");
+    const reader=document.querySelector(".docs-layout");
+    if(reader && chapters[id])reader.dataset.current=chapters[id][0];
+    if (short) {
+      short.querySelectorAll("button").forEach(btn=>{
+        const active=btn.dataset.jump===id;
+        btn.setAttribute("aria-current",active?"location":"false");
+        if(active && short.clientWidth) short.scrollLeft=btn.offsetLeft-(short.clientWidth-btn.offsetWidth)/2;
+      });
+    }
+    document.querySelectorAll("[data-toc-link]").forEach((el) => {
+      el.classList.toggle("is-active", el.getAttribute("data-toc-link") === id);
+    });
+  }
+
+  function setupScrollSpy(ids,arch) {
+    const sections=ids.map(id=>document.getElementById(id)).filter(Boolean);
+    const shortcuts=document.querySelector(".doc-shortcuts");
+    const top=document.querySelector(".topbar");
+    let pending=0,active="";
+    function measure(){
+      pending=0;
+      const article=shortcuts.closest("article");
+      const bounds=article.getBoundingClientRect();
+      const fraction=Math.max(0,Math.min(1,(top.offsetHeight-bounds.top)/Math.max(1,bounds.height-innerHeight+top.offsetHeight)));
+      article.style.setProperty("--read",fraction);
+      const threshold=top.offsetHeight+shortcuts.offsetHeight+56;
+      const id=sections.filter(el=>el.getBoundingClientRect().top<=threshold).pop()?.id || ids[0];
+      if(id!==active){active=id;setActiveToc(id)}
+    }
+    function update(){if(!pending)pending=requestAnimationFrame(measure)}
+    function reflow(){
+      const diagram=document.getElementById("arquitectura");
+      diagram.querySelectorAll(".diagram-tools,.diagram-frame,.route-info").forEach(el=>el.remove());
+      diagram.insertAdjacentHTML("beforeend",renderArchitectureSvg(arch));
+      bindDiagram();
+    }
+    narrowFlow.addEventListener("change",reflow);
+    window.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("resize",update);
+    update();
+    scrollSpyObserver={disconnect(){
+      window.removeEventListener("scroll",update);
+      window.removeEventListener("resize",update);
+      narrowFlow.removeEventListener("change",reflow);
+      cancelAnimationFrame(pending);
+    }};
+  }
+
+  function cleanupScrollSpy() {
+    if (scrollSpyObserver) {
+      scrollSpyObserver.disconnect();
+      scrollSpyObserver = null;
+    }
+  }
+
+  function updateTopNav(active) {
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.classList.toggle("is-active", el.getAttribute("data-nav") === active);
+    });
+  }
+
+  function setMobileMenuVisible(show) {
+    const btn = document.getElementById("mobile-menu-btn");
+    if (btn) btn.hidden = !show;
+  }
+
+  function toggleDrawer(forceOpen) {
+    const sidebar = document.getElementById("doc-sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const btn = document.getElementById("mobile-menu-btn");
+    if (!sidebar || !backdrop) return;
+    const isOpen = typeof forceOpen === "boolean" ? forceOpen : !sidebar.classList.contains("is-open");
+    sidebar.classList.toggle("is-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    if (btn) btn.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  function route() {
+    const hash = location.hash || "#/";
+    const match = hash.match(/^#\/modulo\/([^/?#]+)/);
+    toggleDrawer(false);
+    if (match) {
+      renderDoc(decodeURIComponent(match[1]), hash.split("/")[3]);
+    } else {
+      renderCatalog();
+    }
+  }
+
+  /* ---------- Paleta de comandos (Ctrl+K / /) ---------- */
+  const palette = document.getElementById("command-palette");
+  const paletteInput = document.getElementById("palette-input");
+  const paletteResults = document.getElementById("palette-results");
+
+  function openPalette() {
+    if (!palette) return;
+    if (!palette.open) palette.showModal();
+    paletteInput.value = "";
+    state.paletteIndex = 0;
+    renderPaletteResults("");
+    paletteInput.focus();
+  }
+
+  function closePalette() {
+    if (palette && palette.open) palette.close();
+  }
+
+  function renderPaletteResults(query) {
+    const items = MODULES.filter((m) => moduleMatches(m, query)).slice(0, 14);
+    state.paletteResults = items;
+    if (state.paletteIndex >= items.length) state.paletteIndex = 0;
+
+    if (items.length === 0) {
+      paletteResults.innerHTML = `<div class="palette-empty">Sin resultados para «${esc(query)}».</div>`;
+      return;
+    }
+
+    paletteResults.innerHTML = items
+      .map(
+        (m, i) => `
+          <button type="button" class="palette-item${i === state.paletteIndex ? " is-selected" : ""}" role="option" aria-selected="${i === state.paletteIndex}" data-palette-slug="${esc(m.slug)}">
+            <span class="palette-item-main">
+              <span class="palette-item-title">${esc(m.title)}</span>
+              <span class="palette-item-sub">${esc(m.slug)} · ${m.ports ? "Odoo 17, 18 y 19" : "v"+esc(m.version)}</span>
+            </span>
+            <span class="palette-item-cat">${esc(CAT_MAP.get(m.category)?.name || m.category)}</span>
+          </button>
+        `
+      )
+      .join("");
+
+    paletteResults.querySelectorAll("[data-palette-slug]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetSlug = btn.getAttribute("data-palette-slug");
+        closePalette();
+        location.hash = linkFor(MOD_MAP.get(targetSlug), query);
+      });
+    });
+  }
+
+  function syncPaletteSelection() {
+    const btns = paletteResults.querySelectorAll("[data-palette-slug]");
+    btns.forEach((btn, idx) => {
+      const sel = idx === state.paletteIndex;
+      btn.classList.toggle("is-selected", sel);
+      btn.setAttribute("aria-selected", String(sel));
+      if (sel) btn.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  // Global bindings
+  document.getElementById("open-palette-btn").addEventListener("click", openPalette);
+  document.getElementById("palette-close").addEventListener("click", closePalette);
+  document.getElementById("mobile-menu-btn").addEventListener("click", () => toggleDrawer());
+
+  palette.addEventListener("click", (e) => {
+    if (e.target === palette) closePalette();
+  });
+
+  paletteInput.addEventListener("input", (e) => {
+    state.paletteIndex = 0;
+    renderPaletteResults(e.target.value);
+  });
+
+  paletteInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (state.paletteResults.length > 0) {
+        state.paletteIndex = (state.paletteIndex + 1) % state.paletteResults.length;
+        syncPaletteSelection();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (state.paletteResults.length > 0) {
+        state.paletteIndex = (state.paletteIndex - 1 + state.paletteResults.length) % state.paletteResults.length;
+        syncPaletteSelection();
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const chosen = state.paletteResults[state.paletteIndex];
+      if (chosen) {
+        const path = linkFor(chosen, paletteInput.value);
+        closePalette();
+        location.hash = path;
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openPalette();
+    } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
+
+  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("jda_docs_theme", next);
+    } catch (err) {}
+  });
+
+  window.addEventListener("hashchange", route);
+  route();
+})();

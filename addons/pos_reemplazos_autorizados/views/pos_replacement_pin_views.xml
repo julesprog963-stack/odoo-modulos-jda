@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_replacement_pin_tree" model="ir.ui.view">
+        <field name="name">pos.replacement.pin.tree</field>
+        <field name="model">pos.replacement.pin</field>
+        <field name="arch" type="xml">
+            <tree delete="0"><field name="user_id"/><field name="company_id"/><field name="active"/><field name="last_changed_at"/></tree>
+        </field>
+    </record>
+    <record id="view_pos_replacement_pin_form" model="ir.ui.view">
+        <field name="name">pos.replacement.pin.form</field>
+        <field name="model">pos.replacement.pin</field>
+        <field name="arch" type="xml">
+            <form delete="0">
+                <header><button name="%(action_pos_replacement_pin_wizard)d" type="action" string="Definir / cambiar PIN" class="btn-primary"/></header>
+                <sheet><group><field name="user_id"/><field name="company_id"/><field name="active"/><field name="last_changed_at" readonly="1"/></group></sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_pos_replacement_pin" model="ir.actions.act_window">
+        <field name="name">Gestión de PINes</field>
+        <field name="res_model">pos.replacement.pin</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_company_id': allowed_company_ids[0]}</field>
+    </record>
+    <menuitem id="menu_pos_replacement_pin" name="Gestión de PINes" parent="menu_pos_replacement_root" action="action_pos_replacement_pin" sequence="20" groups="point_of_sale.group_pos_manager"/>
+</odoo>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_inventory_incidents" model="ir.module.category">
+        <field name="name">Dashboards de inventario físico</field>
+        <field name="sequence">35</field>
+    </record>
+    <record id="group_inventory_dashboard_warehouse" model="res.groups">
+        <field name="name">Encargado de almacén</field>
+        <field name="category_id" ref="module_category_inventory_incidents"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Consulta y atención de los tipos de incidencia habilitados para almacén.</field>
+    </record>
+    <record id="group_inventory_dashboard_admin" model="res.groups">
+        <field name="name">Administración de inventario</field>
+        <field name="category_id" ref="module_category_inventory_incidents"/>
+        <field name="implied_ids" eval="[(4, ref('group_inventory_dashboard_warehouse'))]"/>
+        <field name="comment">Todas las incidencias, catálogo, reapertura e historial de conteos. Los accesos de usuarios los asigna el administrador de Odoo.</field>
+    </record>
+    <record id="base.user_admin" model="res.users">
+        <field name="groups_id" eval="[(4, ref('group_inventory_dashboard_admin'))]"/>
+    </record>
+    <record id="rule_inventory_physical_location_company" model="ir.rule">
+        <field name="groups" eval="[(4, ref('group_inventory_dashboard_warehouse'))]"/>
+    </record>
+    <record id="rule_incident_company" model="ir.rule">
+        <field name="name">Incidencias de las compañías permitidas</field>
+        <field name="model_id" ref="model_pos_inventory_incident"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_incident_warehouse" model="ir.rule">
+        <field name="name">Tipos habilitados para almacén</field>
+        <field name="model_id" ref="model_pos_inventory_incident"/>
+        <field name="groups" eval="[(4, ref('group_inventory_dashboard_warehouse'))]"/>
+        <field name="domain_force">[('type_id.visible_warehouse', '=', True)]</field>
+    </record>
+    <record id="rule_incident_admin" model="ir.rule">
+        <field name="name">Administración: todos los tipos</field>
+        <field name="model_id" ref="model_pos_inventory_incident"/>
+        <field name="groups" eval="[(4, ref('group_inventory_dashboard_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_incident_event_company" model="ir.rule">
+        <field name="name">Historial de incidencias por compañía</field>
+        <field name="model_id" ref="model_pos_inventory_incident_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_incident_event_warehouse" model="ir.rule">
+        <field name="name">Historial habilitado para almacén</field>
+        <field name="model_id" ref="model_pos_inventory_incident_event"/>
+        <field name="groups" eval="[(4, ref('group_inventory_dashboard_warehouse'))]"/>
+        <field name="domain_force">[('incident_id.type_id.visible_warehouse', '=', True)]</field>
+    </record>
+    <record id="rule_incident_event_admin" model="ir.rule">
+        <field name="name">Administración: todo el historial de atención</field>
+        <field name="model_id" ref="model_pos_inventory_incident_event"/>
+        <field name="groups" eval="[(4, ref('group_inventory_dashboard_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_nomina_ticket_58mm" model="report.paperformat">
+        <field name="name">Ticket de nómina 58 mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">58</field>
+        <field name="page_height">200</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">2</field>
+        <field name="margin_bottom">2</field>
+        <field name="margin_left">2</field>
+        <field name="margin_right">2</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_nomina_ticket_58mm" model="ir.actions.report">
+        <field name="name">Ticket de nómina (58 mm)</field>
+        <field name="model">hr.pago.empleado</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_pago_horas.report_nomina_ticket_58mm</field>
+        <field name="report_file">hr_pago_horas.report_nomina_ticket_58mm</field>
+        <field name="print_report_name">'Ticket nomina - %s - %s' % (object.name, object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_hr_pago_empleado"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="hr_pago_horas.paperformat_nomina_ticket_58mm"/>
+    </record>
+
+    <template id="report_nomina_ticket_58mm">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <div class="page nomina-ticket-58">
+                        <style>
+                            html, body, #wrapwrap, main {
+                                margin: 0 !important;
+                                padding: 0 !important;
+                            }
+                            .nomina-ticket-58 {
+                                width: 52mm;
+                                margin: 0 auto;
+                                padding: 1mm 1mm 6mm;
+                                font-family: Arial, Helvetica, sans-serif;
+                                font-size: 8.5px;
+                                line-height: 1.25;
+                                color: #000;
+                            }
+                            .nomina-ticket-58 * {
+                                box-sizing: border-box;
+                            }
+                            .nomina-ticket-58 .center {
+                                text-align: center;
+                            }
+                            .nomina-ticket-58 .bold {
+                                font-weight: 700;
+                            }
+                            .nomina-ticket-58 .logo {
+                                display: block;
+                                margin: 0 auto 2px;
+                                max-width: 28mm;
+                                max-height: 14mm;
+                            }
+                            .nomina-ticket-58 .title {
+                                font-size: 10px;
+                                font-weight: 700;
+                                text-align: center;
+                                margin: 3px 0 2px;
+                                letter-spacing: 0.3px;
+                            }
+                            .nomina-ticket-58 .sep {
+                                border-top: 1px dashed #000;
+                                margin: 4px 0;
+                            }
+                            .nomina-ticket-58 .row-kv {
+                                display: table;
+                                width: 100%;
+                                margin: 1px 0;
+                            }
+                            .nomina-ticket-58 .row-kv .k {
+                                display: table-cell;
+                                text-align: left;
+                                padding-right: 2px;
+                            }
+                            .nomina-ticket-58 .row-kv .v {
+                                display: table-cell;
+                                text-align: right;
+                                white-space: nowrap;
+                            }
+                            .nomina-ticket-58 table.days {
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 7.5px;
+                                margin-top: 2px;
+                            }
+                            .nomina-ticket-58 table.days th {
+                                border: 0 !important;
+                                border-bottom: 1px solid #000 !important;
+                                padding: 1px 0;
+                                text-align: left;
+                                font-weight: 700;
+                            }
+                            .nomina-ticket-58 table.days td {
+                                border: 0 !important;
+                                border-bottom: 1px dotted #aaa !important;
+                                padding: 1.5px 0;
+                                vertical-align: top;
+                            }
+                            .nomina-ticket-58 .num {
+                                text-align: right;
+                                white-space: nowrap;
+                            }
+                            .nomina-ticket-58 .total-box {
+                                margin-top: 3px;
+                                padding-top: 3px;
+                                border-top: 1.5px solid #000;
+                                font-size: 10.5px;
+                                font-weight: 700;
+                            }
+                            .nomina-ticket-58 .muted {
+                                font-size: 7px;
+                                color: #333;
+                            }
+                        </style>
+
+                        <t t-if="company.logo">
+                            <img class="logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </t>
+                        <div class="center bold" t-esc="company.name"/>
+                        <div class="title">RECIBO DE NÓMINA</div>
+                        <div class="center muted">
+                            Folio: <strong t-esc="o.name"/> ·
+                            <t t-if="o.estado == 'pagado'">PAGADO</t>
+                            <t t-elif="o.estado == 'cancelado'">CANCELADO</t>
+                            <t t-else="">BORRADOR</t>
+                        </div>
+
+                        <div class="sep"/>
+
+                        <div class="row-kv">
+                            <span class="k bold">Empleado:</span>
+                            <span class="v" t-esc="o.employee_id.name"/>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Fecha pago:</span>
+                            <span class="v" t-field="o.fecha"/>
+                        </div>
+                        <div class="muted" style="margin-top: 1px;">
+                            Periodo: <span t-esc="o.periodo_label"/>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Pago/hora:</span>
+                            <span class="v" t-field="o.pago_por_horas" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="sep"/>
+
+                        <div class="bold" style="font-size: 8px;">ASISTENCIA</div>
+                        <table class="days">
+                            <thead>
+                                <tr>
+                                    <th>Turno</th>
+                                    <th class="num">Hrs</th>
+                                    <th class="num">Desc.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="vac_rem_map" t-value="o._get_ticket_vacation_remaining_map()"/>
+                                <t t-set="shown_vac_dates" t-value="[]"/>
+                                <t t-foreach="o._get_ticket_daily_summary()" t-as="line">
+                                    <tr>
+                                        <td>
+                                            <div class="bold" t-esc="line.day_label"/>
+                                            <div class="muted">
+                                                <t t-if="line.status == 'vacation'">
+                                                    Vacaciones<t t-if="vac_rem_map.get(line.work_date) and line.work_date not in shown_vac_dates"> (<t t-esc="vac_rem_map.get(line.work_date)"/> rest.)<t t-set="shown_vac_dates" t-value="shown_vac_dates + [line.work_date]"/></t>
+                                                </t>
+                                                <t t-elif="line.status == 'holiday'">Festivo</t>
+                                                <t t-elif="line.status == 'missing_out'">
+                                                    <t t-esc="line.check_in_label"/> – Falta salida
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-esc="line.check_in_label"/> – <t t-esc="line.check_out_label"/>
+                                                </t>
+                                            </div>
+                                            <div class="muted" t-if="line.is_continuous">
+                                                Corrido (rev.)
+                                            </div>
+                                            <div class="muted" t-if="line.minutos_retardo and line.penalty_type != 'tolerance'">
+                                                Panes (<t t-esc="line.minutos_retardo"/>m)
+                                                <t t-if="line.ajuste_retardo == 'perdonado'"> (Justif.)</t>
+                                                <t t-elif="line.ajuste_retardo == 'monto_fijo'"> (Ajust.)</t>
+                                            </div>
+                                            <div class="muted" t-if="line.minutos_salida_temprana">
+                                                Sal. temp. -<t t-esc="line.minutos_salida_temprana"/>m
+                                            </div>
+                                            <div class="muted" t-if="line.motivo_ajuste">
+                                                Nota: <t t-esc="line.motivo_ajuste"/>
+                                            </div>
+                                        </td>
+                                        <td class="num">
+                                            <span t-esc="'%.2f' % line.horas_pagables"/>
+                                        </td>
+                                        <td class="num">
+                                            <t t-if="line.descuento_final">
+                                                -<span t-field="line.descuento_final" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="sep"/>
+
+                        <div class="row-kv">
+                            <span class="k">Horas (<t t-esc="'%.2f' % o.horas_trabajadas"/> h):</span>
+                            <span class="v" t-field="o.subtotal_horas" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="row-kv" t-if="o.total_prima_vacacional">
+                            <span class="k">+ Prima vacacional (<t t-esc="'%g' % o.prima_vacacional_pct"/>%):</span>
+                            <span class="v" t-field="o.total_prima_vacacional" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <t t-foreach="o.ajuste_ids.filtered(lambda a: a.tipo == 'percepcion')" t-as="aj">
+                            <div class="row-kv">
+                                <span class="k">+ <t t-esc="aj.concepto"/></span>
+                                <span class="v" t-field="aj.monto" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </div>
+                        </t>
+
+                        <div class="row-kv" t-if="o.total_retardos">
+                            <span class="k">- Panes:</span>
+                            <span class="v">-<span t-field="o.total_retardos" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                        </div>
+
+                        <t t-if="o.abono_ids">
+                            <div class="sep"/>
+                            <div class="bold" style="font-size: 8px;">ABONOS PRÉSTAMOS / PIEZAS</div>
+                            <t t-foreach="o.abono_ids" t-as="ab">
+                                <div class="row-kv">
+                                    <span class="k">
+                                        - <t t-esc="ab.account_id.reference"/>
+                                        <t t-if="ab.concept"> (<t t-esc="ab.concept"/>)</t>
+                                    </span>
+                                    <span class="v">-<span t-field="ab.amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                                </div>
+                                <div class="muted" style="text-align: right;">
+                                    Saldo resta: <span t-field="ab.remaining_after" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </div>
+                            </t>
+                        </t>
+
+                        <t t-foreach="o.ajuste_ids.filtered(lambda a: a.tipo == 'deduccion')" t-as="aj">
+                            <div class="row-kv">
+                                <span class="k">- <t t-esc="aj.concepto"/></span>
+                                <span class="v">-<span t-field="aj.monto" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                            </div>
+                        </t>
+
+                        <div class="row-kv total-box">
+                            <span class="k">NETO A PAGAR</span>
+                            <span class="v" t-field="o.total_neto" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="muted" t-if="o.observaciones" style="margin-top: 4px;">
+                            Obs.: <span t-esc="o.observaciones"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

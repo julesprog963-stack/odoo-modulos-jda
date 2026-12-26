@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_hr_pago_empleado" model="ir.sequence">
+        <field name="name">Folio de Nómina por Horas</field>
+        <field name="code">hr.pago.empleado</field>
+        <field name="prefix">NOM-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Regla de retardos por defecto (100% editable desde Nómina › Configuración) -->
+    <record id="retardo_regla_default" model="hr.retardo.regla">
+        <field name="name">Regla estándar Refaccionaria Arsenio</field>
+        <field name="is_default" eval="True"/>
+        <field name="apply_all_shifts" eval="True"/>
+        <field name="apply_weekends" eval="True"/>
+        <field name="early_exit_tolerance_minutes">5</field>
+        <field name="cap_extra_minutes" eval="True"/>
+    </record>
+
+    <record id="retardo_escala_01" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">10</field>
+        <field name="min_from">0</field>
+        <field name="min_to">3</field>
+        <field name="penalty_type">tolerance</field>
+        <field name="amount">0</field>
+        <field name="note">Tolerancia (0–3 min)</field>
+    </record>
+    <record id="retardo_escala_02" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">20</field>
+        <field name="min_from">4</field>
+        <field name="min_to">4</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">50</field>
+        <field name="note">Retardo 4 min ($50)</field>
+    </record>
+    <record id="retardo_escala_03" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">30</field>
+        <field name="min_from">5</field>
+        <field name="min_to">9</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">60</field>
+        <field name="note">Retardo 5–9 min ($60)</field>
+    </record>
+    <record id="retardo_escala_04" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">40</field>
+        <field name="min_from">10</field>
+        <field name="min_to">14</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">70</field>
+        <field name="note">Retardo 10–14 min ($70)</field>
+    </record>
+    <record id="retardo_escala_05" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">50</field>
+        <field name="min_from">15</field>
+        <field name="min_to">19</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">80</field>
+        <field name="note">Retardo 15–19 min ($80)</field>
+    </record>
+    <record id="retardo_escala_06" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">60</field>
+        <field name="min_from">20</field>
+        <field name="min_to">24</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">90</field>
+        <field name="note">Retardo 20–24 min ($90)</field>
+    </record>
+    <record id="retardo_escala_07" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">70</field>
+        <field name="min_from">25</field>
+        <field name="min_to">29</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">100</field>
+        <field name="note">Retardo 25–29 min ($100)</field>
+    </record>
+    <record id="retardo_escala_08" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">80</field>
+        <field name="min_from">30</field>
+        <field name="min_to">34</field>
+        <field name="penalty_type">fixed_amount</field>
+        <field name="amount">110</field>
+        <field name="note">Retardo 30–34 min ($110)</field>
+    </record>
+    <record id="retardo_escala_09" model="hr.retardo.escala">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="sequence">90</field>
+        <field name="min_from">35</field>
+        <field name="min_to">0</field>
+        <field name="penalty_type">deduct_hour</field>
+        <field name="hours_to_deduct">1.0</field>
+        <field name="note">Retardo ≥ 35 min (descuenta 1 h normal)</field>
+    </record>
+
+    <record id="retardo_dia_horas_domingo" model="hr.retardo.dia.horas">
+        <field name="rule_id" ref="retardo_regla_default"/>
+        <field name="dayofweek">6</field>
+        <field name="horas_pagables_fijas">6.0</field>
+        <field name="note">Domingo (8:30 am – 2:00 pm) se redondea a 6 horas</field>
+    </record>
+
+    <!-- Horarios base de ejemplo listos para asignar en Empleados (no se modifican empleados existentes) -->
+    <record id="calendar_refaccionaria_base" model="resource.calendar">
+        <field name="name">Horario Base Refaccionaria (49.5 h/sem · Descanso Jue)</field>
+        <field name="hours_per_day">9.5</field>
+        <field name="tz">America/Mexico_City</field>
+        <field name="attendance_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'name': 'Lunes mañana', 'dayofweek': '0', 'hour_from': 8.0, 'hour_to': 14.0, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Lunes tarde', 'dayofweek': '0', 'hour_from': 16.0, 'hour_to': 19.5, 'day_period': 'afternoon'}),
+            (0, 0, {'name': 'Martes mañana', 'dayofweek': '1', 'hour_from': 8.0, 'hour_to': 14.0, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Martes tarde', 'dayofweek': '1', 'hour_from': 16.0, 'hour_to': 19.5, 'day_period': 'afternoon'}),
+            (0, 0, {'name': 'Miércoles mañana', 'dayofweek': '2', 'hour_from': 8.0, 'hour_to': 14.0, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Miércoles tarde', 'dayofweek': '2', 'hour_from': 16.0, 'hour_to': 19.5, 'day_period': 'afternoon'}),
+            (0, 0, {'name': 'Viernes mañana', 'dayofweek': '4', 'hour_from': 8.0, 'hour_to': 14.0, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Viernes tarde', 'dayofweek': '4', 'hour_from': 16.0, 'hour_to': 19.5, 'day_period': 'afternoon'}),
+            (0, 0, {'name': 'Sábado', 'dayofweek': '5', 'hour_from': 8.5, 'hour_to': 14.5, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Domingo', 'dayofweek': '6', 'hour_from': 8.5, 'hour_to': 14.0, 'day_period': 'morning'}),
+        ]"/>
+    </record>
+
+    <record id="calendar_refaccionaria_fin_semana" model="resource.calendar">
+        <field name="name">Horario Fin de Semana / Clases (11.5 h/sem)</field>
+        <field name="hours_per_day">5.75</field>
+        <field name="tz">America/Mexico_City</field>
+        <field name="attendance_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'name': 'Sábado', 'dayofweek': '5', 'hour_from': 8.5, 'hour_to': 14.5, 'day_period': 'morning'}),
+            (0, 0, {'name': 'Domingo', 'dayofweek': '6', 'hour_from': 8.5, 'hour_to': 14.0, 'day_period': 'morning'}),
+        ]"/>
+    </record>
+</odoo>

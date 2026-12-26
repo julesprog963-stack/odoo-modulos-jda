@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_picking_form_encargos" model="ir.ui.view">
+        <field name="name">stock.picking.form.encargos</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_validate'][1]" position="after">
+                <button name="action_open_encargo_receipt" type="object" string="Registrar llegada de encargos" class="btn-primary" invisible="not encargo_count"/>
+                <button name="action_open_encargo_zpl_wizard" type="object" string="Etiquetas ZPL encargos" class="btn-secondary" invisible="not encargo_count"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="before">
+                <field name="encargo_count" invisible="1"/>
+                <field name="encargo_pending_count" invisible="1"/>
+                <field name="encargo_pending_receipt_count" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not encargo_count">
+                    <strong>Recepción con piezas de encargos.</strong> Capture la llegada (completo, parcial o no llegó), dé seguimiento al cliente y descargue sus etiquetas ZPL.
+                </div>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Encargos de clientes" invisible="not encargo_count">
+                    <field name="encargo_history_line_ids" mode="kanban" context="{'encargo_receipt_picking_id': id}" readonly="1">
+                        <kanban default_order="encargo_id desc, id desc" create="0" delete="0" class="o_kanban_mobile">
+                            <field name="encargo_id"/>
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                            <field name="supplier_id"/>
+                            <field name="supplier_location_id"/>
+                            <field name="product_name"/>
+                            <field name="motorcycle_model"/>
+                            <field name="motorcycle_year"/>
+                            <field name="barcode"/>
+                            <field name="shelf_location"/>
+                            <field name="quantity"/>
+                            <field name="quantity_received"/>
+                            <field name="quantity_remaining"/>
+                            <field name="quantity_delivered"/>
+                            <field name="quantity_ready"/>
+                            <field name="folio_initial_advance"/>
+                            <field name="final_price"/>
+                            <field name="amount_due"/>
+                            <field name="currency_id"/>
+                            <field name="state"/>
+                            <field name="needs_reorder"/>
+                            <field name="pickup_overdue"/>
+                            <field name="days_since_ready"/>
+                            <field name="supplier_return_pending"/>
+                            <field name="in_store_stock_flag"/>
+                            <field name="whatsapp_url"/>
+                            <templates>
+                                <t t-name="kanban-box">
+                                    <div class="oe_kanban_card p-2">
+                                        <a type="object" name="action_open_receive_or_followup_wizard" class="d-block text-decoration-none text-reset">
+                                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                                <strong><field name="encargo_id"/></strong>
+                                                <field name="state" widget="badge"
+                                                       decoration-info="state == 'pending'"
+                                                       decoration-primary="state == 'purchased'"
+                                                       decoration-success="state in ('received','received_informed')"
+                                                       decoration-warning="state in ('partial','called','message','received_message','partial_message','not_received_message','partial_reorder','not_received_reorder','undefined')"
+                                                       decoration-danger="state in ('not_received','refund')"
+                                                       decoration-muted="state in ('delivered','cancelled')"/>
+                                            </div>
+                                            <div class="fw-bold"><field name="customer_name"/> · <span class="o_pos_encargo_phone_highlight ms-1"><field name="customer_phone"/></span></div>
+                                            <div class="mt-1"><strong><field name="product_name"/></strong></div>
+                                            <div class="small">
+                                                <field name="motorcycle_model"/>
+                                                <t t-if="record.motorcycle_year.raw_value"> · <field name="motorcycle_year"/></t>
+                                                <t t-if="record.barcode.raw_value"> · <span class="text-monospace"><field name="barcode"/></span></t>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-1 mt-1" t-if="record.shelf_location.raw_value or record.pickup_overdue.raw_value or record.supplier_return_pending.raw_value">
+                                                <span t-if="record.shelf_location.raw_value" class="badge rounded-pill text-bg-dark">
+                                                    Ubic.: <field name="shelf_location"/>
+                                                </span>
+                                                <span t-if="record.pickup_overdue.raw_value" class="badge rounded-pill text-bg-danger">
+                                                    Vencido (<field name="days_since_ready"/> d)
+                                                </span>
+                                                <span t-if="record.supplier_return_pending.raw_value" class="badge rounded-pill text-bg-warning">
+                                                    Dev. proveedor
+                                                </span>
+                                            </div>
+                                            <div class="small mt-1">
+                                                Cant.: <strong><field name="quantity"/></strong>
+                                                <t t-if="record.quantity_received.raw_value"> · Rec.: <strong><field name="quantity_received"/></strong></t>
+                                                <t t-if="record.quantity_remaining.raw_value &amp;&amp; record.state.raw_value !== 'delivered'"> · Pend.: <strong><field name="quantity_remaining"/></strong></t>
+                                            </div>
+                                            <div class="d-flex justify-content-between small mt-1 pt-1 border-top">
+                                                <span>Anticipo: <field name="folio_initial_advance" widget="monetary"/></span>
+                                                <span t-if="record.final_price.raw_value">Valor: <field name="final_price" widget="monetary"/></span>
+                                            </div>
+                                        </a>
+                                        <div class="d-flex flex-wrap gap-1 mt-2 pt-1 border-top">
+                                            <button name="action_open_receive_piece_wizard" type="object" class="btn btn-xs btn-primary"
+                                                    invisible="state not in ('pending','purchased','partial','partial_message','partial_reorder') or needs_reorder or quantity_remaining &lt;= 0">Capturar llegada</button>
+                                            <button name="action_open_contact_followup_wizard" type="object" class="btn btn-xs btn-success"
+                                                    invisible="state not in ('received','received_informed','received_message','partial','partial_message','partial_reorder','not_received','not_received_message','not_received_reorder','called','message','undefined')">Seguimiento</button>
+                                            <button name="action_open_zpl_wizard" type="object" class="btn btn-xs btn-dark"
+                                                    invisible="quantity_received &lt;= 0 or state in ('delivered','cancelled')">ZPL</button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

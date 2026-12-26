@@ -1,0 +1,248 @@
+const bridgeGuides = {
+  pos_community_iot: {
+    scope: "Configura tickets, folios y comandas para un punto de venta y comprueba qué recibe la cola de impresión.",
+    lab: "Usamos el servidor del POS con datos de ejemplo, sin cobrar una venta. Las acciones de recibo, folio y preparación crearon cuatro trabajos. La página de prueba se envió desde el formulario.",
+    steps: [
+      ["Dispositivo","thermal","Localiza la impresora del mostrador",
+       "Abre IoT → IoT Devices. Selecciona una impresora activa de la caja que vas a usar. En este ejemplo, Tickets Centro pertenece a Mostrador Centro y usa ESC/POS por red.",
+       "Verifica el tipo, la interfaz y la dirección de tu propio dispositivo. La IP de la captura es ficticia."],
+      ["Tickets y folios","point_of_sale-settings","Asigna los destinos del punto de venta",
+       "En Punto de Venta → Configuración → Ajustes, elige el punto de venta. Activa Community IoT Printing, selecciona la caja y configura Receipt Printer y Folio Printer. Marca Auto print ticket para que el servicio de recibos use el puente. Guarda y recarga el POS.",
+       "En el ejemplo pedimos dos copias del ticket y una del folio. Cada contador debe ser de al menos uno. Al cambiar de caja revisa ambos destinos."],
+      ["Comandas","printer","Configura la impresora de preparación",
+       "En los ajustes activa Preparation Printers, abre Printers y elige la impresora de preparación. Activa Use Community IoT. Selecciona la caja y el dispositivo, indica las copias y guarda. Asocia la impresora al punto de venta y revisa las categorías que debe atender.",
+       "Las comandas tienen su propia configuración. Si solo necesitas recibos, puedes saltarte esta prueba y pasar a la cola."],
+      ["Prueba","test","Envía una sola página de prueba",
+       "Con la estación en línea, pulsa Imprimir pagina de prueba en el formulario de la impresora de preparación. Espera el aviso antes de volver a pulsar.",
+       "El aviso indica que se creó el trabajo. Si falta el botón, revisa Use Community IoT y el dispositivo seleccionado."],
+      ["Cola","pos-queue","Distingue las copias de un envío repetido",
+       "Abre IoT → IoT Jobs. Busca DEMO-001 en la captura. POS Receipt identifica los dos tickets, POS Folio el folio y POS Preparation la comanda. Test Ticket corresponde al botón de prueba.",
+       "Las marcas 1/2 y 2/2 corresponden a las dos copias solicitadas. Pending significa que falta el procesamiento del agente."]
+    ],
+    help: [
+      ["No aparece la impresora", "El selector requiere un dispositivo activo de tipo Ticket Printer o Standard Printer en la caja elegida. Si cambias de caja, vuelve a seleccionar el destino."],
+      ["No permite guardar las copias", "En la prueba, Odoo rechazó cero copias del ticket. Indica al menos una copia tanto para el ticket como para el folio."],
+      ["El navegador abre la impresión habitual", "Comprueba que Community IoT Printing y Auto print ticket estén activos y que exista una impresora de recibos. Si el envío falla, el POS puede volver a su servicio habitual."]
+    ]
+  },
+  sale_community_iot_bridge: {
+    scope: "Prepara una impresora estándar y envía una cotización desde Ventas. El botón de impresión sustituye al de descarga directa.",
+    lab: "Usamos una cotización ficticia con tres cuadernos. El servidor generó el reporte, convirtió la página en imagen y creó el trabajo desde el botón de Ventas.",
+    steps: [
+      ["Impresora","office","Comprueba la cola CUPS",
+       "En IoT → IoT Devices abre la impresora de la oficina. Selecciona Standard Printer y escribe en CUPS Printer Name el nombre exacto de la cola instalada en el equipo del agente.",
+       "Oficina A4 es el nombre visible en Odoo. Oficina_A4 es el nombre de la cola del ejemplo. La impresora y su caja deben estar activas."],
+      ["Ajustes","sale-settings","Elige la impresora de la compañía",
+       "En la compañía que emitirá la cotización abre Ventas → Configuración → Ajustes. Activa Community IoT Direct Print, selecciona la caja y la impresora de cotizaciones, define las copias y guarda.",
+       "Si seleccionas otra caja, confirma de nuevo la impresora. El dispositivo debe pertenecer a esa caja y el número de copias debe ser positivo."],
+      ["Cotización","quote","Revisa la cotización antes de imprimir",
+       "En Ventas → Cotizaciones abre un documento guardado. Revisa el cliente, las cantidades y el total. Localiza Imprimir cotización PDF en la parte superior del formulario.",
+       "El botón se oculta si el documento aún no se ha guardado o está cancelado. No hace falta confirmar la venta para imprimir la cotización."],
+      ["Envío","sent","Envía una copia a la oficina",
+       "Pulsa Imprimir cotización PDF una sola vez. Odoo genera el reporte y prepara cada página como imagen. Lee el mensaje antes de repetir el envío.",
+       "Comprueba el nombre de la impresora y las copias en el aviso. En el ejemplo el destino es Oficina A4."],
+      ["Cola","sale-queue","Verifica el trabajo de Ventas",
+       "Abre IoT → IoT Jobs y localiza la fila de Oficina A4. Cada combinación de página y copia crea un trabajo. Por ejemplo, un documento de dos páginas con dos copias genera cuatro.",
+       "El tipo Ticket Print también se usa para imágenes de cotización. Identifica el envío por su nombre y su dispositivo. Pending indica que el agente aún debe procesarlo."]
+    ],
+    help: [
+      ["No veo los ajustes de Ventas", "En el laboratorio, con sale solo, el área de ajustes aparecía vacía. Tras instalar la aplicación Ventas (sale_management) pudimos abrir Configuración → Ajustes y elegir la impresora."],
+      ["La impresora térmica no aparece", "En la prueba, Ventas rechazó una Ticket Printer. Selecciona una Standard Printer activa de la misma caja con una cola CUPS configurada."],
+      ["El botón de descarga cambió", "El puente reutiliza el botón de sale_quotation_direct_pdf y cambia su acción. Si desactivas la impresión en Ajustes, la acción muestra un aviso."],
+      ["El reporte no llega a la cola", "Revisa la conexión del agente y el nombre CUPS. Si falla la conversión, comprueba que pypdfium2 y Pillow estén disponibles en el entorno Python de Odoo."]
+    ]
+  },
+  sale_report_compact: {
+    scope: "Comparativa real antes y después sobre la misma cotización S00001 en Odoo 17 Community (A4, 90 DPI, wkhtmltopdf con estilos completos).",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con sale_management en es_MX y una cotización ficticia de 12 partidas, 2 secciones, 1 nota intermedia y nota final. Se generó el PDF real antes de instalar el módulo y después de activar sale_report_compact 17.0.1.0.1.",
+    labExtra: "Con la corrección de v17.0.1.0.1 (sin font-size: 18px, padding 3 px/4 px y line-height 1.15), la cotización baja de 2 páginas A4 a 1 sola página.",
+    relatedTitle: "Otros módulos de Ventas",
+    related: [
+      ["sale_quotation_direct_pdf", "Descarga directa PDF"],
+      ["sale_community_iot_bridge", "Impresión IoT Ventas"]
+    ],
+    steps: [
+      ["Antes", "sale_report_compact-antes", "Reporte estándar de Odoo 17 (2 páginas)",
+       "Cotización S00001 generada únicamente con sale_management antes de instalar sale_report_compact. Las 12 partidas y el Total caben en la hoja 1, pero por el relleno estándar la nota final se desborda.",
+       "Comprueba en el pie que marca Página: 1 / 2: una sola línea de nota queda aislada en la segunda página."],
+      ["Después", "sale_report_compact-despues", "Con sale_report_compact v17.0.1.0.1 (1 página)",
+       "Misma cotización S00001 tras activar el módulo corregido. Mantiene la tipografía nativa de Odoo 17, reduce el padding vertical a 3 px en filas (4 px en encabezado, secciones, notas y subtotales) y fija line-height: 1.15.",
+       "Todas las columnas siguen en una sola línea, el bloque Total sube claramente y la nota final entra en la primera hoja (Página: 1 / 1)."],
+      ["Comparativa", "sale_report_compact-comparativa", "Antes vs Después a la misma escala",
+       "Recorte paralelo de la tabla .o_main_table y la zona inferior extraído de ambos PDFs reales generados por wkhtmltopdf.",
+       "A igual escala se aprecia cómo cada fila ahorra altura vertical sin perder legibilidad, eliminando la segunda página casi vacía."]
+    ],
+    help: [
+      ["Actualicé desde 17.0.1.0.0 y sigue grande", "La versión 17.0.1.0.0 incluía font-size: 18px en .o_main_table. Asegúrate de actualizar el módulo con -u sale_report_compact para aplicar la plantilla QWeb de 17.0.1.0.1."],
+      ["No veo cambios al descargar el PDF", "Comprueba que sale_report_compact esté instalado y que el reporte use la plantilla estándar sale.report_saleorder_document. Otros módulos que reemplacen esa tabla o definan estilos inline más específicos pueden sobrescribir las reglas."],
+      ["No encuentro vistas ni ajustes en el menú", "Es esperado: este módulo no crea modelos, menús, grupos, ACL ni configuraciones en el backend. Solo inyecta una etiqueta <style> mediante herencia QWeb."],
+      ["¿Qué afecta además del PDF?", "Nada más. No modifica precios, impuestos, cantidades, pedidos de venta, inventario, facturación ni el flujo de trabajo de los usuarios."]
+    ]
+  }
+};
+
+// Cada imagen pertenece al entorno de la versión elegida.
+const iotSteps = [
+  ["Panel", "panel", "Reconoce el panel de control",
+   "Abre IoT Box Community → Dashboard con un usuario de Ajustes. Revisa las estaciones, los dispositivos y los trabajos pendientes. Para crear tu primera estación, pulsa New IoT Box.",
+   "En esta demostración hay dos estaciones. Mostrador Centro está en línea y Almacén Norte sigue en borrador."],
+  ["Estaciones", "boxes", "Crea una estación por equipo",
+   "En IoT Boxes pulsa Nuevo. Escribe un nombre que identifique la ubicación, comprueba la compañía y guarda. Para continuar con el ejemplo, abre Mostrador Centro.",
+   "La tarjeta debe aparecer en el tablero. Una estación en Draft todavía no ha comunicado su estado."],
+  ["Conexión", "boxes-form", "Vincula el agente de la estación",
+   "Configura el agente externo con la dirección de tu Odoo y el token de esta estación. Al guardar la caja se genera un token. Usa Generate token solo para sustituirlo y actualiza el agente si lo cambias. Inicia el agente y pulsa Test connection.",
+   "Busca Online y una fecha reciente en Last Seen. Si no aparecen, revisa la URL y el token en el agente. Mantén el token en privado."],
+  ["Dispositivos", "devices", "Asocia la impresora correcta",
+   "Abre IoT Devices y revisa los dispositivos sincronizados antes de crear uno. Filtra por la estación. Si falta la impresora, pulsa Nuevo y elige la caja en IoT Box.",
+   "La impresora del mostrador debe pertenecer a Mostrador Centro. Comprueba el nombre y la estación antes de abrir la ficha."],
+  ["Impresora", "devices-form", "Configura y prueba una impresora de red",
+   "Selecciona Ticket Printer, ESC/POS y Network. En Host y Port introduce la dirección y el puerto de tu impresora. Guarda, comprueba que la estación esté en línea y pulsa Print test page una vez.",
+   "La dirección 192.0.2.10 y el puerto 9100 son datos del ejemplo. El botón crea un trabajo de prueba para la estación activa."],
+  ["Cola", "jobs", "Comprueba el ticket en la cola",
+   "En IoT Jobs localiza Test Ticket y abre el registro. Comprueba la estación, el dispositivo, el estado y el número de intentos. Si sigue pendiente, revisa que el agente consulte la cola antes de reenviar.",
+   "Pending con cero intentos significa que el ticket está en cola. Para confirmar una impresión real, revisa el resultado del agente y el papel."]
+];
+
+function viewList(mod, esc) {
+  const names={tree:"Lista",list:"Lista",form:"Formulario",search:"Búsqueda",kanban:"Kanban",pivot:"Tabla dinámica",extension:"Herencia"};
+  const views=mod.views || [];
+  const groups=[views.filter(v=>v.type!=="extension"),views.filter(v=>v.type==="extension")];
+  return `<section id="vistas" class="doc-section"><h2>Vistas nuevas y modificadas</h2>
+    ${!views.length ? "<p>El manifiesto no declara vistas de backend con modelo y arquitectura. Consulta los recursos de interfaz en la referencia técnica.</p>" : ""}
+    ${groups.map((group,i)=>group.length?`<details class="view-group">
+      <summary>${i?"Vistas heredadas":"Vistas nuevas"} (${group.length})</summary>
+      ${group.map(v=>`<div><strong>${names[v.type]||esc(v.type)} · ${esc(v.model)}</strong><code>${esc(v.id)}</code>${v.parent?`<small>Hereda de ${esc(v.parent)}</small>`:""}</div>`).join("")}
+    </details>`:"").join("")}
+    </section>`;
+}
+
+// Límites relativos del control que se explica en cada captura.
+const guideTargets = {
+  panel:[2,20,96,16], boxes:[1,14,64,34], "boxes-form":[49,22,42,36],
+  devices:[0,14,97,16], "devices-form":[42,6,18,8], jobs:[0,17,97,7],
+  thermal:[49,21,32,19], "point_of_sale-settings":[17,40,30,45],
+  printer:[2,33,27,19], test:[75,5,25,14], "pos-queue":[2,17,79,26],
+  office:[50,54,29,11], "sale-settings":[16,36,32,32],
+  quote:[20,13,16,7], sent:[75,5,25,14], "sale-queue":[2,43,76,7],
+  "sale_report_compact-antes":[40,16,56,77],
+  "sale_report_compact-despues":[40,16,56,77],
+  "sale_report_compact-comparativa":[50,17,47,74]
+};
+
+function installGuide(mod, release, esc) {
+  const root=document.getElementById("manual");
+  if (!root) return;
+  const bridge=bridgeGuides[mod.slug];
+  const illustrated=!!bridge || (mod.slug==="community_iot_box" && ["17","18","19"].includes(release));
+  const steps=bridge?.steps || (illustrated?iotSteps:mod.usage_steps.map((s,i)=>[String(i+1),"", "Paso "+(i+1),s,""]));
+  const key="jda-guide:"+mod.slug+":"+mod.version;
+  let current=0;
+  try {current=Math.min(steps.length-1,Math.max(0,parseInt(localStorage.getItem(key))||0));}catch{}
+  root.classList.toggle("illustrated",illustrated);
+  const arrow=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
+  root.innerHTML=`
+    <div class="guide-title"><h2>${illustrated?"Manual visual":"Guía paso a paso"}</h2><span class="step-count"></span></div>
+    ${bridge?`<p class="scope">${esc(bridge.scope)}</p>
+      <details class="lab-note"><summary>${esc(bridge.labTitle || "Entorno de prueba · Odoo 17 · Datos ficticios")}</summary>
+        <p>${esc(bridge.lab)} ${bridge.labExtra ? esc(bridge.labExtra) : 'Se usó <a href="#/modulo/community_iot_box/local">IoT Box 17.0.2.0.0</a> con un agente simulado. La prueba termina en la cola, sin salida física. Las capturas proceden de una instalación en inglés.'}</p>
+      </details>`:illustrated?`<p class="scope">Desde el alta de una caja hasta el envío de un ticket a la cola. Necesitas acceso a Ajustes y un agente externo para conectar el equipo.</p>
+      <details class="lab-note"><summary>Entorno de prueba · Odoo ${release} · Datos ficticios</summary>
+      <p>Instalamos community_iot_box con base y web. El agente simulado envió el registro y la señal de actividad. Verificamos un ticket pendiente sin conectar una impresora física. Las operaciones de Ventas y Punto de Venta requieren integraciones adicionales.</p>
+      <p>La importación de las traducciones del módulo falló en es_MX. Para estas capturas excluimos su carpeta i18n solo en el laboratorio. Los nombres de menús y campos pueden aparecer en inglés.</p></details>`:""}
+    <div class="guide-stage" role="region" aria-label="Recorrido del módulo" aria-roledescription="carrusel">
+      <div class="guide-nav" role="group" aria-label="Elegir paso">${steps.map(([name,file],i)=>`<button type="button" aria-label="Paso ${i+1} · ${esc(name)}">${illustrated?`<img alt="" width="1360" height="780" src="assets/guides/${release}-${file}.png">`:""}<span>${esc(name)}</span></button>`).join("")}</div>
+      <div class="guide-content" aria-live="polite" aria-atomic="true"></div>
+      <div class="guide-controls"><button type="button" class="prev-step">${arrow} Anterior</button><span class="reading-progress" aria-hidden="true"></span><button type="button" class="next-step"><span>Siguiente</span>${arrow}</button></div>
+    </div>
+    ${bridge?`<div class="guide-help"><h3>Si algo falla</h3>${bridge.help.map(([title,tip])=>`<details><summary>${esc(title)}</summary><p>${esc(tip)}</p></details>`).join("")}</div>`:""}
+    ${illustrated?`<nav class="guide-related" aria-label="${esc(bridge?.relatedTitle || "Otros manuales de IoT")}"><strong>${esc(bridge?.relatedTitle || "Otros manuales de IoT")}</strong>
+      ${(bridge?.related || [["community_iot_box","IoT Box"],["pos_community_iot","Punto de Venta"],["sale_community_iot_bridge","Ventas"]]).filter(([id])=>id!==mod.slug).map(([id,name])=>`<a href="#/modulo/${esc(id)}">${esc(name)}</a>`).join("")}
+    </nav>`:""}
+    <dialog class="guide-dialog" aria-label="Captura ampliada"><form method="dialog"><button type="button" class="back" aria-label="Captura anterior">${arrow}</button><strong aria-live="polite"></strong><button type="button" class="forward" aria-label="Captura siguiente">${arrow}</button><button class="close-guide">Cerrar</button></form><div><img alt=""></div></dialog>`;
+  const find=s=>root.querySelector(s);
+  const tabs=[...root.querySelectorAll(".guide-nav button")];
+  const dialog=find("dialog");
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  find("dialog img").onclick=e=>e.target.classList.toggle("zoomed");
+  function modalImage(){
+    const img=find("dialog img");
+    img.src=find(".guide-shot img").src;
+    img.alt=steps[current][0]+" en Odoo "+release;
+    img.className="";
+    img.parentElement.scrollTo(0,0);
+    find("dialog strong").textContent=(current+1)+" / "+steps.length+" · "+steps[current][0];
+  }
+  function move(delta){show((current+delta+steps.length)%steps.length,true)}
+  find(".back").onclick=()=>move(-1);
+  find(".forward").onclick=()=>move(1);
+  root.onkeydown=e=>{
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      e.preventDefault();move(e.key==="ArrowRight"?1:-1);
+      if(e.target.closest(".guide-nav"))tabs[current].focus({preventScroll:true});
+    }
+  };
+  let start;
+  root.addEventListener("touchstart",e=>{
+    start=e.touches.length===1 && e.target.closest(".guide-shot, .guide-dialog img:not(.zoomed)")?e.touches[0]:null;
+  },{passive:true});
+  root.addEventListener("touchend",e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.6){e.preventDefault();move(dx<0?1:-1)}
+  },{passive:false});
+  function show(i,user=false){
+    root.style.setProperty("--direction",i<current?"-18px":"18px");
+    root.style.setProperty("--progress",((i+1)/steps.length*100)+"%");
+    current=i;
+    const [label,file,title,body,check]=steps[i];
+    const target=guideTargets[file];
+    const src=illustrated?`assets/guides/${release}-${file}.png`:"";
+    tabs.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    find(".step-count").textContent=`Paso ${i+1} de ${steps.length}`;
+    find(".guide-content").innerHTML=`<div class="guide-frame">
+      <div class="guide-caption"><h3>${esc(title)}</h3><p>${esc(body)}</p></div>
+      ${illustrated?`<button class="guide-shot" aria-label="Ampliar captura de ${label}"><img width="1360" height="780" src="${src}" alt="${label} en Odoo ${release}">${target?`<i class="target" hidden style="left:${target[0]}%;top:${target[1]}%;width:${target[2]}%;height:${target[3]}%"></i>`:""}<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg> Ampliar</span></button>
+       ${target?`<button type="button" class="locate" aria-pressed="false">Resaltar en la captura</button>`:""}
+       <p class="guide-check"><strong>Qué comprobar</strong> ${esc(check)}</p>`:""}
+    </div>`;
+    markGuideTerms(find(".guide-caption p"));
+    markTechnicalNames(find(".guide-caption p"));
+    if(target)find(".locate").onclick=()=>{
+      const marker=find(".target");
+      marker.hidden=!marker.hidden;
+      find(".locate").setAttribute("aria-pressed",String(!marker.hidden));
+      find(".locate").textContent=marker.hidden?"Resaltar en la captura":"Quitar resaltado";
+    };
+    if(illustrated)find(".guide-shot").onclick=()=>{
+      const img=find("dialog img");
+      modalImage();
+      dialog.showModal();
+      const viewport=img.parentElement;
+      if(target && !find(".target").hidden) {
+        img.className="zoomed";
+        viewport.scrollLeft=img.clientWidth*(target[0]+target[2]/2)/100-viewport.clientWidth/2;
+        viewport.scrollTop=img.clientHeight*(target[1]+target[3]/2)/100-viewport.clientHeight/2;
+      } else viewport.scrollTo(0,0);
+    };
+    find(".prev-step").disabled=i===0;
+    if(dialog.open)modalImage();
+    find(".next-step span").textContent=i===steps.length-1?"Volver al inicio":"Siguiente";
+    if(user){
+      try{localStorage.setItem(key,i)}catch{}
+      const nav=find(".guide-nav");
+      nav.scrollLeft=tabs[i].offsetLeft-(nav.clientWidth-tabs[i].offsetWidth)/2;
+      const stage=find(".guide-stage");
+      if(!dialog.open && stage.getBoundingClientRect().top<100)stage.scrollIntoView({block:"start"});
+    }
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>show(i,true));
+  find(".prev-step").onclick=()=>show(Math.max(0,current-1),true);
+  find(".next-step").onclick=()=>show((current+1)%steps.length,true);
+  show(current);
+  find(".guide-nav").scrollLeft=Math.max(0,tabs[current].offsetLeft-70);
+  dialog.onclose=()=>{
+    find(".guide-shot")?.focus({preventScroll:true});
+  };
+}

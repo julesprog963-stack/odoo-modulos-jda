@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zk_device_manager,zk.device.manager,model_zk_device,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_zk_device_officer,zk.device.officer,model_zk_device,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_zk_device_command_manager,zk.device.command.manager,model_zk_device_command,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_zk_device_command_officer,zk.device.command.officer,model_zk_device_command,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_zk_device_user_manager,zk.device.user.manager,model_zk_device_user,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_zk_device_user_officer,zk.device.user.officer,model_zk_device_user,hr_attendance.group_hr_attendance_officer,1,1,0,0
+access_zk_device_user_hr_user,zk.device.user.hr_user,model_zk_device_user,hr.group_hr_user,1,0,0,0
+access_zk_attendance_log_manager,zk.attendance.log.manager,model_zk_attendance_log,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_zk_attendance_log_officer,zk.attendance.log.officer,model_zk_attendance_log,hr_attendance.group_hr_attendance_officer,1,1,1,0

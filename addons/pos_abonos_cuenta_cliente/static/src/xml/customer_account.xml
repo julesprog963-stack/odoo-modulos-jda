@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('status-buttons')]" position="inside">
+            <button t-if="pos.config.is_customer_account_cashier" class="customer-account-nav-button btn btn-light rounded-0 px-3" t-on-click="openCustomerAccountScreen">
+                <i class="fa fa-credit-card me-1" role="img" aria-label="Abonos pendientes" title="Abonos pendientes"/>
+                <span>Abonos pendientes</span>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="pos_abonos_cuenta_cliente.CustomerAccountScreen">
+        <div class="customer-account-screen screen h-100 d-flex flex-column bg-100">
+            <div class="customer-account-toolbar d-flex flex-wrap align-items-center gap-2 p-2 border-bottom bg-400">
+                <button class="btn btn-lg btn-secondary rounded-0" t-on-click="back">
+                    <i class="fa fa-angle-double-left me-1"/>
+                    Volver
+                </button>
+                <div class="me-auto">
+                    <h1 class="h5 mb-0 fw-bold"><t t-if="state.showHistory">Historial de abonos</t><t t-else="">Abonos pendientes</t></h1>
+                    <span class="small text-muted"><t t-if="state.showHistory">Saldos abiertos y liquidados registrados desde el punto de venta</t><t t-else="">Saldos activos de clientes registrados desde el punto de venta</t></span>
+                </div>
+                <button class="btn rounded-0" t-att-class="state.showHistory ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="toggleHistory">
+                    <i class="fa fa-history me-1"/>
+                    <t t-if="state.showHistory">Solo pendientes</t><t t-else="">Ver historial</t>
+                </button>
+                <div class="customer-account-search input-group">
+                    <span class="input-group-text bg-view rounded-0"><i class="fa fa-search"/></span>
+                    <input class="form-control rounded-0" type="search" placeholder="Buscar cliente o ticket..." t-att-value="state.query" t-on-input="onSearchInput"/>
+                </div>
+            </div>
+
+            <div class="customer-account-content d-flex flex-grow-1 overflow-hidden">
+                <section class="customer-account-list flex-grow-1 overflow-auto p-3">
+                    <div t-if="state.loading" class="text-center text-muted py-5">
+                        <i class="fa fa-spinner fa-spin me-2"/>Cargando abonos pendientes...
+                    </div>
+                    <div t-elif="!state.accounts.length" class="text-center text-muted py-5">
+                        <i class="fa fa-check-circle-o fa-3x d-block mb-3"/>
+                        <t t-if="state.showHistory">No hay abonos registrados.</t><t t-else="">No hay saldos pendientes.</t>
+                    </div>
+                    <div t-else="" class="customer-account-grid">
+                        <button t-foreach="state.accounts" t-as="account" t-key="account.id" class="customer-account-card btn btn-light rounded-0 text-start p-3" t-att-class="{ 'is-selected': state.selectedAccount and state.selectedAccount.id === account.id }" t-on-click="() => this.selectAccount(account)">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong t-esc="account.partner_name"/>
+                                <span t-if="account.state === 'open'" class="badge text-bg-warning rounded-0">Pendiente: <t t-esc="env.utils.formatCurrency(account.remaining_amount)"/></span>
+                                <span t-else="" class="badge text-bg-success rounded-0">Liquidado</span>
+                            </div>
+                            <div class="small text-muted mt-2">
+                                <span t-if="account.partner_phone"><i class="fa fa-phone me-1"/><t t-esc="account.partner_phone"/></span>
+                                <span t-if="account.account_type === 'loan'" class="badge text-bg-info rounded-0 me-1">Préstamo</span>
+                                <span class="d-block mt-1">
+                                    <t t-if="account.account_type === 'loan'">Ref.: <t t-esc="account.reference"/></t>
+                                    <t t-else="">Ticket: <t t-esc="account.reference"/></t>
+                                    <t t-if="account.concept"> · <t t-esc="account.concept"/></t>
+                                </span>
+                                <span t-if="account.agreed_installment_amount &gt; 0" class="d-block mt-1">Abono acordado: <strong t-esc="env.utils.formatCurrency(account.agreed_installment_amount)"/></span>
+                            </div>
+                            <div class="d-flex justify-content-between mt-3 small">
+                                <span t-if="account.account_type === 'loan'">Préstamo: <strong t-esc="env.utils.formatCurrency(account.charge_amount)"/></span>
+                                <span t-else="">Venta original: <strong t-esc="env.utils.formatCurrency(account.sale_total)"/></span>
+                                <span>Pendiente: <strong t-esc="env.utils.formatCurrency(account.remaining_amount)"/></span>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+
+                <aside class="customer-account-detail border-start bg-view overflow-auto p-3">
+                    <div t-if="state.detailsLoading" class="text-center text-muted py-5"><i class="fa fa-spinner fa-spin me-2"/>Cargando detalle...</div>
+                    <div t-elif="!state.selectedAccount" class="text-center text-muted py-5">
+                        <i class="fa fa-hand-pointer-o fa-3x d-block mb-3"/>
+                        Selecciona un saldo para registrar un abono.
+                    </div>
+                    <t t-else="">
+                        <h2 class="h5 fw-bold mb-1" t-esc="state.selectedAccount.partner_name"/>
+                        <div class="small text-muted mb-4">
+                            <span t-if="state.selectedAccount.account_type === 'loan'" class="badge text-bg-info rounded-0 me-1">Préstamo</span>
+                            <t t-if="state.selectedAccount.account_type === 'loan'">Referencia: <t t-esc="state.selectedAccount.reference"/></t>
+                            <t t-else="">Ticket de origen: <t t-esc="state.selectedAccount.reference"/></t>
+                            <t t-if="state.selectedAccount.concept"> · <t t-esc="state.selectedAccount.concept"/></t>
+                        </div>
+                        <div class="customer-account-amounts mb-4">
+                            <t t-if="state.selectedAccount.account_type !== 'loan'">
+                                <div><span>Venta original</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.sale_total)"/></div>
+                                <div><span>Pago inicial</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.initial_paid_amount)"/></div>
+                            </t>
+                            <div><span t-if="state.selectedAccount.account_type === 'loan'">Importe del préstamo</span><span t-else="">Importe a cuenta</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.charge_amount)"/></div>
+                            <div t-if="state.selectedAccount.agreed_installment_amount &gt; 0"><span>Abono acordado</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.agreed_installment_amount)"/></div>
+                            <div><span>Abonado después</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.paid_amount)"/></div>
+                            <div t-if="state.selectedAccount.state === 'open'" class="is-pending"><span>Pendiente</span><strong t-esc="env.utils.formatCurrency(state.selectedAccount.remaining_amount)"/></div>
+                            <div t-else=""><span>Estado</span><strong>Liquidado</strong></div>
+                        </div>
+                        <button t-if="state.selectedAccount.state === 'open'" class="btn btn-primary btn-lg rounded-0 w-100 fw-bold mb-4" t-on-click="startPayment">
+                            <i class="fa fa-plus-circle me-1"/>Registrar abono
+                        </button>
+                        <div t-else="" class="alert alert-success rounded-0 mb-4">Este saldo ya fue liquidado.</div>
+                        <h3 class="h6 text-uppercase text-muted">Pagos y abonos registrados</h3>
+                        <div t-if="!(state.selectedAccount.payments || []).length" class="small text-muted py-3">Aún no hay pagos o abonos registrados.</div>
+                        <div t-else="" class="customer-account-payment-history">
+                            <div t-foreach="state.selectedAccount.payments || []" t-as="payment" t-key="payment.id" class="d-flex justify-content-between gap-2 border-bottom py-2">
+                                <div><strong><t t-if="payment.is_initial_payment">Pago inicial · </t><t t-esc="payment.payment_method"/></strong><span class="d-block small text-muted"><t t-esc="payment.reference"/> · <t t-esc="payment.date"/></span></div>
+                                <strong t-esc="env.utils.formatCurrency(payment.amount)"/>
+                            </div>
+                        </div>
+                        <section t-if="state.selectedAccount.signature" class="customer-account-signature mt-4" aria-label="Firma de conformidad">
+                            <div class="customer-account-signature-heading">
+                                <i class="fa fa-pencil-square-o" role="img" aria-label="Firma de conformidad"/>
+                                <span>Firma de conformidad</span>
+                            </div>
+                            <div class="customer-account-signature-preview">
+                                <img t-att-src="'data:image/png;base64,' + state.selectedAccount.signature" alt="Firma de conformidad del cliente"/>
+                            </div>
+                            <div t-if="state.selectedAccount.signature_name or state.selectedAccount.signature_date" class="customer-account-signature-meta small text-muted">
+                                <strong t-if="state.selectedAccount.signature_name" t-esc="state.selectedAccount.signature_name"/>
+                                <span t-if="state.selectedAccount.signature_date" t-att-class="state.selectedAccount.signature_name ? 'd-block mt-1' : ''">Firmada el <t t-esc="formatSignatureDate(state.selectedAccount.signature_date)"/></span>
+                            </div>
+                        </section>
+                    </t>
+                </aside>
+            </div>
+        </div>
+    </t>
+
+</templates>

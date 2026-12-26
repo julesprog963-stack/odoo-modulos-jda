@@ -1,0 +1,91 @@
+.modal-dialog:has(.o_purchase_excel_import_wizard) {
+    max-width: 820px;
+}
+
+.o_purchase_excel_import_wizard {
+    .o_form_sheet {
+        max-width: none;
+    }
+}
+
+.o_purchase_excel_import_upload {
+    max-width: 720px;
+
+    .o_purchase_excel_import_example {
+        max-width: 420px;
+    }
+}
+
+.o_purchase_excel_import_result {
+    width: 100%;
+
+    .o_field_html {
+        width: 100%;
+    }
+}
+
+.o_purchase_excel_import_summary {
+    .o_purchase_excel_import_stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .o_purchase_excel_import_stat {
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 14px 16px;
+        background: #fff;
+    }
+
+    .o_purchase_excel_import_stat_value {
+        display: block;
+        color: #111827;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    .o_purchase_excel_import_stat_label {
+        display: block;
+        margin-top: 4px;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    .o_purchase_excel_import_missing {
+        border: 1px solid #f1c40f;
+        border-radius: 6px;
+        padding: 14px 16px;
+        background: #fff8e1;
+    }
+
+    .o_purchase_excel_import_codes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_purchase_excel_import_codes code {
+        display: block;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        padding: 6px 8px;
+        background: #fff;
+        color: #374151;
+        white-space: normal;
+        word-break: break-word;
+    }
+}
+
+@media (max-width: 767px) {
+    .o_purchase_excel_import_summary {
+        .o_purchase_excel_import_stats {
+            grid-template-columns: 1fr;
+        }
+    }
+}

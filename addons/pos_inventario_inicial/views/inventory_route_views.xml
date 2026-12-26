@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_inventory_shelf_tree" model="ir.ui.view">
+        <field name="name">pos.inventory.physical.location.shelf.tree</field>
+        <field name="model">pos.inventory.physical.location</field>
+        <field name="arch" type="xml">
+            <tree string="Anaqueles" editable="bottom">
+                <field name="code" required="True"/>
+                <field name="stock_location_id"/>
+                <field name="product_count"/>
+                <field name="company_id" optional="hide"/>
+                <field name="active" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_inventory_shelves" model="ir.actions.act_window">
+        <field name="name">Anaqueles</field>
+        <field name="res_model">pos.inventory.physical.location</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_inventory_shelf_tree"/>
+        <field name="domain">[('code', '!=', False)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Registra el mapa de anaqueles</p><p>Agrega códigos como A1, A2, B2 o C3 y selecciona su ubicación interna. Después crea una ruta de inventariado.</p></field>
+    </record>
+    <record id="view_inventory_route_tree" model="ir.ui.view">
+        <field name="name">pos.inventory.route.tree</field><field name="model">pos.inventory.route</field>
+        <field name="arch" type="xml"><tree string="Rutas de inventariado"><field name="name"/><field name="stock_location_id"/><field name="company_id" optional="hide"/><field name="active" optional="hide"/></tree></field>
+    </record>
+    <record id="view_inventory_route_form" model="ir.ui.view">
+        <field name="name">pos.inventory.route.form</field><field name="model">pos.inventory.route</field>
+        <field name="arch" type="xml">
+            <form string="Ruta de inventariado"><sheet>
+                <group><field name="name" placeholder="Ejemplo: Recorrido mostrador"/><field name="company_id" string="Compañía"/><field name="stock_location_id"/><field name="active"/></group>
+                <p>Agrega los anaqueles que se contarán y arrástralos para definir el orden. Los cambios se aplican a nuevos conteos; las sesiones iniciadas conservan su recorrido.</p>
+                <field name="line_ids">
+                    <tree editable="bottom"><field name="sequence" widget="handle"/><field name="physical_location_id" domain="[('active', '=', True), ('company_id', '=', parent.company_id), ('stock_location_id', '=', parent.stock_location_id)]" options="{'no_create': True}"/></tree>
+                </field>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="action_inventory_routes" model="ir.actions.act_window">
+        <field name="name">Rutas de inventariado</field><field name="res_model">pos.inventory.route</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Crea una ruta de inventariado</p><p>Selecciona la ubicación interna y ordena sus anaqueles, por ejemplo A1 → B2 → C3.</p></field>
+    </record>
+    <record id="view_physical_location_shelf_fields" model="ir.ui.view">
+        <field name="name">pos.inventory.physical.location.shelf.form</field><field name="model">pos.inventory.physical.location</field>
+        <field name="inherit_id" ref="view_inventory_physical_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after"><field name="code" placeholder="A1"/></xpath>
+            <xpath expr="//field[@name='zone']" position="attributes"><attribute name="required">not code</attribute><attribute name="invisible">code</attribute></xpath>
+            <xpath expr="//field[@name='aisle']" position="attributes"><attribute name="required">not code</attribute><attribute name="invisible">code</attribute></xpath>
+            <xpath expr="//field[@name='shelf']" position="attributes"><attribute name="required">not code</attribute><attribute name="invisible">code</attribute></xpath>
+        </field>
+    </record>
+    <record id="view_inventory_session_planned_route" model="ir.ui.view">
+        <field name="name">pos.initial.inventory.session.planned.route</field><field name="model">pos.initial.inventory.session</field>
+        <field name="inherit_id" ref="view_pos_initial_inventory_session_form"/>
+        <field name="arch" type="xml"><xpath expr="//field[@name='zone_name']" position="after"><field name="route_id"/></xpath></field>
+    </record>
+</odoo>

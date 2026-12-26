@@ -1,0 +1,822 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pos_vales_de_devolucion
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0-20260630\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-29 17:01+0000\n"
+"PO-Revision-Date: 2026-07-29 17:01+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_refund_voucher_redeemed_pos_order_unique
+msgid "A POS order can only redeem one voucher."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#, python-format
+msgid "A POS order cannot issue and redeem a voucher at the same time."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_refund_voucher_origin_pos_order_unique
+msgid "A POS refund order can only issue one voucher."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_order_issued_refund_voucher_unique
+msgid "A refund voucher can only be linked to one issuing POS order."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_order_redeemed_refund_voucher_unique
+msgid "A refund voucher can only be linked to one redemption POS order."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "A unique refund voucher could not be created. Please try again."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "A unique voucher credential could not be generated."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "A voucher can only be issued from a negative POS order with at least one negative line."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "A negative POS order with at least one negative line is required to issue a voucher."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "AMOUNT"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields.selection,name:pos_vales_de_devolucion.selection__pos_refund_voucher__state__active
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Active"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid ""
+"Add a payment method marked as a refund voucher method to this Point of "
+"Sale."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__amount
+msgid "Amount"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_redeem_popup.xml:0
+#, python-format
+msgid "Amount:"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#, python-format
+msgid "Apply"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#, python-format
+msgid "Back"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Bearer voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_form
+msgid "Cancel Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__cancelled_date
+msgid "Cancellation date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields.selection,name:pos_vales_de_devolucion.selection__pos_refund_voucher__state__cancelled
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Cancelled"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__cancelled_by_id
+msgid "Cancelled by"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__code
+msgid "Code"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Code:"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__company_id
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Company"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Configure a discount product to redeem vouchers."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.res_config_settings_view_form_pos_refund_voucher
+msgid "Default validity period for vouchers issued from POS refunds."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__is_expired_effective
+msgid "Effectively expired"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "Enter the voucher again before validating the order."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#, python-format
+msgid "Enter the voucher code."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Expiration Date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__expiration_date
+msgid "Expiration date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields.selection,name:pos_vales_de_devolucion.selection__pos_refund_voucher__state__expired
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Expired"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Expires This Week"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_redeem_popup.xml:0
+#, python-format
+msgid "Expires:"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Expiring"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#, python-format
+msgid "Generate Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Group By"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__id
+msgid "ID"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Issue Date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__issue_date
+msgid "Issue date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Issued Today"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__issued_by_id
+msgid "Issued by"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__issued_refund_voucher_id
+msgid "Issued voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Issued:"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Not redeemable for cash"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Only Point of Sale managers can cancel vouchers."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Only Point of Sale users can redeem vouchers from POS."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Only Point of Sale users can validate vouchers from POS."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"Only one POS payment method can be marked as the refund voucher method per "
+"company."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__origin_pos_order_id
+msgid "Origin POS order"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_pos_refund_voucher
+msgid "POS Refund Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_pos_order_line
+msgid "Point of Sale Order Lines"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_pos_order
+msgid "Point of Sale Orders"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_pos_payment_method
+msgid "Point of Sale Payment Methods"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model,name:pos_vales_de_devolucion.model_pos_session
+msgid "Point of Sale Session"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.res_config_settings_view_form_pos_refund_voucher
+msgid ""
+"Product used as a negative line when redeeming a voucher. It must be "
+"saleable and available in POS."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#, python-format
+msgid "Redeem Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields.selection,name:pos_vales_de_devolucion.selection__pos_refund_voucher__state__redeemed
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Redeemed"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__redeemed_by_id
+msgid "Redeemed by"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__redeemed_refund_voucher_id
+msgid "Redeemed voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Redeemed vouchers cannot be cancelled."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__redeemed_pos_order_id
+msgid "Redemption POS order"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__redeemed_date
+msgid "Redemption date"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__name
+msgid "Reference"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Reference:"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_form
+#, python-format
+msgid "Refund Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#: model:ir.actions.act_window,name:pos_vales_de_devolucion.action_pos_refund_voucher
+#: model:ir.ui.menu,name:pos_vales_de_devolucion.menu_pos_refund_voucher
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_tree
+#, python-format
+msgid "Refund Vouchers"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_payment_method__is_pos_refund_voucher_method
+msgid "Refund voucher method"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.res_config_settings_view_form_pos_refund_voucher
+msgid "Refund vouchers"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Refund vouchers can only be created from a validated POS refund."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.actions.act_window,help:pos_vales_de_devolucion.action_pos_refund_voucher
+msgid "Refund vouchers generated from Point of Sale returns will appear here."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__pos_refund_voucher_sale_total_before_discount
+msgid "Sale total before voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_refund_voucher__state
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_search
+msgid "Status"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Subject to expiration"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,help:pos_vales_de_devolucion.field_res_config_settings__pos_refund_voucher_discount_product_id
+msgid ""
+"Technical POS product used as a negative line when redeeming a refund "
+"voucher."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "The expiration date cannot be earlier than the issue date."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "The order must have exactly one voucher discount line."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "The order total must be greater than or equal to the voucher amount"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#, python-format
+msgid "The refund must have exactly one voucher payment line."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "The technical voucher redemption product was not found."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_refund_voucher_amount_positive
+msgid "The voucher amount must be positive."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "The voucher and order must belong to the same company."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_refund_voucher_code_unique
+msgid "The voucher code must be unique."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "The voucher currency does not match the order"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#, python-format
+msgid "The voucher discount line must match the voucher amount."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#: code:addons/pos_vales_de_devolucion/models/res_config_settings.py:0
+#, python-format
+msgid "The voucher discount product must be available in POS."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#: code:addons/pos_vales_de_devolucion/models/res_config_settings.py:0
+#, python-format
+msgid "The voucher discount product must be saleable."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#, python-format
+msgid "The voucher payment line must match the refund amount."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.constraint,message:pos_vales_de_devolucion.constraint_pos_refund_voucher_name_unique
+msgid "The voucher reference must be unique."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "The voucher will be generated when the refund is validated."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "This order already has a voucher applied."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#, python-format
+msgid "This order already has another redeemed voucher."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "This voucher is already applied to another open order."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_form
+msgid "Traceability"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Unsupported operator for effective expiration."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Use the voucher actions to change its status."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,help:pos_vales_de_devolucion.field_pos_payment_method__is_pos_refund_voucher_method
+msgid "Use this payment method to issue and redeem refund vouchers in POS."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Valid for one use only"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_redeem_popup.xml:0
+#, python-format
+msgid "Validate"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_redeem_popup.xml:0
+#, python-format
+msgid "Validating..."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.view_pos_refund_voucher_form
+msgid "Voucher"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Voucher already redeemed"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "Voucher applied for %s."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/xml/pos_refund_voucher_templates.xml:0
+#: code:addons/pos_vales_de_devolucion/static/src/xml/voucher_receipt.xml:0
+#, python-format
+msgid "Voucher barcode"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Voucher cancelled"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#, python-format
+msgid "Voucher code"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order_line__pos_refund_voucher_discount
+msgid "Voucher discount line"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_res_config_settings__pos_refund_voucher_discount_product_id
+#: model_terms:ir.ui.view,arch_db:pos_vales_de_devolucion.res_config_settings_view_form_pos_refund_voucher
+msgid "Voucher discount product"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Voucher expired"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__pos_refund_voucher_identifier
+msgid "Voucher identifier"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__pos_refund_voucher_issue_requested
+msgid "Voucher issuance requested"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_order.py:0
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Voucher not found"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_pos_order__pos_refund_voucher_id
+msgid "Voucher to redeem"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "Voucher traceability fields cannot be edited manually."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/voucher_redeem_popup.js:0
+#, python-format
+msgid "Voucher unavailable"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#: model:ir.model.fields,field_description:pos_vales_de_devolucion.field_res_config_settings__pos_refund_voucher_validity_days
+msgid "Voucher validity days"
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/res_config_settings.py:0
+#, python-format
+msgid "Voucher validity days must be greater than zero."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-javascript
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#: code:addons/pos_vales_de_devolucion/static/src/js/pos_vales_de_devolucion.js:0
+#, python-format
+msgid "Vouchers can only be redeemed on sales with a positive total."
+msgstr ""
+
+#. module: pos_vales_de_devolucion
+#. odoo-python
+#: code:addons/pos_vales_de_devolucion/models/pos_refund_voucher.py:0
+#, python-format
+msgid "You do not have access to the requested company."
+msgstr ""

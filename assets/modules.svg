@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" fill="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .signal{animation:flow 5s linear infinite}
+ .lift{animation:lift 5s ease-in-out infinite}
+ .middle{animation:lift 5s ease-in-out -.65s infinite;animation-direction:reverse}
+}
+@keyframes flow{to{stroke-dashoffset:-420}}
+@keyframes lift{50%{transform:translateY(-7px)}}
+</style>
+<defs>
+ <linearGradient id="face" x2=".9" y2="1">
+ <stop stop-color="#71edff"/><stop offset=".46" stop-color="#198eff"/><stop offset="1" stop-color="#0049cd"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#129afa"/><stop offset=".06" stop-color="#0453db"/><stop offset=".47" stop-color="#007dfb"/><stop offset=".5" stop-color="#61eaff"/><stop offset=".54" stop-color="#0062df"/><stop offset=".95" stop-color="#013ab6"/><stop offset="1" stop-color="#18baff"/></linearGradient>
+ <linearGradient id="deep" x2="0" y2="1"><stop stop-color="#002776"/><stop offset=".74" stop-color="#0757c5"/><stop offset="1" stop-color="#23cbff"/></linearGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+ <path id="tile" d="M-119 -8L-16 -63Q0 -71 16 -63L119 -8Q134 0 119 8L16 63Q0 71 -16 63L-119 8Q-134 0 -119 -8Z"/>
+ <g id="layer" stroke="#70dbff">
+ <path fill="url(#edge)" d="M-126 0V17Q-126 21 -119 25L-16 80Q0 88 16 80L119 25Q126 21 126 17V0Z"/>
+ <use href="#tile" stroke-width="2" stroke="#21deff" filter="url(#glow)"/>
+ <use href="#tile" fill="url(#deep)" stroke-width="1.6"/>
+ <path d="M40 55l13 -7m5 -3 6 -3m5 -3 4 -2" stroke="#92ffff" stroke-width="2.6" stroke-linecap="round"/>
+ </g>
+ <g id="tracks">
+ <path d="M0 12l-154 -82h-87l-96 -51h-50M0 35l-165 -88h-112l-52 -28M0 57l-110 -59h-116l-56 -30h-75M0 79l-114 -61h-79l-76 41h-60M0 101l-117 -62h-59l-97 52M0 122l-108 -57h-40l-121 65h-80M0 142l-98 -52h-20l-142 76M0 165l-86 -46h-34l-82 44"/>
+ </g>
+ <g id="circuit">
+ <use href="#tracks" stroke="#309afa" opacity=".52"/>
+ <use href="#tracks" class="signal" stroke="#69eaff" stroke-width="1.7" stroke-dasharray="25 395"/>
+ <g fill="#073c99" stroke="#4fcdff" stroke-width="1.6"><circle cx="-329" cy="-81" r="4"/><circle cx="-273" cy="91" r="4"/><circle cx="-226" cy="-2" r="4"/><circle cx="-154" cy="-70" r="3"/><circle cx="-118" cy="90" r="3"/></g>
+ <g fill="#80efff"><circle cx="-193" cy="18" r="3"/><circle cx="-277" cy="-53" r="2.5"/><circle cx="-148" cy="65" r="2.5"/></g>
+ </g>
+</defs>
+<g transform="translate(347 165)">
+ <use href="#circuit"/><use href="#circuit" transform="scale(-1 1) translate(0 -15)"/>
+ <use href="#tile" transform="translate(0 99) scale(1.17)" stroke="#2b94ff" stroke-dasharray="4 5"/>
+ <use href="#layer" y="65"/>
+ <g class="middle"><use href="#layer" y="13"/></g>
+ <g class="lift" transform="translate(0 0)">
+ <use href="#layer" y="-45"/>
+ <use href="#tile" y="-45" fill="url(#face)" stroke="#a6faff" stroke-width="2"/>
+ <use href="#tile" transform="translate(0 -45) scale(.91)" stroke="#c4faff" opacity=".5"/>
+ <g transform="translate(0 -45) scale(1 .54) rotate(45)" fill="white">
+ <rect x="-42" y="-42" width="37" height="37" rx="7"/><rect x="5" y="-42" width="37" height="37" rx="7"/>
+ <rect x="-42" y="5" width="37" height="37" rx="7"/><rect x="5" y="5" width="37" height="37" rx="7"/>
+ </g></g>
+</g></svg>

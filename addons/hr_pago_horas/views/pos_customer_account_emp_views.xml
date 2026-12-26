@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_customer_account_search_inherit_emp" model="ir.ui.view">
+        <field name="name">pos.customer.account.search.inherit.emp</field>
+        <field name="model">pos.customer.account</field>
+        <field name="inherit_id" ref="pos_abonos_cuenta_cliente.view_pos_customer_account_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_loan']" position="after">
+                <separator/>
+                <filter name="only_employees" string="Solo empleados" domain="[('is_employee_account', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_hr_pago_saldos_empleados" model="ir.actions.act_window">
+        <field name="name">Préstamos y saldos (empleados)</field>
+        <field name="res_model">pos.customer.account</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="pos_abonos_cuenta_cliente.view_pos_customer_account_search"/>
+        <field name="domain">[('is_employee_account', '=', True)]</field>
+        <field name="context">{'search_default_open': 1, 'default_account_type': 'loan'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aquí solo aparecen los préstamos y saldos POS vinculados a empleados activos.</p>
+            <p>Si algún empleado tiene un contacto duplicado en Punto de venta (ej. sin apellido), vincúlalo en <strong>Empleados › Ajustes de RR. HH. › Cuenta de Saldos (Préstamos / Piezas)</strong>.</p>
+        </field>
+    </record>
+</odoo>
