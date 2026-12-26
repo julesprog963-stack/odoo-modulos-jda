@@ -6215,7 +6215,7 @@ window.ODOO_DOCS_CATALOG = {
       "category": "ventas",
       "featured": false,
       "title": "Recibo de Pago Tipo Ticket POS",
-      "tagline": "Imprime un comprobante compacto tipo ticket térmico al registrar pagos desde Facturación.",
+      "tagline": "Imprime un ticket térmico de 80 mm al registrar pagos desde Facturación y añade reimpresión desde el pago publicado.",
       "version": "17.0.1.1.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -6226,41 +6226,54 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Permite entregar inmediatamente al cliente un comprobante en formato ticket de 58/80 mm cuando se registra un pago en el módulo de Facturación/Contabilidad.",
-        "Mantiene homogeneidad entre los comprobantes emitidos en caja y los cobros realizados en oficina."
+        "Extiende el asistente account.payment.register para que, al confirmar Crear pago desde una factura, nota de crédito o recibo, renderice el ticket HTML de 80 mm y lance la acción de cliente account_payment_pos_ticket.print (window.print() en navegador, cerrando el asistente al terminar). Los pagos registrados desde asientos contables que no son facturas conservan el flujo estándar de Odoo.",
+        "En el formulario de account.payment agrega el botón Imprimir ticket (atajo Shift+P), visible únicamente cuando el pago está publicado (state = posted). Además registra el reporte PDF qweb-pdf Ticket de pago con formato personalizado de 80 × 150 mm (margins 3/3/4/4, dpi 96, --encoding utf-8).",
+        "El comprobante incluye logotipo y datos fiscales de la empresa, título RECIBO DE PAGO (Comprobante interno), Folio, Fecha, Cliente, RFC, TOTAL, Método, Diario, Referencia y lista de DOCUMENTOS APLICADOS. No requiere dependencias de terceros (únicamente account)."
       ],
       "highlights": [
-        "Reporte QWeb PDF en formato ticket compacto vinculado a account.payment.",
-        "Incluye datos de pago, fecha, monto, referencia y facturas asociadas.",
-        "Ideal para cobradores o mostradores que atienden abonos desde backend."
+        "Impresión automática vía navegador (window.print() sobre HTML de 80 mm) al registrar pagos desde facturas, notas de crédito o recibos.",
+        "Botón Imprimir ticket (atajo Shift+P) en account.payment publicado para reimpresiones en un clic.",
+        "Muestra empresa, folio, fecha, cliente, RFC, total, método, diario, referencia y documentos aplicados.",
+        "Respeta el flujo estándar de Odoo en pagos creados desde asientos contables no facturados.",
+        "Incluye 2 pruebas automatizadas en tests/test_payment_ticket.py (0 failed, 0 errors)."
       ],
       "usage_steps": [
-        "Instalar account_payment_pos_ticket.",
-        "Registrar un pago en Facturación y seleccionar Imprimir ticket de pago."
+        "Instala account_payment_pos_ticket (solo depende del módulo nativo account).",
+        "Abre una factura publicada y pulsa Registrar pago; revisa diario, método, importe y memo antes de confirmar.",
+        "Al pulsar Crear pago, el módulo registra el pago y abre el diálogo de impresión del navegador con el ticket HTML de 80 mm (cierra el asistente automáticamente al terminar).",
+        "Para reimprimir, abre el pago publicado en Facturación → Pagos y pulsa Imprimir ticket (o presiona Shift+P), o usa Imprimir → Ticket de pago (PDF 80 × 150 mm)."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "La impresión automática usa window.print() en el navegador (no descarga un PDF). En impresoras térmicas de 80 mm conviene configurar el tamaño de papel del navegador. En el reporte PDF opcional de 80 × 150 mm, si el pago incluye logo y varios datos puede dividirse en 2 páginas por el alto fijo de 150 mm.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "inv",
+            "label": "Factura / Pago",
+            "sub": "account.payment.register",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "account_payment_pos_ticket",
-            "sub": "Extensión ORM",
+            "id": "act",
+            "label": "Acción de ticket",
+            "sub": "account_payment_pos_ticket.print",
             "col": 1,
-            "row": 1,
+            "row": 0,
             "tone": "primary"
           },
           {
+            "id": "pdf",
+            "label": "Reporte QWeb 80 mm",
+            "sub": "report_payment_ticket",
+            "col": 1,
+            "row": 2,
+            "tone": "teal"
+          },
+          {
             "id": "out",
-            "label": "Salida / UI",
-            "sub": "Vistas XML / PDF",
+            "label": "Impresión / PDF",
+            "sub": "window.print() · Shift+P",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -6268,11 +6281,19 @@ window.ODOO_DOCS_CATALOG = {
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "inv",
+            "act"
           ],
           [
-            "mod",
+            "inv",
+            "pdf"
+          ],
+          [
+            "act",
+            "out"
+          ],
+          [
+            "pdf",
             "out"
           ]
         ]

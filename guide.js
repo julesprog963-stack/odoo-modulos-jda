@@ -169,6 +169,34 @@ const bridgeGuides = {
       ["¿Las devoluciones o vales restan para el mínimo?", "No. El cálculo ignora líneas con cantidad <= 0, refunded_orderline_id y descuentos de vales de reembolso (pos_refund_voucher_discount)."],
       ["¿Aplica también a Ventas (sale.order) o solo POS?", "Solo a Punto de Venta (POS). En backend de Ventas las listas se comportan de forma estándar."]
     ]
+  },
+  account_payment_pos_ticket: {
+    scope: "Genera e imprime un ticket térmico de 80 mm al registrar pagos desde facturas en Facturación y habilita reimpresión con Imprimir ticket (Shift+P).",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con account en es_MX, factura de cliente INV/2026/00001 ($ 1,250.00) pagada en Efectivo y segunda factura INV/2026/00002 ($ 850.00) para capturar el asistente. Además pasaron las 2 pruebas automatizadas del módulo (0 failed, 0 errors).",
+    labExtra: "La impresión automática abre HTML mediante window.print(); la captura del ticket muestra el PDF real de 80 × 150 mm generado por wkhtmltopdf (2 páginas por el alto fijo del formato PDF).",
+    relatedTitle: "Otros módulos de Ventas y Facturación",
+    related: [
+      ["sale_quotation_direct_pdf", "Descarga directa PDF"],
+      ["sale_report_compact", "Reporte de Ventas Compacto"]
+    ],
+    steps: [
+      ["Registrar pago", "account_payment_pos_ticket-asistente", "Asistente Registrar pago desde una factura",
+       "Al abrir una factura publicada y pulsar Registrar pago, se muestran diario, método de pago, importe, fecha y memo. Al confirmar Crear pago, se dispara la acción account_payment_pos_ticket.print.",
+       "Solo se activa en facturas, notas de crédito o recibos; los asientos contables normales conservan el comportamiento estándar."],
+      ["Reimpresión", "account_payment_pos_ticket-pago", "Botón Imprimir ticket en el pago publicado",
+       "En el formulario del pago PCSH1/2026/00001 ($ 1,250.00, estado Registrado), aparece Imprimir ticket (atajo Shift+P) en la cabecera.",
+       "El botón se oculta mientras el pago no esté publicado (state != 'posted')."],
+      ["Ticket 80 mm", "account_payment_pos_ticket-ticket", "Comprobante real RECIBO DE PAGO (80 mm)",
+       "Renderizado real de report_payment_ticket con datos fiscales de la empresa, folio, fecha, cliente, RFC, total, método, diario, referencia y documentos aplicados.",
+       "En el reporte PDF de 80 × 150 mm el bloque final salta a la página 2 por alto fijo; en el navegador se imprime como ticket continuo vía window.print()."]
+    ],
+    help: [
+      ["¿Por qué no descarga un PDF automáticamente?", "Por diseño la acción tras Crear pago e Imprimir ticket usa window.print() sobre HTML temporal en el navegador para imprimir más rápido en impresoras térmicas. Si deseas el PDF, usa el menú Imprimir → Ticket de pago."],
+      ["El botón Imprimir ticket no aparece", "Comprueba que el pago esté publicado (Registrado). En estado Borrador el botón se mantiene oculto."],
+      ["El ticket se corta o sale en dos hojas en PDF", "El formato de papel Recibo de pago 80 mm tiene page_height = 150 mm. Ajusta esa altura en Ajustes técnicos → Formatos de papel si tus recibos incluyen logotipo y varias facturas aplicadas."],
+      ["¿Cambia pagos de pólizas o asientos manuales?", "No. El método action_create_payments comprueba move.is_invoice(include_receipts=True); cualquier otro asiento conserva la respuesta estándar de Odoo."]
+    ]
   }
 };
 
@@ -227,7 +255,9 @@ const guideTargets = {
   "product_pricelist_brand_rule-venta":[2,48,96,13],
   "minimum_pricelist_rule-config":[2,36,94,24],
   "minimum_pricelist_rule-bloqueado":[0,57,37,7],
-  "minimum_pricelist_rule-aplicado":[0,55,37,14]
+  "minimum_pricelist_rule-aplicado":[0,55,37,14],
+  "account_payment_pos_ticket-asistente":[14,62,9,7],
+  "account_payment_pos_ticket-pago":[1,13,10,6]
 };
 
 function installGuide(mod, release, esc) {
