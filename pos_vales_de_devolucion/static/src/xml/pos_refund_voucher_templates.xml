@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_vales_de_devolucion.RefundVoucherButton">
+        <button
+            class="control-button btn btn-light rounded-0 fw-bolder"
+            t-att-class="{ 'btn-primary': this.currentOrder.has_refund_voucher() }"
+            t-on-click="() => this.click()">
+            <i class="fa fa-ticket me-1" role="img" aria-label="Refund Voucher" title="Refund Voucher"/>
+            <span>Redeem Voucher</span>
+            <t t-if="this.currentOrder.pos_refund_voucher">
+                <span class="ms-1" t-esc="env.utils.formatCurrency(this.currentOrder.getAppliedVoucherAmount())"/>
+            </t>
+        </button>
+    </t>
+
+    <t t-inherit="point_of_sale.PaymentScreenButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-buttons')]" position="inside">
+            <button
+                t-if="this.canIssueRefundVoucher()"
+                class="button btn btn-light py-3 text-start rounded-0 border-bottom"
+                t-att-class="{ 'highlight text-bg-primary': currentOrder.pos_refund_voucher_issue_requested }"
+                t-on-click="clickIssueRefundVoucher">
+                <i class="fa fa-ticket me-2" role="img" title="Refund Voucher"/>
+                Generate Voucher
+            </button>
+            <button
+                t-if="!this.canIssueRefundVoucher()"
+                class="button btn btn-light py-3 text-start rounded-0 border-bottom"
+                t-att-class="{ 'highlight text-bg-primary': currentOrder.has_refund_voucher() }"
+                t-on-click="clickRedeemVoucher">
+                <i class="fa fa-ticket me-2" role="img" title="Refund Voucher"/>
+                <span>Redeem Voucher</span>
+                <t t-if="currentOrder.pos_refund_voucher">
+                    (<t t-esc="env.utils.formatCurrency(currentOrder.getAppliedVoucherAmount())"/>)
+                </t>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//OrderWidget" position="before">
+            <t t-if="props.data.pos_refund_voucher_issued">
+                <div class="pos-refund-voucher-receipt-block">
+                    <div class="pos-receipt-center-align">
+                        <div class="pos-refund-voucher-title">Refund Voucher</div>
+                    </div>
+                    <br/>
+                    <div>Reference: <span class="pos-receipt-right-align" t-esc="props.data.pos_refund_voucher_issued.name"/></div>
+                    <div>Code: <span class="pos-receipt-right-align" t-esc="props.data.pos_refund_voucher_issued.code"/></div>
+                    <div t-if="props.data.pos_refund_voucher_issued.barcode_url" class="pos-refund-voucher-barcode">
+                        <img t-att-src="props.data.pos_refund_voucher_issued.barcode_url" alt="Voucher barcode"/>
+                    </div>
+                    <br/>
+                    <div class="pos-receipt-amount">
+                        AMOUNT
+                        <span class="pos-receipt-right-align" t-esc="props.formatCurrency(props.data.pos_refund_voucher_issued.amount)"/>
+                    </div>
+                    <br/>
+                    <div>Issued: <span class="pos-receipt-right-align" t-esc="props.data.pos_refund_voucher_issued.issue_date"/></div>
+                    <div>Expires: <span class="pos-receipt-right-align" t-esc="props.data.pos_refund_voucher_issued.expiration_date"/></div>
+                    <br/>
+                    <div class="pos-receipt-center-align">
+                        <div>Conserve este vale para usar el saldo restante antes de su vencimiento.</div>
+                        <div>Bearer voucher</div>
+                        <div>Not redeemable for cash</div>
+                        <div>Subject to expiration</div>
+                    </div>
+                    <br/>
+                    <div class="pos-receipt-center-align">------------------------------</div>
+                    <br/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

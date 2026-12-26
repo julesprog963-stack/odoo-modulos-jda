@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_encargos.WhatsappAttentionIndicator">
+        <Dropdown t-if="state.enabled" class="'o_encargo_whatsapp_dropdown'" position="'bottom-end'"
+                  togglerClass="state.count ? 'o_encargo_whatsapp_indicator o_encargo_whatsapp_pending' : 'o_encargo_whatsapp_indicator'"
+                  menuClass="'o_encargo_whatsapp_tray p-0'" autoOpen="false" showCaret="false"
+                  title="label" beforeOpen.bind="beforeOpen" onStateChanged="menu => this.state.open = menu.open">
+            <t t-set-slot="toggler">
+                <i class="fa fa-whatsapp" aria-hidden="true"/>
+                <span class="visually-hidden" t-esc="label"/>
+                <span t-if="state.count" class="o_encargo_whatsapp_badge" aria-hidden="true"
+                      t-esc="state.count > 99 ? '99+' : state.count"/>
+            </t>
+            <div class="fw-semibold px-3 py-2 border-bottom">WhatsApp</div>
+            <div class="o_encargo_whatsapp_tray_rows">
+                <div t-if="!state.pending.length" class="p-3 text-muted">
+                    No hay conversaciones pendientes.
+                </div>
+                <div t-else="" class="px-3 pt-2 pb-1 small fw-semibold text-muted">Por atender</div>
+                <t t-foreach="state.pending" t-as="entry" t-key="entry.id">
+                    <DropdownItem class="'o_encargo_whatsapp_preview px-3 py-2 border-bottom'"
+                                  onSelected="() => this.openConversation(entry)">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="o_encargo_whatsapp_preview_icon rounded-circle d-inline-grid flex-shrink-0" aria-hidden="true">
+                                <i class="fa fa-whatsapp"/>
+                            </span>
+                            <div class="o_encargo_whatsapp_preview_body flex-grow-1">
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <span class="text-truncate me-auto fw-bold" t-esc="entry.customer"/>
+                                    <span class="small text-muted flex-shrink-0" t-esc="dateLabel(entry.date)"/>
+                                </div>
+                                <div class="small text-muted text-truncate">
+                                    <t t-if="entry.folio"><t t-esc="entry.folio"/> · </t><t t-esc="entry.message"/>
+                                </div>
+                            </div>
+                        </div>
+                    </DropdownItem>
+                </t>
+            </div>
+            <DropdownItem t-if="state.count > state.pending.length" class="'px-3 py-2 border-top'"
+                          onSelected.bind="openAllPending">Ver todos los pendientes</DropdownItem>
+        </Dropdown>
+    </t>
+</templates>

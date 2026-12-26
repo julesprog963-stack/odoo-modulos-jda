@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_replacement_pin_wizard_form" model="ir.ui.view">
+        <field name="name">pos.replacement.pin.wizard.form</field>
+        <field name="model">pos.replacement.pin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Definir PIN de reemplazos">
+                <group><field name="pin_id"/><field name="new_pin" password="True"/><field name="confirm_pin" password="True"/></group>
+                <footer><button name="action_set_pin" type="object" string="Guardar PIN" class="btn-primary"/><button string="Cancelar" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_pos_replacement_pin_wizard" model="ir.actions.act_window">
+        <field name="name">Definir PIN</field><field name="res_model">pos.replacement.pin.wizard</field><field name="view_mode">form</field><field name="target">new</field><field name="context">{'default_pin_id': active_id}</field>
+    </record>
+</odoo>

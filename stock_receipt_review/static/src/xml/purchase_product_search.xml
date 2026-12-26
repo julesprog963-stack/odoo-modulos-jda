@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_receipt_review.PurchaseProductSearchField">
+        <input t-ref="input" type="search" class="o_input"
+            t-att-value="state.value"
+            placeholder="Nombre, descripción, referencia o código de barras…"
+            aria-label="Buscar producto en esta orden"
+            autocomplete="off" spellcheck="false"
+            t-on-input="onInput" t-on-keydown="onKeydown"/>
+    </t>
+</templates>

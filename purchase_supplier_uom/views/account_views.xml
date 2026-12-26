@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_move_form_supplier_uom_trace" model="ir.ui.view">
+        <field name="name">account.move.form.supplier.uom.trace</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='price_unit']" position="after">
+                <field name="supplier_uom_trace_purchase_uom_id" string="Vendor UoM" readonly="1" optional="hide"/>
+                <field name="supplier_uom_trace_base_qty" string="Base Qty" readonly="1" optional="hide"/>
+                <field name="supplier_uom_trace_price_unit_base_uom" string="Base Unit Cost" readonly="1" optional="hide"/>
+                <field name="supplier_uom_trace_label" string="Purchase Trace" readonly="1" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/form/sheet/group[1]/field[@name='discount']" position="after">
+                <field name="supplier_uom_trace_supplier_id" readonly="1"/>
+                <field name="supplier_uom_trace_purchase_uom_id" readonly="1"/>
+                <field name="supplier_uom_trace_purchase_qty" readonly="1"/>
+                <field name="supplier_uom_trace_base_uom_id" readonly="1"/>
+                <field name="supplier_uom_trace_base_qty" readonly="1"/>
+                <field name="supplier_uom_trace_price_unit_vendor_uom" readonly="1"/>
+                <field name="supplier_uom_trace_price_unit_base_uom" readonly="1"/>
+                <field name="supplier_uom_trace_label" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

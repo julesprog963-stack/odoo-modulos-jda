@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="hr_zk_adms.AttendanceDashboard">
+        <div class="zk_att_panel">
+            <header class="att_header">
+                <div>
+                    <p class="att_eyebrow">ASISTENCIAS · CHECADOR BIOMÉTRICO</p>
+                    <h1>Panel de asistencias</h1>
+                    <p>Entradas, salidas y horas trabajadas por día.</p>
+                </div>
+                <div class="att_header_actions">
+                    <span class="att_sync" role="status" t-if="state.updated">
+                        Actualizado <t t-esc="state.updated"/>
+                    </span>
+                    <button class="btn btn-outline-secondary" t-on-click="openClassicList">
+                        <i class="fa fa-list me-2" aria-hidden="true"/>Tabla clásica
+                    </button>
+                    <button class="btn btn-light" t-on-click="() => this.reload()" t-att-disabled="state.loading">
+                        <i class="fa fa-refresh me-2" aria-hidden="true"/>Actualizar
+                    </button>
+                </div>
+            </header>
+
+            <div t-if="state.error" class="alert alert-danger" role="alert">
+                <t t-esc="state.error"/>
+                <button class="btn btn-link" t-on-click="() => this.reload()">Reintentar</button>
+            </div>
+
+            <div class="att_toolbar">
+                <div class="att_summary" aria-label="Resumen de estado">
+                    <button t-on-click="() => this.setStatus('all')" t-att-aria-pressed="state.status === 'all' ? 'true' : 'false'">
+                        <strong t-esc="state.counts.all"/> días
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <button t-on-click="() => this.setStatus('working')" t-att-aria-pressed="state.status === 'working' ? 'true' : 'false'">
+                        <strong t-esc="state.counts.working"/> en turno
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <button t-on-click="() => this.setStatus('missing_out')" t-att-aria-pressed="state.status === 'missing_out' ? 'true' : 'false'">
+                        <strong t-esc="state.counts.missing_out"/> falta salida
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <button t-on-click="() => this.setStatus('complete')" t-att-aria-pressed="state.status === 'complete' ? 'true' : 'false'">
+                        <strong t-esc="state.counts.complete"/> completos
+                    </button>
+                </div>
+
+                <div class="att_periods" role="group" aria-label="Periodo rápido">
+                    <button type="button"
+                            data-period="this_week"
+                            t-on-click="() => this.setPeriod('this_week')"
+                            t-att-aria-pressed="activePeriod === 'this_week' ? 'true' : 'false'">
+                        Esta semana
+                    </button>
+                    <button type="button"
+                            data-period="last_week"
+                            t-on-click="() => this.setPeriod('last_week')"
+                            t-att-aria-pressed="activePeriod === 'last_week' ? 'true' : 'false'">
+                        Semana pasada
+                    </button>
+                    <button type="button"
+                            data-period="all"
+                            t-on-click="() => this.setPeriod('all')"
+                            t-att-aria-pressed="activePeriod === 'all' ? 'true' : 'false'">
+                        Todo
+                    </button>
+                </div>
+            </div>
+
+            <section class="att_filters" aria-label="Buscar y filtrar">
+                <label class="att_search">
+                    Buscar empleado
+                    <input class="form-control"
+                           type="search"
+                           t-att-value="state.query"
+                           t-on-input="searchChanged"
+                           placeholder="Nombre del empleado…"/>
+                </label>
+                <label>
+                    Empleado
+                    <select class="form-select" t-model="state.employeeId" t-on-change="filterChanged">
+                        <option value="">Todos los empleados</option>
+                        <option t-foreach="state.employees" t-as="emp" t-key="emp.id"
+                                t-att-value="emp.id" t-esc="emp.name"/>
+                    </select>
+                </label>
+                <label>
+                    Desde
+                    <input class="form-control" type="date" t-model="state.dateFrom" t-on-change="filterChanged"/>
+                </label>
+                <label>
+                    Hasta
+                    <input class="form-control" type="date" t-model="state.dateTo" t-on-change="filterChanged"/>
+                </label>
+            </section>
+
+            <div t-if="state.loading" class="att_skeleton" role="status">
+                <span class="visually-hidden">Cargando asistencias…</span>
+                <div/><div/><div/>
+            </div>
+
+            <section t-elif="!state.items.length" class="att_empty" role="status">
+                <i class="fa fa-clock-o" aria-hidden="true"/>
+                <h2>Sin registros en esta vista</h2>
+                <p>Prueba cambiando el filtro o rango de fechas.</p>
+                <button t-if="state.query || state.employeeId || state.status !== 'all' || state.dateFrom || state.dateTo"
+                        class="btn btn-outline-secondary mt-3"
+                        t-on-click="clearFilters">
+                    Limpiar filtros
+                </button>
+            </section>
+
+            <section t-else="" class="att_grid" aria-label="Fichas de asistencia diaria">
+                <article t-foreach="state.items" t-as="item" t-key="item.key"
+                         t-att-class="'att_card att_status_' + item.status">
+                    <div class="att_card_top">
+                        <span class="att_day" t-esc="item.day_label"/>
+                        <span t-att-class="'att_state ' + item.status" t-esc="statusLabel(item.status)"/>
+                    </div>
+
+                    <h2>
+                        <button type="button" t-on-click="() => this.openDayRecords(item)" t-esc="item.employee_name"/>
+                    </h2>
+
+                    <div class="att_hours_hero">
+                        <div class="att_hours_main">
+                            <t t-if="item.status === 'working' and item.total_hours === 0">
+                                <span class="att_hours_number att_hours_live">En turno</span>
+                            </t>
+                            <t t-else="">
+                                <span class="att_hours_number" t-esc="item.total_hhmm"/>
+                                <span class="att_hours_unit">hrs</span>
+                            </t>
+                        </div>
+                        <div class="att_hours_meta">
+                            <strong t-if="!(item.status === 'working' and item.total_hours === 0)" t-esc="item.total_human"/>
+                            <small>
+                                <t t-if="item.shift_count === 1">1 turno</t>
+                                <t t-else=""><t t-esc="item.shift_count"/> turnos</t>
+                                <t t-if="item.open_count and item.total_hours > 0"> · + turno en curso</t>
+                                <t t-if="item.missing_count"> · falta salida</t>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="att_shifts">
+                        <div t-foreach="item.shifts" t-as="shift" t-key="shift.id" class="att_shift_row">
+                            <dl class="att_context">
+                                <div>
+                                    <dt>Entrada</dt>
+                                    <dd t-esc="shift.check_in_label"/>
+                                </div>
+                                <div>
+                                    <dt>Salida</dt>
+                                    <dd t-if="shift.state === 'missing_out'" class="att_missing">Falta salida</dd>
+                                    <dd t-elif="shift.state === 'working'" class="att_working">En turno</dd>
+                                    <dd t-else="" t-esc="shift.check_out_label"/>
+                                </div>
+                            </dl>
+                            <div t-if="item.shift_count > 1 and shift.state === 'complete'" class="att_shift_sub">
+                                Turno: <strong t-esc="shift.worked_hhmm"/> (<t t-esc="shift.worked_human"/>)
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer>
+                        <span class="att_device" t-esc="item.devices.join(', ') || 'Odoo'"/>
+                        <button type="button" class="btn btn-sm btn-link" t-on-click="() => this.openDayRecords(item)">
+                            Ver / editar
+                        </button>
+                    </footer>
+                </article>
+            </section>
+
+            <footer class="att_pagination">
+                <span><t t-esc="pageStart"/>–<t t-esc="pageEnd"/> de <t t-esc="state.total"/></span>
+                <div>
+                    <button class="btn btn-light"
+                            t-att-disabled="state.loading || !state.offset"
+                            t-on-click="() => this.page(-1)">
+                        Anterior
+                    </button>
+                    <button class="btn btn-light"
+                            t-att-disabled="state.loading || pageEnd &gt;= state.total"
+                            t-on-click="() => this.page(1)">
+                        Siguiente
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </t>
+</templates>

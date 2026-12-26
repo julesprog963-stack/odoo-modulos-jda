@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="holiday_type_vacaciones_lft" model="hr.leave.type">
+        <field name="name">Vacaciones Pagadas (LFT)</field>
+        <field name="requires_allocation">yes</field>
+        <field name="employee_requests">yes</field>
+        <field name="leave_validation_type">hr</field>
+        <field name="allocation_validation_type">officer</field>
+        <field name="request_unit">half_day</field>
+        <field name="time_type">leave</field>
+        <field name="unpaid" eval="False"/>
+        <field name="es_vacaciones_lft" eval="True"/>
+        <field name="color">10</field>
+        <field name="company_id" eval="False"/>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="vacaciones_regla_lft_default" model="hr.vacaciones.regla">
+        <field name="name">Regla LFT Vacaciones México</field>
+        <field name="is_default" eval="True"/>
+        <field name="leave_type_id" ref="holiday_type_vacaciones_lft"/>
+        <field name="default_cutoff_mode">auto</field>
+        <field name="prima_vacacional_pct">25.0</field>
+        <field name="dias_base_anio_art77">365</field>
+        <field name="art77_rounding_mode">exact</field>
+        <field name="meses_otorgamiento">6</field>
+        <field name="meses_prescripcion">18</field>
+    </record>
+
+    <!-- Tabla oficial Art. 76 LFT (reforma Vacaciones Dignas) -->
+    <record id="vac_escala_01" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">10</field>
+        <field name="year_from">1</field>
+        <field name="year_to">1</field>
+        <field name="vacation_days">12</field>
+        <field name="note">1 año de servicio</field>
+    </record>
+    <record id="vac_escala_02" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">20</field>
+        <field name="year_from">2</field>
+        <field name="year_to">2</field>
+        <field name="vacation_days">14</field>
+        <field name="note">2 años de servicio</field>
+    </record>
+    <record id="vac_escala_03" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">30</field>
+        <field name="year_from">3</field>
+        <field name="year_to">3</field>
+        <field name="vacation_days">16</field>
+        <field name="note">3 años de servicio</field>
+    </record>
+    <record id="vac_escala_04" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">40</field>
+        <field name="year_from">4</field>
+        <field name="year_to">4</field>
+        <field name="vacation_days">18</field>
+        <field name="note">4 años de servicio</field>
+    </record>
+    <record id="vac_escala_05" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">50</field>
+        <field name="year_from">5</field>
+        <field name="year_to">5</field>
+        <field name="vacation_days">20</field>
+        <field name="note">5 años de servicio</field>
+    </record>
+    <record id="vac_escala_06" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">60</field>
+        <field name="year_from">6</field>
+        <field name="year_to">10</field>
+        <field name="vacation_days">22</field>
+        <field name="note">De 6 a 10 años</field>
+    </record>
+    <record id="vac_escala_07" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">70</field>
+        <field name="year_from">11</field>
+        <field name="year_to">15</field>
+        <field name="vacation_days">24</field>
+        <field name="note">De 11 a 15 años</field>
+    </record>
+    <record id="vac_escala_08" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">80</field>
+        <field name="year_from">16</field>
+        <field name="year_to">20</field>
+        <field name="vacation_days">26</field>
+        <field name="note">De 16 a 20 años</field>
+    </record>
+    <record id="vac_escala_09" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">90</field>
+        <field name="year_from">21</field>
+        <field name="year_to">25</field>
+        <field name="vacation_days">28</field>
+        <field name="note">De 21 a 25 años</field>
+    </record>
+    <record id="vac_escala_10" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">100</field>
+        <field name="year_from">26</field>
+        <field name="year_to">30</field>
+        <field name="vacation_days">30</field>
+        <field name="note">De 26 a 30 años</field>
+    </record>
+    <record id="vac_escala_11" model="hr.vacaciones.escala">
+        <field name="rule_id" ref="vacaciones_regla_lft_default"/>
+        <field name="sequence">110</field>
+        <field name="year_from">31</field>
+        <field name="year_to">35</field>
+        <field name="vacation_days">32</field>
+        <field name="note">De 31 a 35 años</field>
+    </record>
+</odoo>

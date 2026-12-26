@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_sale_community_iot_bridge" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.sale.community.iot.bridge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='quotation_order_setting_container']" position="inside">
+                <setting id="sale_community_iot_setting"
+                         string="Community IoT Direct Print"
+                         help="Envia cotizaciones directo a una impresora estandar configurada en Community IoT.">
+                    <field name="sale_community_iot_enabled"/>
+                    <div class="content-group" invisible="not sale_community_iot_enabled">
+                        <div class="row mt16">
+                            <label for="sale_community_iot_box_id" string="IoT Box" class="col-lg-4 o_light_label"/>
+                            <field name="sale_community_iot_box_id" class="col-lg-8"/>
+                        </div>
+                        <div class="row mt16">
+                            <label for="sale_community_iot_quotation_device_id" string="Impresora de cotizaciones" class="col-lg-4 o_light_label"/>
+                            <field name="sale_community_iot_quotation_device_id"
+                                   class="col-lg-8"
+                                   domain="[('box_id', '=', sale_community_iot_box_id), ('type', '=', 'standard_printer'), ('active', '=', True)]"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="sale_community_iot_quotation_copies" string="Copias de cotizacion" class="col-lg-4 o_light_label"/>
+                            <field name="sale_community_iot_quotation_copies" class="col-lg-8"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

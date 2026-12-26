@@ -1,0 +1,25 @@
+.pos-receipt .pos-apartados-customer-ticket {
+    margin: 8px 0 6px;
+    padding: 6px 4px;
+    color: #111;
+    text-align: center;
+    border-top: 1px dashed currentColor;
+    border-bottom: 1px dashed currentColor;
+}
+
+.pos-receipt .pos-apartados-customer-ticket-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pos-receipt .pos-apartados-customer-ticket-name {
+    display: block;
+    font-size: 1.35em;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}

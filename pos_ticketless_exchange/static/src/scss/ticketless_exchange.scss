@@ -1,0 +1,337 @@
+.pos .control-button.o_ticketless_exchange_button {
+    gap: 0.4rem;
+}
+
+.pos .control-button.o_ticketless_exchange_active {
+    background: #dff4e7;
+    border-color: #23834d;
+    color: #155f37;
+}
+
+.pos .o_ticketless_exchange_popup {
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+    max-width: 96vw;
+    overflow: hidden;
+    width: 920px;
+}
+
+.pos .o_ticketless_exchange_header {
+    background: linear-gradient(120deg, #123c32, #1f6753);
+    color: #fff;
+}
+
+.pos .o_ticketless_exchange_header .small {
+    color: #cbe8dc;
+    margin-top: 0.2rem;
+}
+
+.pos .o_ticketless_exchange_body {
+    background: #f4f1e9;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.pos .o_ticketless_exchange_header,
+.pos .o_ticketless_exchange_footer {
+    flex: 0 0 auto;
+}
+
+.pos .o_ticketless_exchange_footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pos .o_ticketless_exchange_reason {
+    background: #fff;
+    border: 1px solid #ded8ca;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.85rem;
+}
+
+.pos .o_ticketless_exchange_columns {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pos .o_ticketless_exchange_side {
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 260px;
+    padding: 1rem;
+    position: relative;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease,
+        opacity 0.18s ease, background-color 0.18s ease;
+}
+
+.pos .o_ticketless_exchange_in {
+    border-color: #62a77a;
+}
+
+.pos .o_ticketless_exchange_out {
+    border-color: #d58a3c;
+}
+
+.pos .o_ticketless_exchange_side::after {
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    content: "";
+    inset: -6px;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.pos .o_ticketless_exchange_side_active {
+    background: #fffefb;
+    box-shadow: 0 14px 30px rgba(24, 62, 52, 0.18);
+    transform: translateY(-4px) scale(1.01);
+}
+
+.pos .o_ticketless_exchange_side_active::after {
+    animation: o-ticketless-exchange-selected 1.2s ease-out;
+    opacity: 1;
+    transform: scale(1);
+}
+
+.pos .o_ticketless_exchange_in.o_ticketless_exchange_side_active {
+    border-color: #1f8c53;
+    box-shadow: 0 14px 30px rgba(31, 140, 83, 0.18);
+}
+
+.pos .o_ticketless_exchange_in.o_ticketless_exchange_side_active::after {
+    border-color: rgba(31, 140, 83, 0.32);
+}
+
+.pos .o_ticketless_exchange_out.o_ticketless_exchange_side_active {
+    border-color: #d67212;
+    box-shadow: 0 14px 30px rgba(214, 114, 18, 0.18);
+}
+
+.pos .o_ticketless_exchange_out.o_ticketless_exchange_side_active::after {
+    border-color: rgba(214, 114, 18, 0.32);
+}
+
+.pos .o_ticketless_exchange_side_dimmed {
+    opacity: 0.72;
+    transform: scale(0.985);
+}
+
+.pos .o_ticketless_exchange_side_header,
+.pos .o_ticketless_exchange_picker_header,
+.pos .o_ticketless_exchange_line,
+.pos .o_ticketless_exchange_balance {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.pos .o_ticketless_exchange_step {
+    align-items: center;
+    background: #183e34;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    height: 1.75rem;
+    justify-content: center;
+    margin-right: 0.4rem;
+    width: 1.75rem;
+}
+
+.pos .o_ticketless_exchange_side > p {
+    color: #706c63;
+    font-size: 0.9rem;
+    margin: 0.55rem 0 0.8rem;
+}
+
+.pos .o_ticketless_exchange_lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+}
+
+.pos .o_ticketless_exchange_line {
+    background: #f6f6f3;
+    border-radius: 0.55rem;
+    gap: 0.6rem;
+    padding: 0.55rem;
+}
+
+.pos .o_ticketless_exchange_line_name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pos .o_ticketless_exchange_line_name strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pos .o_ticketless_exchange_line_name span {
+    color: #68645c;
+    font-size: 0.85rem;
+}
+
+.pos .o_ticketless_exchange_qty {
+    align-items: center;
+    display: flex;
+    gap: 0.3rem;
+}
+
+.pos .o_ticketless_exchange_qty button {
+    background: #fff;
+    border: 1px solid #cbc7be;
+    border-radius: 0.35rem;
+    height: 2rem;
+    min-width: 2rem;
+}
+
+.pos .o_ticketless_exchange_qty .o_ticketless_exchange_remove {
+    color: #a62f27;
+    margin-left: 0.25rem;
+}
+
+.pos .o_ticketless_exchange_add_in {
+    background: #dff4e7;
+    border: 1px solid #62a77a;
+    color: #155f37;
+}
+
+.pos .o_ticketless_exchange_add_out {
+    background: #fff0dc;
+    border: 1px solid #d58a3c;
+    color: #7b4314;
+}
+
+.pos .o_ticketless_exchange_add_in,
+.pos .o_ticketless_exchange_add_out {
+    transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease,
+        background-color 0.18s ease;
+}
+
+.pos .o_ticketless_exchange_add_in.is-selected,
+.pos .o_ticketless_exchange_add_out.is-selected {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 6px currentColor;
+    font-weight: 700;
+    transform: translateY(-1px);
+}
+
+.pos .o_ticketless_exchange_picker {
+    background: #fff;
+    border: 2px solid #183e34;
+    border-radius: 0.9rem;
+    margin-top: 1rem;
+    padding: 1rem;
+}
+
+.pos .o_ticketless_exchange_picker_header {
+    margin-bottom: 0.75rem;
+}
+
+.pos .o_ticketless_exchange_products {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0.75rem;
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.pos .o_ticketless_exchange_product {
+    background: #f8f7f2;
+    border: 1px solid #d8d3c7;
+    border-radius: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 68px;
+    padding: 0.65rem;
+    text-align: left;
+}
+
+.pos .o_ticketless_exchange_product span {
+    color: #1f6753;
+    font-weight: 700;
+    margin-top: auto;
+}
+
+.pos .o_ticketless_exchange_empty {
+    color: #777268;
+    padding: 1.1rem 0.5rem;
+    text-align: center;
+}
+
+.pos .o_ticketless_exchange_balance {
+    background: #183e34;
+    border-radius: 0.75rem;
+    color: #fff;
+    font-size: 1.05rem;
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+}
+
+.pos .o_ticketless_exchange_balance.is-credit {
+    background: #9a551d;
+}
+
+.pos .o_ticketless_exchange_balance.is-even {
+    background: #535b57;
+}
+
+.pos .o_ticketless_exchange_cancel {
+    margin-right: auto;
+}
+
+.pos .o_ticketless_exchange_cancel_warning {
+    color: #8f2721;
+    font-weight: 700;
+    margin-right: auto;
+}
+
+.pos-ticketless-exchange-receipt {
+    border-bottom: 1px dashed #777;
+    border-top: 1px dashed #777;
+    margin: 0.5rem 0;
+    padding: 0.35rem 0;
+}
+
+@keyframes o-ticketless-exchange-selected {
+    0% {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 700px) {
+    .pos .o_ticketless_exchange_columns {
+        grid-template-columns: 1fr;
+    }
+
+    .pos .o_ticketless_exchange_products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pos .o_ticketless_exchange_footer .confirm {
+        flex-basis: 100%;
+    }
+}

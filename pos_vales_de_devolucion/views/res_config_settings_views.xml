@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_pos_refund_voucher" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pos.refund.voucher</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_payment_section']/setting[@id='payment_methods_new']" position="after">
+                <setting id="pos_refund_voucher_setting" string="Refund vouchers" help="Default validity period for vouchers issued from POS refunds.">
+                    <field name="pos_refund_voucher_validity_days"/>
+                </setting>
+                <setting id="pos_refund_voucher_discount_product_setting" string="Voucher discount product" help="Product used as a negative line when redeeming a voucher. It must be saleable and available in POS.">
+                    <field name="pos_refund_voucher_discount_product_id" options="{'no_create_edit': False}"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

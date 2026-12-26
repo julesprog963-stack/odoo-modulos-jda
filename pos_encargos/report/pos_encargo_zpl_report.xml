@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_encargo_labels_zpl" model="ir.actions.report">
+        <field name="name">Etiquetas_Encargos_ZPL</field>
+        <field name="model">pos.encargo.zpl.wizard</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">pos_encargos.report_encargo_labels_zpl</field>
+        <field name="report_file">pos_encargos.report_encargo_labels_zpl</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="print_report_name">'Etiquetas_Encargos_ZPL'</field>
+    </record>
+
+    <template id="report_encargo_labels_zpl">
+        <t t-foreach="docs" t-as="wizard">
+            <t t-foreach="wizard.line_ids" t-as="line">
+                <t t-foreach="range(line.copies)" t-as="copy_idx">
+                    <t t-translation="off">
+^XA
+^CI28
+^PW400
+^LL200
+^FO10,45
+^FB380,2,4,C,0
+^A0N,30,24
+^FD<t t-out="line.get_zpl_customer_name()"/>^FS
+^FO10,120
+^FB380,1,0,C,0
+^A0N,36,30
+^FD<t t-out="line.get_zpl_customer_phone()"/>^FS
+^XZ
+^XA
+^CI28
+^PW400
+^LL200
+^FO10,40
+^FB380,1,0,C,0
+^A0N,26,20
+^FDRecibido: <t t-out="line.get_zpl_received_date_str()"/>^FS
+^FO10,100
+^FB380,2,4,C,0
+^A0N,30,24
+^FDID Pedido: <t t-out="line.get_zpl_folio()"/>^FS
+^XZ
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

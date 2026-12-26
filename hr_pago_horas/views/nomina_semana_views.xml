@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_nomina_semana_tree" model="ir.ui.view">
+        <field name="name">hr.nomina.semana.tree</field>
+        <field name="model">hr.nomina.semana</field>
+        <field name="arch" type="xml">
+            <tree string="Nóminas semanales" decoration-success="estado == 'pagado'" decoration-warning="estado == 'parcial'">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="fecha_pago"/>
+                <field name="recibo_count" string="Recibos"/>
+                <field name="total_horas" widget="float_time" string="Horas"/>
+                <field name="total_retardos" string="Retardos"/>
+                <field name="total_abonos_cuenta" string="Abonos"/>
+                <field name="total_neto" string="Total a Pagar" decoration-bf="1"/>
+                <field name="missing_out_count" string="Falta sal." optional="show"/>
+                <field name="projected_diff_count" string="Alertas" optional="show" decoration-danger="projected_diff_count &gt; 0"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="estado" widget="badge"
+                       decoration-info="estado == 'borrador'"
+                       decoration-warning="estado == 'parcial'"
+                       decoration-success="estado == 'pagado'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_nomina_semana_form" model="ir.ui.view">
+        <field name="name">hr.nomina.semana.form</field>
+        <field name="model">hr.nomina.semana</field>
+        <field name="arch" type="xml">
+            <form string="Nómina semanal">
+                <header>
+                    <button name="action_recalculate_week" type="object" string="Cargar / Recalcular semana"
+                            class="btn-primary" invisible="estado == 'pagado'"/>
+                    <button name="action_load_week_abonos" type="object" string="Cargar abonos"
+                            class="btn-secondary" invisible="estado == 'pagado' or recibo_count == 0"/>
+                    <button name="action_open_this_week" type="object" string="Esta semana"
+                            class="btn-secondary"/>
+                    <button name="action_open_last_week" type="object" string="Semana pasada"
+                            class="btn-secondary"/>
+                    <button name="action_confirm_week_paid" type="object" string="Confirmar pagos"
+                            class="btn-success" invisible="borrador_count == 0"
+                            confirm="¿Confirmar todos los recibos en Borrador de esta semana y aplicar sus abonos a préstamos/saldos POS?"/>
+                    <button name="action_print_all_tickets_58mm" type="object" string="Tickets PDF (58 mm)"
+                            class="btn-secondary" invisible="recibo_count == 0"/>
+                    <button name="action_confirm_festivos" type="object" string="Confirmar festivos"
+                            class="btn-secondary" invisible="not has_confirmable_festivos or estado == 'pagado'"/>
+                    <button name="action_create_panes_corte" type="object" string="Corte y reparto de panes"
+                            class="btn-secondary"
+                            invisible="not es_semana_reparto_panes or panes_corte_id or estado == 'pagado'"/>
+                    <field name="estado" widget="statusbar" statusbar_visible="borrador,parcial,pagado"/>
+                </header>
+                <sheet>
+                    <field name="has_confirmable_festivos" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="missing_out_count == 0 or borrador_count == 0">
+                        <strong>Atención:</strong> Hay <field name="missing_out_count" class="oe_inline" readonly="1"/> turno(s) con
+                        <strong>Falta salida</strong> en esta semana. Pulsa <strong>Abrir</strong> en el empleado correspondiente para revisarlo antes de confirmar pagos.
+                    </div>
+
+                    <div class="alert alert-info" role="status" invisible="projected_count == 0 or projected_diff_count &gt; 0">
+                        <strong>Pago anticipado:</strong> Hay <field name="projected_count" class="oe_inline" readonly="1"/> turno(s) en curso
+                        proyectado(s) hasta su hora de salida programada.
+                    </div>
+
+                    <div class="alert alert-info" role="status" invisible="continuous_count == 0">
+                        <strong>Jornada corrida detectada:</strong> Hay <field name="continuous_count" class="oe_inline" readonly="1"/> día(s) con una sola checada que cruzó ambos turnos. Revisa que hayan sido excepciones autorizadas.
+                    </div>
+
+                    <div class="alert alert-danger" role="alert" invisible="projected_diff_count == 0">
+                        <strong>Revisar salidas reales:</strong> Hay <field name="projected_diff_count" class="oe_inline" readonly="1"/> alerta(s) post-pago por salidas tempranas o faltantes tras un pago proyectado.
+                    </div>
+
+                    <div class="alert alert-success" role="status" invisible="not panes_corte_id">
+                        <strong>Corte de panes aplicado:</strong> <field name="panes_corte_id" class="oe_inline" readonly="1"/>.
+                        Lo posterior a la fecha de corte pasará al siguiente mes.
+                    </div>
+
+                    <div class="alert alert-info" role="status" invisible="not es_semana_reparto_panes or panes_corte_id">
+                        <strong>Semana de reparto de panes:</strong> Al confirmar el primer pago de esta semana (ej. viernes o antes),
+                        se congelará y repartirá el fondo de panes automáticamente entre todos según sus horas trabajadas reales.
+                    </div>
+
+                    <div class="oe_title">
+                        <span class="text-muted">Nómina semanal</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Periodo de la semana">
+                            <field name="date_from" readonly="recibo_count &gt; 0"/>
+                            <field name="date_to" readonly="recibo_count &gt; 0"/>
+                            <field name="fecha_pago" readonly="estado == 'pagado'"/>
+                            <field name="es_semana_reparto_panes" readonly="estado == 'pagado'"/>
+                            <field name="panes_corte_id" invisible="not panes_corte_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="recibo_count &gt; 0"/>
+                        </group>
+                        <group string="Resumen semanal">
+                            <field name="recibo_count" readonly="1"/>
+                            <field name="borrador_count" readonly="1"/>
+                            <field name="total_horas" widget="float_time" readonly="1"/>
+                            <field name="missing_out_count" readonly="1" invisible="missing_out_count == 0"/>
+                            <field name="projected_diff_count" readonly="1" invisible="projected_diff_count == 0"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Recibos de la semana" name="recibos">
+                            <field name="pago_ids" mode="tree" readonly="estado == 'pagado'">
+                                <tree create="0" delete="0"
+                                      decoration-muted="estado == 'cancelado'"
+                                      decoration-success="estado == 'pagado'"
+                                      decoration-danger="projected_diff_count &gt; 0">
+                                    <field name="name" string="Folio"/>
+                                    <field name="employee_id"/>
+                                    <field name="horas_trabajadas" widget="float_time" string="Hrs" sum="Total hrs"/>
+                                    <field name="subtotal_horas" string="Subtotal" optional="hide" sum="Subtotal"/>
+                                    <field name="total_retardos" string="Retardos" sum="Retardos"/>
+                                    <field name="total_abonos_cuenta" string="Abonos" sum="Abonos"/>
+                                    <field name="total_percepciones" string="Bonos" optional="show" sum="Bonos"/>
+                                    <field name="total_prima_vacacional" string="Prima vac." optional="show" sum="Prima vac."/>
+                                    <field name="total_otras_deducciones" string="Otras ded." optional="hide" sum="Otras"/>
+                                    <field name="total_neto" string="Neto" decoration-bf="1" sum="Total neto"/>
+                                    <field name="missing_out_count" string="Falta sal."/>
+                                    <field name="continuous_count" string="Corridos" optional="hide"/>
+                                    <field name="projected_diff_count" string="Alertas" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="estado" widget="badge"
+                                           decoration-info="estado == 'borrador'"
+                                           decoration-success="estado == 'pagado'"
+                                           decoration-danger="estado == 'cancelado'"/>
+                                    <button name="action_open_form" type="object" string="Abrir"
+                                            icon="fa-external-link" class="btn-link"/>
+                                </tree>
+                            </field>
+                            <p class="text-muted mt-2 mb-0">
+                                Pulsa el botón <strong>Abrir</strong> de la derecha para editar días (justificar retardos o marcar <strong>vacaciones / día festivo</strong>) o ver el recibo completo. Usa <strong>Tickets PDF (58 mm)</strong> arriba para imprimir todos los tickets en un solo PDF.
+                            </p>
+                        </page>
+
+                        <page string="Préstamos y Abonos" name="abonos_semana">
+                            <p class="text-muted mb-2">
+                                Ajusta aquí los abonos semanales de préstamos y piezas POS de todos los empleados en <strong>Borrador</strong>. Usa <strong>Cargar abonos</strong> arriba si agregaste préstamos nuevos.
+                            </p>
+                            <field name="abono_ids" readonly="estado == 'pagado'">
+                                <tree editable="bottom" create="0" delete="0" decoration-muted="pago_estado != 'borrador'">
+                                    <field name="employee_id" readonly="1"/>
+                                    <field name="account_id" readonly="1"/>
+                                    <field name="account_type" widget="badge" decoration-info="account_type == 'loan'" readonly="1"/>
+                                    <field name="concept" optional="show" readonly="1"/>
+                                    <field name="remaining_before" readonly="1"/>
+                                    <field name="agreed_amount" readonly="1"/>
+                                    <field name="amount" sum="Total abonos" readonly="pago_estado != 'borrador'"/>
+                                    <field name="remaining_after" readonly="1"/>
+                                    <field name="pago_estado" widget="badge" optional="show"
+                                           decoration-info="pago_estado == 'borrador'"
+                                           decoration-success="pago_estado == 'pagado'"
+                                           decoration-danger="pago_estado == 'cancelado'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Observaciones" name="notes">
+                            <field name="observaciones" readonly="estado == 'pagado'" placeholder="Notas de esta semana de pago..."/>
+                        </page>
+                    </notebook>
+
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="total_subtotal_horas"/>
+                        <field name="total_prima_vacacional" invisible="total_prima_vacacional == 0"/>
+                        <field name="total_percepciones" invisible="total_percepciones == 0"/>
+                        <field name="total_retardos"/>
+                        <field name="total_abonos_cuenta"/>
+                        <field name="total_otras_deducciones" invisible="total_otras_deducciones == 0"/>
+                        <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                            <label for="total_neto"/>
+                        </div>
+                        <field name="total_neto" nolabel="1" class="oe_subtotal_footer_separator"/>
+                    </group>
+                    <div class="clearfix"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_nomina_semana_search" model="ir.ui.view">
+        <field name="name">hr.nomina.semana.search</field>
+        <field name="model">hr.nomina.semana</field>
+        <field name="arch" type="xml">
+            <search string="Buscar semanas de nómina">
+                <field name="name"/>
+                <field name="date_from"/>
+                <filter name="borrador" string="Borrador" domain="[('estado', '=', 'borrador')]"/>
+                <filter name="parcial" string="Parcial" domain="[('estado', '=', 'parcial')]"/>
+                <filter name="pagado" string="Pagado" domain="[('estado', '=', 'pagado')]"/>
+                <separator/>
+                <filter name="with_missing_out" string="Con falta salida" domain="[('missing_out_count', '&gt;', 0)]"/>
+                <filter name="group_estado" string="Estado" context="{'group_by': 'estado'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_nomina_semana" model="ir.actions.act_window">
+        <field name="name">Nómina semanal</field>
+        <field name="res_model">hr.nomina.semana</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_nomina_semana_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea o abre una semana de nómina para calcular horas, ajustar abonos de préstamos/POS, confirmar pagos e imprimir todos los tickets de 58 mm en un solo PDF.</p>
+        </field>
+    </record>
+</odoo>

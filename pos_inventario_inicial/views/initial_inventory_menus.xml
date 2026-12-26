@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_inventory_virtual_store" model="ir.actions.client">
+        <field name="name">Tienda virtual</field>
+        <field name="tag">pos_inventory_virtual_store</field>
+    </record>
+    <menuitem id="menu_initial_inventory_root" name="Inventario físico" parent="stock.menu_stock_root" sequence="18" groups="stock.group_stock_user"/>
+    <menuitem id="menu_initial_inventory_capture" name="Capturar conteo" parent="menu_initial_inventory_root" action="action_initial_inventory_capture" sequence="5" groups="stock.group_stock_user"/>
+    <menuitem id="menu_inventory_virtual_store" name="Ver tienda virtual" parent="menu_initial_inventory_root" action="action_inventory_virtual_store" sequence="7"/>
+    <record id="menu_inventory_virtual_store" model="ir.ui.menu"><field name="groups_id" eval="[(6, 0, [ref('group_inventory_dashboard_admin'), ref('base.group_system')])]"/></record>
+    <menuitem id="menu_initial_inventory_sessions" name="Sesiones" parent="menu_initial_inventory_root" action="action_pos_initial_inventory_session" sequence="10" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_runs" name="Vueltas compartidas" parent="menu_initial_inventory_root" action="action_inventory_runs" sequence="12" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_lines" name="Conteos y ajustes" parent="menu_initial_inventory_root" action="action_pos_initial_inventory_line" sequence="20" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_missing" name="No escaneados" parent="menu_initial_inventory_root" action="action_pos_initial_inventory_missing" sequence="30" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_unregistered" name="Sin alta" parent="menu_initial_inventory_root" action="action_pos_initial_inventory_unregistered" sequence="40" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_event" name="Bitácora" parent="menu_initial_inventory_root" action="action_pos_initial_inventory_event" sequence="50" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_config" name="Configuración" parent="menu_initial_inventory_root" sequence="80" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_shelves" name="Anaqueles" parent="menu_initial_inventory_config" action="action_inventory_shelves" sequence="15" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_routes" name="Rutas de inventariado" parent="menu_initial_inventory_config" action="action_inventory_routes" sequence="20" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_inventory_maps" name="Planos del almacén" parent="menu_initial_inventory_config" action="action_inventory_maps" sequence="25" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_locations" name="Ubicaciones físicas" parent="menu_initial_inventory_config" action="action_inventory_physical_location" sequence="10" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_initial_inventory_settings" name="Ajustes de conteo" parent="menu_initial_inventory_config" action="action_inventory_settings" sequence="5" groups="stock.group_stock_manager"/>
+</odoo>

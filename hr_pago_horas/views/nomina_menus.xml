@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_hr_pago_horas_root"
+              name="Nómina"
+              sequence="78"
+              groups="hr.group_hr_user"
+              web_icon="hr_pago_horas,static/description/icon.png"/>
+
+    <menuitem id="menu_hr_nomina_semana"
+              name="Nómina semanal"
+              parent="menu_hr_pago_horas_root"
+              sequence="5"
+              action="action_hr_nomina_semana"/>
+
+    <menuitem id="menu_hr_pago_empleado"
+              name="Recibos de nómina"
+              parent="menu_hr_pago_horas_root"
+              sequence="10"
+              action="action_hr_pago_empleado"/>
+
+    <menuitem id="menu_hr_pago_generar_wizard"
+              name="Generar nómina semanal"
+              parent="menu_hr_pago_horas_root"
+              sequence="20"
+              action="action_hr_pago_generar_wizard"/>
+
+    <menuitem id="menu_hr_pago_saldos"
+              name="Préstamos y saldos (empleados)"
+              parent="menu_hr_pago_horas_root"
+              sequence="30"
+              action="action_hr_pago_saldos_empleados"/>
+
+    <menuitem id="menu_hr_panes_corte"
+              name="Panes (Fondo común)"
+              parent="menu_hr_pago_horas_root"
+              sequence="35"
+              action="action_hr_panes_corte"/>
+
+    <menuitem id="menu_hr_vacaciones_root"
+              name="Vacaciones"
+              parent="menu_hr_pago_horas_root"
+              sequence="40"
+              groups="hr.group_hr_user"/>
+
+    <menuitem id="menu_hr_vacaciones_allocations"
+              name="Asignaciones / Saldos"
+              parent="menu_hr_vacaciones_root"
+              sequence="10"
+              action="hr_holidays.hr_leave_allocation_action_all"/>
+
+    <menuitem id="menu_hr_vacaciones_requests"
+              name="Solicitudes"
+              parent="menu_hr_vacaciones_root"
+              sequence="20"
+              action="hr_holidays.hr_leave_action_action_approve_department"/>
+
+    <menuitem id="menu_hr_vacaciones_generar_wizard"
+              name="Calcular vacaciones LFT"
+              parent="menu_hr_vacaciones_root"
+              sequence="30"
+              action="action_hr_vacaciones_generar_wizard"/>
+
+    <menuitem id="menu_hr_aguinaldo"
+              name="Aguinaldo"
+              parent="menu_hr_pago_horas_root"
+              sequence="45"
+              action="action_hr_aguinaldo"/>
+
+    <menuitem id="menu_hr_pago_config"
+              name="Configuración"
+              parent="menu_hr_pago_horas_root"
+              sequence="90"
+              groups="hr.group_hr_user"/>
+
+    <menuitem id="menu_hr_retardo_regla"
+              name="Reglas de retardos"
+              parent="menu_hr_pago_config"
+              sequence="10"
+              action="action_hr_retardo_regla"/>
+
+    <menuitem id="menu_hr_vacaciones_regla"
+              name="Reglas de vacaciones (LFT)"
+              parent="menu_hr_pago_config"
+              sequence="15"
+              action="action_hr_vacaciones_regla"/>
+
+    <menuitem id="menu_hr_festivos_lft"
+              name="Días festivos (LFT)"
+              parent="menu_hr_pago_config"
+              sequence="18"
+              action="action_hr_festivos_lft"/>
+
+    <menuitem id="menu_hr_bonos_programados"
+              name="Bonos programados"
+              parent="menu_hr_pago_config"
+              sequence="19"
+              action="action_hr_empleado_bono_programado"/>
+
+    <menuitem id="menu_hr_working_schedules_nomina"
+              name="Horarios de trabajo"
+              parent="menu_hr_pago_config"
+              sequence="20"
+              action="resource.action_resource_calendar_form"/>
+</odoo>

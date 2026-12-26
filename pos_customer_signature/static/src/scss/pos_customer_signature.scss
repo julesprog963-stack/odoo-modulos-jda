@@ -1,0 +1,52 @@
+.popup-customer-signature {
+    max-width: 760px;
+}
+
+.popup-customer-signature .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.signature-instructions {
+    color: #4b5563;
+    font-size: 15px;
+}
+
+.signature-name-input {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 16px;
+    padding: 10px 12px;
+}
+
+.signature-pad {
+    border: 2px dashed #9ca3af;
+    border-radius: 6px;
+    height: 280px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.signature-pad canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.pos-customer-signature-receipt {
+    text-align: center;
+}
+
+.pos-customer-signature-receipt img {
+    max-width: 220px;
+    max-height: 90px;
+    object-fit: contain;
+}
+
+.pos-customer-signature-line {
+    border-top: 1px solid #000;
+    margin: 4px auto;
+    width: 220px;
+}

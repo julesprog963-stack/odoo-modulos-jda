@@ -1,0 +1,78 @@
+name: Release module ZIPs
+
+on:
+  push:
+    branches:
+      - "17.0"
+      - "18.0"
+      - "19.0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Build clean ZIP per module
+        id: build
+        run: |
+          mkdir -p dist
+          python3 - <<'PY'
+          import ast, pathlib, zipfile, os
+
+          root = pathlib.Path(".")
+          dist = root / "dist"
+          rows = []
+          for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
+              mf = d / "__manifest__.py"
+              if not mf.exists():
+                  continue
+              data = ast.literal_eval(mf.read_text(encoding="utf-8"))
+              ver = str(data.get("version", ""))
+              zip_path = dist / f"{d.name}.zip"
+              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                  for fp in sorted(d.rglob("*")):
+                      if not fp.is_file():
+                          continue
+                      if "__pycache__" in fp.parts or ".git" in fp.parts:
+                          continue
+                      if fp.name in {".DS_Store"} or fp.suffix in {".pyc", ".pyo"}:
+                          continue
+                      zf.write(fp, arcname=fp.as_posix())
+              rows.append((d.name, ver, zip_path.stat().st_size))
+
+          branch = os.environ.get("GITHUB_REF_NAME", "17.0")
+          tag = f"{branch}-latest"
+          lines = [
+              f"# Módulos Odoo {branch} · Descargas ZIP",
+              "",
+              f"Paquetes generados automáticamente desde la rama `{branch}` ({len(rows)} módulos).",
+              "Cada archivo `.zip` contiene la carpeta raíz `<modulo>/__manifest__.py`, lista para descomprimir en tu `addons_path`.",
+              "",
+              "| Módulo | Versión | Archivo | Tamaño |",
+              "|---|---|---|---:|",
+          ]
+          for slug, ver, sz in rows:
+              kb = max(1, round(sz / 1024))
+              lines.append(f"| `{slug}` | `{ver}` | `{slug}.zip` | {kb} KB |")
+          (dist / "NOTES.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(f"Packaged {len(rows)} modules for {tag}")
+          PY
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}-latest"
+          TITLE="Odoo ${GITHUB_REF_NAME} · Módulos ZIP"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file dist/NOTES.md
+          else
+            gh release create "$TAG" --title "$TITLE" --notes-file dist/NOTES.md --latest=false
+          fi
+          gh release upload "$TAG" dist/*.zip --clobber

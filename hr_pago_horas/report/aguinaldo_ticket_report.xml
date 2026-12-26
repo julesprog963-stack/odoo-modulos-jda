@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_aguinaldo_ticket_58mm" model="ir.actions.report">
+        <field name="name">Recibo de aguinaldo (58 mm)</field>
+        <field name="model">hr.aguinaldo.linea</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_pago_horas.report_aguinaldo_ticket_58mm</field>
+        <field name="report_file">hr_pago_horas.report_aguinaldo_ticket_58mm</field>
+        <field name="print_report_name">'Aguinaldo %s - %s' % (object.anio, object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_hr_aguinaldo_linea"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="hr_pago_horas.paperformat_nomina_ticket_58mm"/>
+    </record>
+
+    <template id="report_aguinaldo_ticket_58mm">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <div class="page nomina-ticket-58">
+                        <style>
+                            html, body, #wrapwrap, main {
+                                margin: 0 !important;
+                                padding: 0 !important;
+                            }
+                            .nomina-ticket-58 {
+                                width: 52mm;
+                                margin: 0 auto;
+                                padding: 1mm 1mm 6mm;
+                                font-family: Arial, Helvetica, sans-serif;
+                                font-size: 8.5px;
+                                line-height: 1.25;
+                                color: #000;
+                            }
+                            .nomina-ticket-58 * {
+                                box-sizing: border-box;
+                            }
+                            .nomina-ticket-58 .center {
+                                text-align: center;
+                            }
+                            .nomina-ticket-58 .bold {
+                                font-weight: 700;
+                            }
+                            .nomina-ticket-58 .logo {
+                                display: block;
+                                margin: 0 auto 2px;
+                                max-width: 28mm;
+                                max-height: 14mm;
+                            }
+                            .nomina-ticket-58 .title {
+                                font-size: 10px;
+                                font-weight: 700;
+                                text-align: center;
+                                margin: 3px 0 2px;
+                                letter-spacing: 0.3px;
+                            }
+                            .nomina-ticket-58 .sep {
+                                border-top: 1px dashed #000;
+                                margin: 4px 0;
+                            }
+                            .nomina-ticket-58 .row-kv {
+                                display: table;
+                                width: 100%;
+                                margin: 1px 0;
+                            }
+                            .nomina-ticket-58 .row-kv .k {
+                                display: table-cell;
+                                text-align: left;
+                                padding-right: 2px;
+                            }
+                            .nomina-ticket-58 .row-kv .v {
+                                display: table-cell;
+                                text-align: right;
+                                white-space: nowrap;
+                            }
+                            .nomina-ticket-58 .total-box {
+                                margin-top: 3px;
+                                padding-top: 3px;
+                                border-top: 1.5px solid #000;
+                                font-size: 10.5px;
+                                font-weight: 700;
+                            }
+                            .nomina-ticket-58 .muted {
+                                font-size: 7px;
+                                color: #333;
+                            }
+                        </style>
+
+                        <t t-if="company.logo">
+                            <img class="logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </t>
+                        <div class="center bold" t-esc="company.name"/>
+                        <div class="title">RECIBO DE AGUINALDO</div>
+                        <div class="center muted">
+                            Año <strong t-esc="o.anio"/> ·
+                            <t t-if="o.estado == 'pagado'">PAGADO</t>
+                            <t t-elif="o.estado == 'cancelado'">CANCELADO</t>
+                            <t t-else="">BORRADOR</t>
+                        </div>
+
+                        <div class="sep"/>
+
+                        <div class="row-kv">
+                            <span class="k bold">Empleado:</span>
+                            <span class="v" t-esc="o.employee_id.name"/>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Fecha pago:</span>
+                            <span class="v" t-field="o.fecha_pago"/>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Base:</span>
+                            <span class="v">
+                                <t t-if="o.modo_calculo == 'promedio_art89'">Promedio Art. 89</t>
+                                <t t-else="">Horario contratado</t>
+                            </span>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Pago/hora:</span>
+                            <span class="v" t-field="o.pago_por_horas" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Hrs/día base:</span>
+                            <span class="v"><t t-esc="'%.2f' % o.horas_diarias_base"/> h</span>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Salario diario:</span>
+                            <span class="v" t-field="o.salario_diario" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="sep"/>
+
+                        <div class="row-kv">
+                            <span class="k">Días trabajados:</span>
+                            <span class="v"><t t-esc="o.dias_trabajados_efectivos"/> / <t t-esc="o.aguinaldo_id.dias_base_anio"/></span>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Días aguinaldo:</span>
+                            <span class="v"><t t-esc="'%.2f' % o.dias_aguinaldo_proporcional"/> d</span>
+                        </div>
+                        <div class="row-kv">
+                            <span class="k">Aguinaldo:</span>
+                            <span class="v" t-field="o.monto_aguinaldo" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+                        <div class="row-kv" t-if="o.ajuste_extra">
+                            <span class="k">Ajuste:</span>
+                            <span class="v" t-field="o.ajuste_extra" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="row-kv total-box">
+                            <span class="k">TOTAL A PAGAR</span>
+                            <span class="v" t-field="o.total_neto" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </div>
+
+                        <div class="muted" t-if="o.observaciones" style="margin-top: 4px;">
+                            Nota: <span t-esc="o.observaciones"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

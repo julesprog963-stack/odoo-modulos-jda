@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_label_mass_print_user,label.mass.print (stock user),model_label_mass_print,stock.group_stock_user,1,1,1,1
+access_label_mass_print_line_user,label.mass.print.line (stock user),model_label_mass_print_line,stock.group_stock_user,1,1,1,1

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reglas de Vacaciones (LFT) -->
+    <record id="view_hr_vacaciones_regla_tree" model="ir.ui.view">
+        <field name="name">hr.vacaciones.regla.tree</field>
+        <field name="model">hr.vacaciones.regla</field>
+        <field name="arch" type="xml">
+            <tree string="Reglas de vacaciones (LFT)">
+                <field name="name"/>
+                <field name="default_cutoff_mode"/>
+                <field name="prima_vacacional_pct"/>
+                <field name="dias_base_anio_art77"/>
+                <field name="art77_rounding_mode"/>
+                <field name="is_default" widget="boolean_toggle"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_vacaciones_regla_form" model="ir.ui.view">
+        <field name="name">hr.vacaciones.regla.form</field>
+        <field name="model">hr.vacaciones.regla</field>
+        <field name="arch" type="xml">
+            <form string="Regla de vacaciones (LFT)">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ej. Regla LFT Vacaciones México"/></h1>
+                    </div>
+                    <group>
+                        <group string="Política general">
+                            <field name="is_default"/>
+                            <field name="leave_type_id"/>
+                            <field name="default_cutoff_mode"/>
+                            <field name="prima_vacacional_pct"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Art. 77 y plazos legales (Arts. 81 y 516)">
+                            <field name="dias_base_anio_art77"/>
+                            <field name="art77_rounding_mode"/>
+                            <field name="meses_otorgamiento"/>
+                            <field name="meses_prescripcion"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        <strong>Art. 76 (Fijo/continuo):</strong> días según antigüedad cumplida.<br/>
+                        <strong>Art. 77 (Discontinuo/temporada):</strong> (días asistidos en checador ÷ días base anual) × días de tabla LFT.
+                        Por ley no se exige redondear a enteros; el valor por defecto conserva 2 decimales exactos para no perjudicar al trabajador.
+                    </div>
+                    <notebook>
+                        <page string="Tabla LFT (Art. 76)" name="brackets">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="year_from"/>
+                                    <field name="year_to"/>
+                                    <field name="vacation_days"/>
+                                    <field name="note" placeholder="Ej. 1 año de servicio"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_vacaciones_regla" model="ir.actions.act_window">
+        <field name="name">Reglas de vacaciones (LFT)</field>
+        <field name="res_model">hr.vacaciones.regla</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hr_festivos_lft_tree" model="ir.ui.view">
+        <field name="name">resource.calendar.leaves.festivos.lft.tree</field>
+        <field name="model">resource.calendar.leaves</field>
+        <field name="arch" type="xml">
+            <tree string="Días festivos (LFT)" editable="bottom">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="festivo_modo_nomina"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="time_type" column_invisible="1"/>
+                <field name="resource_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_hr_festivos_lft" model="ir.actions.act_window">
+        <field name="name">Días festivos (LFT)</field>
+        <field name="res_model">resource.calendar.leaves</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_hr_festivos_lft_tree"/>
+        <field name="domain">[('resource_id', '=', False), ('holiday_id', '=', False)]</field>
+        <field name="context">{'default_time_type': 'leave', 'default_festivo_modo_nomina': 'contrato'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configura cada día festivo como <strong>Automático (Horario contratado)</strong> o <strong>Automático (Confirmar: completo o contratado)</strong>.</p>
+        </field>
+    </record>
+
+    <!-- Herencia en tipo de ausencia estándar (hr.leave.type) -->
+    <record id="view_hr_leave_type_form_inherit_lft" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.inherit.lft</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='time_type']" position="after">
+                <field name="es_vacaciones_lft"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Herencia en asignaciones de tiempo personal (hr.leave.allocation) -->
+    <record id="view_hr_leave_allocation_form_manager_inherit_lft" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.form.manager.inherit.lft</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_allocation_view_form_manager"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_validate']" position="after">
+                <button name="action_compute_lft" type="object" string="Calcular según LFT"
+                        class="btn-secondary"
+                        invisible="state == 'validate' or holiday_type != 'employee'"
+                        groups="hr.group_hr_user"/>
+            </xpath>
+            <xpath expr="//field[@name='notes']" position="before">
+                <group string="Cálculo de Vacaciones (LFT)" groups="hr.group_hr_user" invisible="holiday_type != 'employee'">
+                    <group>
+                        <field name="lft_origen" readonly="state == 'validate'"/>
+                        <field name="lft_anio" readonly="state == 'validate'" options="{'enable_formatting': false}"/>
+                        <field name="lft_dias_asistidos_manual" readonly="state == 'validate'"/>
+                        <field name="lft_regla_id" readonly="state == 'validate'" placeholder="Regla por defecto"/>
+                        <field name="lft_tipo" readonly="1" invisible="lft_origen == 'manual'"/>
+                        <field name="lft_corte" readonly="1" invisible="lft_origen == 'manual'"/>
+                    </group>
+                    <group invisible="lft_origen == 'manual'">
+                        <field name="lft_periodo_desde"/>
+                        <field name="lft_periodo_hasta"/>
+                        <field name="lft_antiguedad_anios"/>
+                        <field name="lft_dias_asistidos" invisible="lft_tipo != 'art_77'"/>
+                        <field name="lft_dias_tabla"/>
+                        <field name="lft_dias_calculados"/>
+                        <field name="lft_fecha_limite_otorgamiento"/>
+                        <field name="lft_fecha_prescripcion"/>
+                    </group>
+                    <group invisible="lft_origen != 'manual'">
+                        <div class="text-muted small" colspan="2">
+                            <strong>Para empleados Art. 77 sin historial completo del año anterior:</strong>
+                            escribe cuántos días vino el año pasado en <strong>Días asistidos (manual)</strong> (ej. <code>120</code>),
+                            elige el <strong>Año de otorgamiento</strong> (ej. <code>2027</code> evalúa <code>2026</code>) y pulsa
+                            <strong>Calcular según LFT</strong> arriba. Si prefieres cargar el saldo final a mano, escríbelo en <strong>Asignación</strong>.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Herencia en solicitudes de vacaciones (hr.leave): checkbox Prima Vacacional -->
+    <record id="view_hr_leave_form_inherit_lft" model="ir.ui.view">
+        <field name="name">hr.leave.form.inherit.lft</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='holiday_status_id']" position="after">
+                <field name="es_vacaciones_lft" invisible="1"/>
+                <field name="vacaciones_modo_pago"
+                       invisible="not es_vacaciones_lft"
+                       readonly="state in ('cancel', 'refuse')"/>
+                <field name="incluir_prima_vacacional"
+                       invisible="not es_vacaciones_lft"
+                       readonly="state in ('cancel', 'refuse')"/>
+                <field name="prima_vacacional_pct"
+                       invisible="not es_vacaciones_lft or not incluir_prima_vacacional"
+                       readonly="state in ('cancel', 'refuse')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

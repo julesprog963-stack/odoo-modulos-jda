@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zk_attendance_log_tree" model="ir.ui.view">
+        <field name="name">zk.attendance.log.tree</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <tree string="Checadas Biométricas"
+                  decoration-warning="state == 'pending_employee'"
+                  decoration-danger="state == 'error'"
+                  decoration-muted="state == 'duplicate'">
+                <field name="punch_time" string="Fecha / Hora"/>
+                <field name="punch_date_local" optional="show"/>
+                <field name="employee_id" widget="many2one_avatar_user"/>
+                <field name="device_user_name" optional="show"/>
+                <field name="pin"/>
+                <field name="device_id"/>
+                <field name="verify_method"/>
+                <field name="attendance_action"/>
+                <field name="attendance_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'processed'"
+                       decoration-warning="state == 'pending_employee'"
+                       decoration-danger="state == 'error'"
+                       decoration-info="state == 'pending'"
+                       decoration-muted="state == 'duplicate'"/>
+                <field name="error_message" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_zk_attendance_log_form" model="ir.ui.view">
+        <field name="name">zk.attendance.log.form</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <form string="Registro Biométrico ZKTeco">
+                <header>
+                    <button name="action_process_logs" type="object"
+                            string="Procesar / Vincular" class="btn-primary"
+                            invisible="state == 'processed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,pending_employee,processed,error"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Datos de la Checada">
+                            <field name="device_id"/>
+                            <field name="sn"/>
+                            <field name="pin"/>
+                            <field name="device_user_name"/>
+                            <field name="employee_id"/>
+                            <field name="punch_time"/>
+                            <field name="punch_local_str"/>
+                            <field name="punch_date_local"/>
+                        </group>
+                        <group string="Detalle Técnico">
+                            <field name="verify_method"/>
+                            <field name="verify_type"/>
+                            <field name="raw_status"/>
+                            <field name="work_code"/>
+                            <field name="attendance_action"/>
+                            <field name="attendance_id"/>
+                        </group>
+                    </group>
+                    <group string="Mensaje / Traza">
+                        <field name="error_message"/>
+                        <field name="raw_line"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zk_attendance_log_search" model="ir.ui.view">
+        <field name="name">zk.attendance.log.search</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Checadas Biométricas">
+                <field name="employee_id"/>
+                <field name="pin"/>
+                <field name="device_id"/>
+                <field name="punch_date_local"/>
+                <filter string="Sin empleado vinculado" name="pending_employee"
+                        domain="[('state', '=', 'pending_employee')]"/>
+                <filter string="Con error" name="errors"
+                        domain="[('state', '=', 'error')]"/>
+                <filter string="Rebotes ignorados" name="duplicates"
+                        domain="[('state', '=', 'duplicate')]"/>
+                <separator/>
+                <filter string="Hoy" name="today"
+                        domain="[('punch_date_local', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Fecha" name="punch_date_filter" date="punch_time"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Empleado" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Fecha Local" name="group_date" context="{'group_by': 'punch_date_local'}"/>
+                    <filter string="Checador" name="group_device" context="{'group_by': 'device_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zk_attendance_log_reprocess" model="ir.actions.server">
+        <field name="name">Reprocesar checadas seleccionadas</field>
+        <field name="model_id" ref="model_zk_attendance_log"/>
+        <field name="binding_model_id" ref="model_zk_attendance_log"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_process_logs()</field>
+    </record>
+
+    <record id="action_zk_attendance_log" model="ir.actions.act_window">
+        <field name="name">Checadas Biométricas</field>
+        <field name="res_model">zk.attendance.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_zk_attendance_log_search"/>
+    </record>
+</odoo>

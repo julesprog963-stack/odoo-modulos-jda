@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_compact_lines" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//table[hasclass('o_main_table')]" position="before">
+            <style>
+                .o_main_table {
+                    line-height: 1.15;
+                }
+                .o_main_table thead th {
+                    padding-top: 4px !important;
+                    padding-bottom: 4px !important;
+                    line-height: 1.15;
+                }
+                .o_main_table tbody.sale_tbody td {
+                    padding-top: 3px !important;
+                    padding-bottom: 3px !important;
+                    line-height: 1.15;
+                    vertical-align: top;
+                }
+                .o_main_table tbody.sale_tbody td span,
+                .o_main_table tbody.sale_tbody td i {
+                    line-height: 1.15;
+                }
+                .o_main_table tbody.sale_tbody tr.o_line_section td,
+                .o_main_table tbody.sale_tbody tr.o_line_note td,
+                .o_main_table tbody.sale_tbody tr.is-subtotal td {
+                    padding-top: 4px !important;
+                    padding-bottom: 4px !important;
+                }
+            </style>
+        </xpath>
+    </template>
+</odoo>

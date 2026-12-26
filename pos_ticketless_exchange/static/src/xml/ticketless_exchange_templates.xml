@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_ticketless_exchange.TicketlessExchangeButton">
+        <button class="control-button o_ticketless_exchange_button"
+                t-att-class="{ 'o_ticketless_exchange_active': currentOrder?.is_ticketless_exchange }"
+                t-on-click="onClick">
+            <i class="fa fa-exchange" role="img" aria-label="Intercambio"/>
+            <span t-if="currentOrder?.is_ticketless_exchange">Ver intercambio</span>
+            <span t-else="">Intercambio</span>
+        </button>
+    </t>
+
+    <t t-name="pos_ticketless_exchange.TicketlessExchangePopup">
+        <div class="popup o_ticketless_exchange_popup">
+            <div class="modal-header o_ticketless_exchange_header">
+                <div>
+                    <h4 class="modal-title"><t t-esc="props.title"/></h4>
+                    <div class="small">El inventario se movera hasta cobrar la orden.</div>
+                </div>
+                <button class="btn btn-light" t-on-click="cancel" title="Cerrar">
+                    <i class="fa fa-times"/>
+                </button>
+            </div>
+
+            <main class="modal-body text-start o_ticketless_exchange_body">
+                <div class="o_ticketless_exchange_reason">
+                    <label class="form-label fw-bold">Motivo <span class="fw-normal">(opcional)</span></label>
+                    <textarea class="form-control" rows="2" t-model="state.reason"
+                              placeholder="Ej. El cliente necesitaba otra medida"/>
+                </div>
+
+                <div class="o_ticketless_exchange_columns">
+                    <section class="o_ticketless_exchange_side o_ticketless_exchange_in"
+                             t-att-class="{ 'o_ticketless_exchange_side_active': state.addingRole === 'in', 'o_ticketless_exchange_side_dimmed': state.addingRole &amp;&amp; state.addingRole !== 'in' }">
+                        <div class="o_ticketless_exchange_side_header">
+                            <div>
+                                <span class="o_ticketless_exchange_step">1</span>
+                                <strong>La tienda recibe</strong>
+                            </div>
+                            <strong t-esc="props.formatCurrency(incomingAmount)"/>
+                        </div>
+                        <p>Producto que entrega el cliente.</p>
+                        <div class="o_ticketless_exchange_lines">
+                            <div t-if="!incomingLines.length" class="o_ticketless_exchange_empty">
+                                Aun no hay productos de entrada.
+                            </div>
+                            <div t-foreach="incomingLines" t-as="line" t-key="line.cid"
+                                 class="o_ticketless_exchange_line">
+                                <div class="o_ticketless_exchange_line_name">
+                                    <strong t-esc="lineName(line)"/>
+                                    <span t-esc="props.formatCurrency(lineAmount(line))"/>
+                                </div>
+                                <div class="o_ticketless_exchange_qty">
+                                    <button t-on-click="() => this.changeQuantity(line, -1)">-</button>
+                                    <span t-esc="lineQuantity(line)"/>
+                                    <button t-on-click="() => this.changeQuantity(line, 1)">+</button>
+                                    <button class="o_ticketless_exchange_remove"
+                                            t-on-click="() => this.removeLine(line)" title="Quitar">
+                                        <i class="fa fa-trash"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-lg o_ticketless_exchange_add_in"
+                                t-att-class="{ 'is-selected': state.addingRole === 'in' }"
+                                t-on-click="() => this.selectRole('in')">
+                            <i class="fa fa-plus me-1"/> Agregar producto recibido
+                        </button>
+                    </section>
+
+                    <section class="o_ticketless_exchange_side o_ticketless_exchange_out"
+                             t-att-class="{ 'o_ticketless_exchange_side_active': state.addingRole === 'out', 'o_ticketless_exchange_side_dimmed': state.addingRole &amp;&amp; state.addingRole !== 'out' }">
+                        <div class="o_ticketless_exchange_side_header">
+                            <div>
+                                <span class="o_ticketless_exchange_step">2</span>
+                                <strong>El cliente se lleva</strong>
+                            </div>
+                            <strong t-esc="props.formatCurrency(outgoingAmount)"/>
+                        </div>
+                        <p>Producto que entrega la tienda.</p>
+                        <div class="o_ticketless_exchange_lines">
+                            <div t-if="!outgoingLines.length" class="o_ticketless_exchange_empty">
+                                Aun no hay productos de salida.
+                            </div>
+                            <div t-foreach="outgoingLines" t-as="line" t-key="line.cid"
+                                 class="o_ticketless_exchange_line">
+                                <div class="o_ticketless_exchange_line_name">
+                                    <strong t-esc="lineName(line)"/>
+                                    <span t-esc="props.formatCurrency(lineAmount(line))"/>
+                                </div>
+                                <div class="o_ticketless_exchange_qty">
+                                    <button t-on-click="() => this.changeQuantity(line, -1)">-</button>
+                                    <span t-esc="lineQuantity(line)"/>
+                                    <button t-on-click="() => this.changeQuantity(line, 1)">+</button>
+                                    <button class="o_ticketless_exchange_remove"
+                                            t-on-click="() => this.removeLine(line)" title="Quitar">
+                                        <i class="fa fa-trash"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-lg o_ticketless_exchange_add_out"
+                                t-att-class="{ 'is-selected': state.addingRole === 'out' }"
+                                t-on-click="() => this.selectRole('out')">
+                            <i class="fa fa-plus me-1"/> Agregar producto entregado
+                        </button>
+                    </section>
+                </div>
+
+                <section t-if="state.addingRole" class="o_ticketless_exchange_picker">
+                    <div class="o_ticketless_exchange_picker_header">
+                        <div>
+                            <strong t-esc="roleTitle"/>
+                            <div class="small text-muted">Selecciona un producto para agregar una unidad.</div>
+                        </div>
+                        <button class="btn btn-light" t-on-click="stopAdding">Cerrar busqueda</button>
+                    </div>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text"><i class="fa fa-search"/></span>
+                        <input class="form-control" type="text" t-model="state.search"
+                               placeholder="Nombre, clave o codigo de barras" autofocus="autofocus"/>
+                    </div>
+                    <div class="o_ticketless_exchange_products">
+                        <button t-foreach="visibleProducts" t-as="product" t-key="product.id"
+                                class="o_ticketless_exchange_product"
+                                t-att-disabled="state.busy"
+                                t-on-click="() => this.addProduct(product)">
+                            <strong t-esc="product.display_name"/>
+                            <span t-esc="product.getFormattedUnitPrice()"/>
+                        </button>
+                        <div t-if="!visibleProducts.length" class="o_ticketless_exchange_empty">
+                            No se encontraron productos cargados en el PDV.
+                        </div>
+                    </div>
+                </section>
+
+                <div class="o_ticketless_exchange_balance"
+                     t-att-class="{ 'is-credit': difference &lt; 0, 'is-even': difference === 0 }">
+                    <span t-if="difference &gt; 0">El cliente paga la diferencia</span>
+                    <span t-elif="difference &lt; 0">Diferencia a favor del cliente</span>
+                    <span t-else="">Intercambio sin diferencia</span>
+                    <strong t-esc="props.formatCurrency(Math.abs(difference))"/>
+                </div>
+            </main>
+
+            <footer class="footer modal-footer o_ticketless_exchange_footer">
+                <t t-if="state.confirmingCancel">
+                    <span class="o_ticketless_exchange_cancel_warning">
+                        Se quitaran todos los productos del intercambio.
+                    </span>
+                    <button class="button btn btn-lg btn-secondary" t-on-click="keepExchange">
+                        No, conservar
+                    </button>
+                    <button class="button btn btn-lg btn-danger" t-on-click="confirmExchangeCancel">
+                        Si, cancelar intercambio
+                    </button>
+                </t>
+                <t t-else="">
+                    <button class="button cancel btn btn-lg btn-secondary" t-on-click="cancel">Cerrar</button>
+                    <button t-if="props.order?.is_ticketless_exchange"
+                            class="button btn btn-lg btn-outline-danger o_ticketless_exchange_cancel"
+                            t-on-click="requestExchangeCancel">
+                        Cancelar intercambio
+                    </button>
+                    <button class="button confirm btn btn-lg btn-primary" t-on-click="finish">
+                        Listo, continuar al cobro
+                    </button>
+                </t>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="pos_ticketless_exchange.ReceiptTicketlessExchange"
+       t-inherit="point_of_sale.OrderReceipt"
+       t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <t t-if="props.data.is_ticketless_exchange">
+                <div class="pos-ticketless-exchange-receipt">
+                    <div>Intercambio sin ticket</div>
+                    <div>
+                        Entrada:
+                        <span class="pos-receipt-right-align" t-esc="props.formatCurrency(props.data.ticketless_exchange_amount_in || 0)"/>
+                    </div>
+                    <div>
+                        Salida:
+                        <span class="pos-receipt-right-align" t-esc="props.formatCurrency(props.data.ticketless_exchange_amount_out || 0)"/>
+                    </div>
+                    <div>
+                        Diferencia:
+                        <span class="pos-receipt-right-align" t-esc="props.formatCurrency(props.data.ticketless_exchange_difference || 0)"/>
+                    </div>
+                    <div t-if="props.data.ticketless_exchange_reason">
+                        Motivo:
+                        <span t-esc="props.data.ticketless_exchange_reason"/>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>
