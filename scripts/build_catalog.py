@@ -720,20 +720,34 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "product_pricelist_brand_rule": {
         "title": "Regla de Lista de Precios por Marca",
-        "tagline": "Agrega condición por marca de producto en las reglas de listas de precios de Odoo.",
+        "tagline": "Agrega la condición Aplicar en = Marca (1_z_brand) en product.pricelist.item para Ventas y Punto de Venta.",
         "overview": [
-            "Extiende el motor estándar de product.pricelist.item para aplicar descuentos, márgenes o precios fijos a todos los artículos de una marca específica sin crear decenas de reglas por categoría o SKU.",
-            "Compatible con Ventas y Punto de Venta."
+            "Extiende el motor estándar de product.pricelist.item incorporando la opción Marca (1_z_brand) en el campo applied_on y el campo obligatorio brand_id (product.brand). En el orden de evaluación (_order), las reglas por marca se ubican entre las reglas por producto y las reglas por categoría.",
+            "Valida la coherencia de los campos de alcance al crear o editar (_infer_applied_on, _normalize_scope_values y _check_product_consistency) y nombra automáticamente cada regla como Brand: <marca>. En backend (_is_applicable_for), compara la marca del producto (o su plantilla) y respeta la cantidad mínima configurada.",
+            "Incluye integración completa para Punto de Venta (models/pos_session.py y static/src/js/product_pricelist_brand_rule.js): expande cada regla de marca en reglas virtuales por plantilla de producto (brand-rule-<id>-tmpl-<tmpl_id>) para que el frontend POS nunca interprete erróneamente una regla de marca como global."
         ],
         "highlights": [
-            "Selector de marca en reglas de lista de precios.",
-            "Aplica automáticamente en cálculos de precio de Odoo.",
-            "Reduce drásticamente el mantenimiento de tarifas por fabricante."
+            "Opción Aplicar en = Marca (1_z_brand) y campo obligatorio brand_id en el formulario de reglas de lista de precios.",
+            "Prioridad definida en _order: variante/producto → marca → categoría → global.",
+            "Validación en servidor para impedir reglas de marca sin brand_id y limpieza mutua de campos de alcance.",
+            "Soporte en Punto de Venta mediante expansión a reglas virtuales por plantilla (backend pos.session + parche OWL PosStore/Product)."
         ],
         "usage_steps": [
-            "Instalar product_pricelist_brand_rule.",
-            "Crear o editar una regla en una lista de precios seleccionando la marca objetivo."
-        ]
+            "Asegúrate de tener instalados product_brand_inventory y point_of_sale (dependencias declaradas) y las listas de precios avanzadas activas en Ajustes.",
+            "Asigna su marca (brand_id) a los productos del catálogo que quieras agrupar bajo la regla.",
+            "Abre una lista de precios, pulsa Agregar una línea, elige el cálculo (p. ej. Descuento 15.00 %) y en Condiciones selecciona Aplicar en = Marca y elige la marca objetivo.",
+            "Verifica que la lista muestre la regla como Brand: <marca> y prueba una cotización con un producto de esa marca y otro de una marca distinta."
+        ],
+        "deploy_notes": "Requiere el módulo product_brand_inventory (define product.brand y brand_id en product.template) y point_of_sale. Para ver el selector Aplicar en en backend, habilita las listas de precios avanzadas en Configuración.",
+        "architecture": {
+            "nodes": [
+                {"id": "brand", "label": "Marca", "sub": "product.brand", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "rule", "label": "Regla Pricelist", "sub": "1_z_brand · brand_id", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "sale", "label": "Ventas", "sub": "_is_applicable_for", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "pos", "label": "Punto de Venta", "sub": "Expansión por plantilla", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["brand", "rule"], ["rule", "sale"], ["rule", "pos"]]
+        }
     },
     "sale_quotation_direct_pdf": {
         "title": "Descarga Directa de Cotización PDF",

@@ -110,6 +110,37 @@ const bridgeGuides = {
       ["El botón imprime en lugar de descargar", "Si tienes instalado sale_community_iot_bridge, ese puente reutiliza este mismo botón para enviar la cotización a una impresora estándar de Community IoT."],
       ["¿Agrega permisos o modelos nuevos?", "No. Solo hereda sale.order y sale.view_order_form, sin tablas nuevas ni registros ACL."]
     ]
+  },
+  product_pricelist_brand_rule: {
+    scope: "Permite crear reglas de lista de precios con Aplicar en = Marca en Odoo 17 (Ventas y Punto de Venta), evitando mantener reglas individuales por SKU.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con sale_management, point_of_sale y product_brand_inventory en es_MX. Se crearon dos marcas (Acme Tools y Otra Marca), dos productos de $100.00 y la regla de 15% de descuento solo para Acme Tools.",
+    labExtra: "La integración con POS expande la regla por plantilla de producto en pos.session y parcha PosStore/Product en JS; en este laboratorio se verificó visualmente el flujo de configuración y el cálculo en Ventas.",
+    relatedTitle: "Otros módulos de Ventas",
+    related: [
+      ["minimum_pricelist_rule", "Monto mínimo en POS"],
+      ["sale_quotation_direct_pdf", "Descarga directa PDF"]
+    ],
+    steps: [
+      ["Antes", "product_pricelist_brand_rule-antes", "Regla estándar sin opción Marca",
+       "Al crear una regla de lista de precios antes de instalar el módulo, el selector Aplicar en ofrece únicamente Todos los productos, Categoría del producto, Producto y Variante del producto.",
+       "Todavía no existe la opción Marca ni el campo para elegir el fabricante."],
+      ["Regla por marca", "product_pricelist_brand_rule-regla", "Opción Aplicar en = Marca y campo obligatorio",
+       "Con el módulo instalado aparece Marca (1_z_brand) en Aplicar en y se muestra el campo Marca (brand_id, obligatorio y con no_create).",
+       "Aquí se configuró 15.00 % de descuento exclusivamente para Acme Tools."],
+      ["Lista de precios", "product_pricelist_brand_rule-lista", "Regla nombrada automáticamente en la tarifa",
+       "Al guardar, _compute_name_and_price nombra la línea como Brand: Acme Tools dentro de la pestaña Reglas de precio.",
+       "Comprueba la columna Aplicable en (Brand: Acme Tools) y el cálculo (15.0 % de descuento)."],
+      ["Cotización real", "product_pricelist_brand_rule-venta", "Descuento aplicado solo a la marca elegida",
+       "En la cotización con Tarifa Descuento Marca se agregaron dos productos con precio base de $100.00: uno de Acme Tools y otro de Otra Marca.",
+       "[ACM-01] Taladro compacto 12V bajó a $85.00 (−15 %) mientras [OTR-01] Llave ajustable 10 in permaneció en $100.00."]
+    ],
+    help: [
+      ["No aparece la opción Marca en Aplicar en", "Comprueba que product_pricelist_brand_rule esté instalado y que las listas de precios avanzadas estén activadas en Configuración para ver el selector completo de reglas."],
+      ["Error al guardar: falta la marca", "El constraint _check_product_consistency exige elegir un valor en brand_id siempre que Aplicar en sea Marca (1_z_brand)."],
+      ["La marca que busco no se puede crear desde la regla", "Es intencional: la vista declara options=\"{'no_create': 1}\" en brand_id. Da de alta la marca primero en el catálogo de marcas (product_brand_inventory)."],
+      ["¿Cómo evita afectar todos los productos en POS?", "Tanto pos.session como product_pricelist_brand_rule.js expanden cada regla de marca en reglas virtuales por plantilla de producto (brand-rule-<id>-tmpl-<tmpl_id>), evitando que el POS la trate como regla global."]
+    ]
   }
 };
 
@@ -161,7 +192,11 @@ const guideTargets = {
   "sale_report_compact-comparativa":[50,17,47,74],
   "sale_quotation_direct_pdf-antes":[1,13,37,6],
   "sale_quotation_direct_pdf-despues":[30,13,15,6],
-  "sale_quotation_direct_pdf-confirmado":[1,13,38,6]
+  "sale_quotation_direct_pdf-confirmado":[1,13,38,6],
+  "product_pricelist_brand_rule-antes":[14,47,26,25],
+  "product_pricelist_brand_rule-regla":[14,74,36,6],
+  "product_pricelist_brand_rule-lista":[2,37,42,6],
+  "product_pricelist_brand_rule-venta":[2,48,96,13]
 };
 
 function installGuide(mod, release, esc) {
