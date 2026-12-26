@@ -528,10 +528,13 @@
     setMobileMenuVisible(true);
     updateTopNav(slug);
 
+    const extDepMap = new Map((mod.external_depends || []).map((x) => [x.slug, x]));
     const dependsHtml = mod.depends
       .map((d) =>
         MOD_MAP.has(d)
           ? `<a class="dep-chip" href="#/modulo/${encodeURIComponent(d)}">${esc(d)}</a>`
+          : extDepMap.has(d)
+          ? `<a class="dep-chip dep-ext" href="${esc(extDepMap.get(d).github_url)}" target="_blank" rel="noopener noreferrer" title="Dependencia externa (${esc(extDepMap.get(d).author)})">${esc(d)} ↗</a>`
           : `<span class="dep-chip">${esc(d)}</span>`
       )
       .join("");
@@ -703,6 +706,21 @@
               </div></details>
             </header>
 
+            ${
+              mod.external_depends && mod.external_depends.length
+                ? `<div class="ext-deps-box" role="note">
+                    <strong>Dependencia${mod.external_depends.length > 1 ? "s" : ""} externa${mod.external_depends.length > 1 ? "s" : ""} requerida${mod.external_depends.length > 1 ? "s" : ""} (de terceros, no incluida${mod.external_depends.length > 1 ? "s" : ""} en este repositorio):</strong>
+                    <ul>
+                      ${mod.external_depends
+                        .map(
+                          (x) =>
+                            `<li><code>${esc(x.slug)}</code> · <span>${esc(x.name)}</span> (${esc(x.author)}, ${esc(x.license)}) — <a href="${esc(x.github_url)}" target="_blank" rel="noopener noreferrer">GitHub original</a> · <a href="${esc(x.apps_url)}" target="_blank" rel="noopener noreferrer">Odoo Apps</a></li>`
+                        )
+                        .join("")}
+                    </ul>
+                  </div>`
+                : ""
+            }
             ${
               mod.deploy_notes
                 ? `<div class="callout" role="note">

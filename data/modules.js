@@ -58,6 +58,7 @@ window.ODOO_DOCS_CATALOG = {
         "hr_zk_adms",
         "pos_abonos_cuenta_cliente"
       ],
+      "external_depends": [],
       "overview": [
         "Implementa una aplicación de nómina semanal completa para Odoo 17 Community sin depender de Enterprise. Centraliza la generación y recálculo de recibos desde un tablero semanal cronológico de lunes a domingo, integrando asistencias biométricas, tiempo personal, días festivos y deducciones por préstamos o compras a cuenta provenientes del Punto de Venta.",
         "Separa el horario contratado del empleado de las horas laborales estándar de Odoo, admite vigencias temporales por fecha y aplica reglas configurables de horas pagables por día (por ejemplo, jornadas dominicales reducidas pagadas a horas completas). Para entornos multiusuario, garantiza integridad contable mediante inmutabilidad de recibos pagados/cancelados y una restricción de exclusión en PostgreSQL (btree_gist) que impide pagos traslapados simultáneos.",
@@ -935,6 +936,7 @@ window.ODOO_DOCS_CATALOG = {
         "hr_attendance"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Integra relojes checadores ZKTeco compatibles con protocolo ADMS Push directamente contra Odoo 17 sin agentes intermedios ni descargas manuales por USB. Expone los endpoints HTTP /iclock/cdata, /iclock/getrequest, /iclock/devicecmd y /iclock/ping para recibir marcajes, entregar comandos en cola y monitorear telemetría.",
         "Procesa los eventos de forma idempotente hacia hr.attendance, evitando registros duplicados incluso ante reenvíos de red o reconexiones del dispositivo. Calcula la duración total de la jornada sin descontar automáticamente horas de comida y protege la actualización concurrente de telemetría del reloj mediante bloqueo no bloqueante en PostgreSQL.",
@@ -1332,6 +1334,7 @@ window.ODOO_DOCS_CATALOG = {
         "pos_customer_signature",
         "pos_origin_cashier"
       ],
+      "external_depends": [],
       "overview": [
         "Permite administrar saldos pendientes por cliente directamente desde el Punto de Venta y desde el backend, soportando tanto ventas de productos a cuenta como préstamos con cuota sugerida. Cada cuenta mantiene trazabilidad completa de movimientos, origen, empresa y titular.",
         "En la caja POS los cajeros pueden localizar rápidamente al cliente o préstamo, recibir abonos parciales o liquidar el saldo total y emitir comprobante inmediato. Todas las aplicaciones de pago validan saldo disponible en servidor para impedir sobreabonos incluso ante operaciones simultáneas desde POS y Nómina.",
@@ -1605,6 +1608,7 @@ window.ODOO_DOCS_CATALOG = {
         "mail"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Resuelve el flujo de solicitud de artículos que no están dados de alta o no tienen existencia inmediata en mostrador. Desde la propia sesión POS el vendedor levanta el encargo, captura la descripción del producto, datos del cliente y monto de anticipo.",
         "En backend el módulo proporciona seguimiento por estados desde la solicitud hasta la recepción de mercancía, notificación o cierre y liquidación final en caja, conservando en todo momento la relación con la orden de venta y el cajero de origen.",
@@ -2529,6 +2533,7 @@ window.ODOO_DOCS_CATALOG = {
         "mail"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Permite reservar mercancía mediante apartados desde la interfaz POS registrando los datos de contacto directamente en el apartado sin saturar el catálogo de contactos con clientes temporales.",
         "Controla vigencia, abonos parciales, liberación de mercancía en caso de cancelación y liquidación final en caja."
@@ -2741,6 +2746,7 @@ window.ODOO_DOCS_CATALOG = {
         "mail"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Facilita el control de garantías vinculadas a ventas de mostrador, permitiendo iniciar reclamaciones desde la sesión POS o el backend, adjuntar evidencia y registrar la resolución final.",
         "Mantiene historial trazable por ticket, producto, cliente y responsable para reducir pérdidas y agilizar la atención postventa."
@@ -2950,6 +2956,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Genera vales de crédito con código de barras único al procesar devoluciones en Punto de Venta. El saldo puede utilizarse en una o varias compras posteriores hasta agotarse.",
         "Incluye validación en servidor contra reutilización indebida o montos superiores al disponible."
@@ -3131,6 +3138,7 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "pos_send_confirm_receipt"
       ],
+      "external_depends": [],
       "overview": [
         "Registra el vendedor o cajero de origen cuando un pedido se prepara en mostrador y se envía a otro punto para cobro, evitando que la atribución se pierda al cambiar de usuario.",
         "Sirve como base para tableros de productividad y para módulos dependientes como pos_abonos_cuenta_cliente."
@@ -3266,6 +3274,7 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "pos_origin_cashier"
       ],
+      "external_depends": [],
       "overview": [
         "Explota la información registrada por pos_origin_cashier para ofrecer indicadores claros de ventas, volumen de tickets y productividad por colaborador y periodo.",
         "Facilita el seguimiento comercial diario sin necesidad de exportar datos a hojas de cálculo."
@@ -3412,6 +3421,7 @@ window.ODOO_DOCS_CATALOG = {
         "account"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Permite capturar y almacenar la firma del cliente directamente en pantalla cuando la venta se liquida bajo modalidad de pago posterior o requiere conformidad física.",
         "La firma queda ligada a la orden y disponible para consulta o impresión en comprobantes."
@@ -3525,6 +3535,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Permite registrar salidas de mercancía en reemplazo a precio cero únicamente cuando un supervisor aprueba la operación con su PIN personal.",
         "Documenta motivo, autorizador, producto y cliente para mantener control de inventario y auditoría."
@@ -3722,6 +3733,7 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "pos_origin_cashier"
       ],
+      "external_depends": [],
       "overview": [
         "Estandariza el proceso operativo cuando un cliente solicita un intercambio sin presentar comprobante previo, preservando el cajero de origen y las condiciones aplicadas.",
         "Evita ajustes manuales fuera de sistema y mantiene visibilidad completa para supervisión."
@@ -3844,6 +3856,7 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "pos_send_confirm_receipt"
       ],
+      "external_depends": [],
       "overview": [
         "Agiliza la atención en mostrador permitiendo estacionar órdenes en curso por PDV y recuperarlas en cualquier momento sin perder líneas, precios ni cliente.",
         "Reduce filas cuando un cliente necesita verificar un dato o completar su pedido antes de pagar."
@@ -3991,6 +4004,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Elimina la necesidad de cerrar y volver a abrir el Punto de Venta cada vez que se ajusta un precio, nombre o código de barras en backend.",
         "Consulta únicamente los registros modificados desde la última sincronización (delta), reduciendo ancho de banda y tiempos de espera en cajas con catálogos extensos."
@@ -4088,6 +4102,7 @@ window.ODOO_DOCS_CATALOG = {
         "stock"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Agiliza la venta cuando un artículo se despacha frecuentemente en múltiplos de paquete o caja, calculando automáticamente la cantidad total de unidades en la línea.",
         "Reduce errores aritméticos en mostrador manteniendo intacto el control de inventario en unidades base."
@@ -4211,6 +4226,16 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "pos_community_iot"
       ],
+      "external_depends": [
+        {
+          "slug": "pos_return_barcode",
+          "name": "POS Return Barcode",
+          "author": "Cybrosys Techno Solutions",
+          "license": "AGPL-3",
+          "github_url": "https://github.com/CybroOdoo/CybroAddons/tree/17.0/pos_return_barcode",
+          "apps_url": "https://apps.odoo.com/apps/modules/17.0/pos_return_barcode"
+        }
+      ],
       "overview": [
         "Permite entregar al cliente un presupuesto impreso con el detalle del carrito actual sin validar la venta ni afectar existencias.",
         "Ideal para clientes que requieren comparar o autorizar el importe antes de volver a pagar."
@@ -4322,6 +4347,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Ajusta la maquetación QWeb/CSS del ticket estándar de Odoo para mostrar la misma información en menos centímetros de papel térmico sin sacrificar legibilidad.",
         "Disminuye el consumo de rollos en puntos de venta de alto volumen."
@@ -4414,6 +4440,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Estandariza el paso entre el vendedor que arma el pedido y la caja encargada de cobrarlo, mostrando una confirmación clara antes de enviar y un popup resumen de recibo.",
         "Ayuda a evitar envíos accidentales o incompletos en operaciones con varios mostradores."
@@ -4507,6 +4534,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Vincula artículos complementarios en la ficha del producto para que el cajero pueda ofrecerlos o añadirlos al carrito en un solo paso.",
         "Incrementa el ticket promedio y evita olvidar insumos indispensables en una venta."
@@ -4615,6 +4643,7 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Permite ofrecer servicios complementarios asociados a cada artículo directamente al agregarlo a la orden en Punto de Venta.",
         "Separando el servicio como línea propia facilita comisiones, facturación y análisis de rentabilidad."
@@ -4721,6 +4750,16 @@ window.ODOO_DOCS_CATALOG = {
         "product_multiple_barcodes"
       ],
       "internal_depends": [],
+      "external_depends": [
+        {
+          "slug": "product_multiple_barcodes",
+          "name": "Product Multiple Barcodes",
+          "author": "VentorTech",
+          "license": "LGPL-3",
+          "github_url": "https://github.com/ventor-tech/merp/tree/17.0/product_multiple_barcodes",
+          "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_multiple_barcodes"
+        }
+      ],
       "overview": [
         "Integra los códigos secundarios del producto en el índice de búsqueda del Punto de Venta, permitiendo escanear o escribir cualquier referencia equivalente de proveedor.",
         "Evita duplicar productos cuando un mismo artículo cambia de código de empaque o proveedor."
@@ -4815,6 +4854,7 @@ window.ODOO_DOCS_CATALOG = {
         "bus"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Proporciona un motor completo de conteo físico ciego dentro de Inventario para arranques de almacén o auditorías periódicas sin sesgar al personal con las cantidades teóricas del sistema. Organiza el trabajo en sesiones, zonas, ubicaciones y lotes de captura.",
         "Separando claramente los perfiles de capturista y verificador, permite registrar conteos múltiples, detectar discrepancias automáticamente, solicitar reconteos específicos y aprobar el ajuste final antes de impactar las existencias reales en stock.quant.",
@@ -5560,6 +5600,7 @@ window.ODOO_DOCS_CATALOG = {
         "stock"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Simplifica el etiquetado de mercancía recién llegada o reorganizada permitiendo armar una lista con varios productos y definir cuántas etiquetas imprimir de cada uno en una sola pasada.",
         "Ahorra tiempo frente a la impresión uno por uno desde cada ficha de producto."
@@ -5701,6 +5742,7 @@ window.ODOO_DOCS_CATALOG = {
         "product"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Agiliza la captura de pedidos extensos de proveedor permitiendo subir un archivo Excel y emparejar automáticamente cada fila con el producto correspondiente mediante su código de barras.",
         "Reporta filas no encontradas o con datos inválidos para que el comprador corrija antes de confirmar."
@@ -5825,6 +5867,7 @@ window.ODOO_DOCS_CATALOG = {
         "purchase_stock"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Resuelve el escenario en que distintos proveedores venden el mismo artículo en presentaciones diferentes (pieza, caja, paquete o docena), precargando automáticamente la UoM acordada al generar la orden de compra.",
         "Conserva la conversión exacta hacia la unidad de almacenamiento interna."
@@ -5961,6 +6004,7 @@ window.ODOO_DOCS_CATALOG = {
         "purchase_stock"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Ayuda al equipo de almacén a etiquetar o verificar mercancía recién recibida mostrando el precio público vigente directamente en la vista de recepción sin otorgar permisos de modificación.",
         "Evita consultas repetitivas al área de ventas durante el proceso de entrada."
@@ -6061,6 +6105,7 @@ window.ODOO_DOCS_CATALOG = {
         "purchase"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Incorpora ayudas visuales y mejoras de búsqueda durante la validación de recepciones de compra para confirmar rápidamente artículo, presentación y cantidad esperada frente a la recibida.",
         "Reduce discrepancias de inventario originadas en ingresos con múltiples referencias similares."
@@ -6179,6 +6224,7 @@ window.ODOO_DOCS_CATALOG = {
         "account"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Permite entregar inmediatamente al cliente un comprobante en formato ticket de 58/80 mm cuando se registra un pago en el módulo de Facturación/Contabilidad.",
         "Mantiene homogeneidad entre los comprobantes emitidos en caja y los cobros realizados en oficina."
@@ -6287,6 +6333,7 @@ window.ODOO_DOCS_CATALOG = {
         "product"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Protege el margen comercial condicionando la activación de listas de precios especiales (por ejemplo mayoreo) a que la orden del Punto de Venta alcance el importe mínimo establecido.",
         "Si el carrito no cumple el mínimo, mantiene la tarifa pública automáticamente."
@@ -6397,6 +6444,16 @@ window.ODOO_DOCS_CATALOG = {
         "point_of_sale"
       ],
       "internal_depends": [],
+      "external_depends": [
+        {
+          "slug": "product_brand_inventory",
+          "name": "Product Brand in Inventory",
+          "author": "Cybrosys Techno Solutions",
+          "license": "AGPL-3",
+          "github_url": "https://github.com/CybroOdoo/CybroAddons/tree/17.0/product_brand_inventory",
+          "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_brand_inventory"
+        }
+      ],
       "overview": [
         "Extiende el motor estándar de product.pricelist.item incorporando la opción Marca (1_z_brand) en el campo applied_on y el campo obligatorio brand_id (product.brand). En el orden de evaluación (_order), las reglas por marca se ubican entre las reglas por producto y las reglas por categoría.",
         "Valida la coherencia de los campos de alcance al crear o editar (_infer_applied_on, _normalize_scope_values y _check_product_consistency) y nombra automáticamente cada regla como Brand: <marca>. En backend (_is_applicable_for), compara la marca del producto (o su plantilla) y respeta la cantidad mínima configurada.",
@@ -6515,6 +6572,7 @@ window.ODOO_DOCS_CATALOG = {
         "sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Hereda el formulario estándar sale.view_order_form e inserta el botón Descargar cotización PDF (class btn-secondary) justo después de Vista previa. En servidor extiende sale.order con el método action_download_quotation_pdf, que invoca la acción oficial sale.action_report_saleorder.",
         "El botón se muestra únicamente cuando la cotización ya está guardada y permanece en estado borrador o enviada (invisible=\"not id or state not in ('draft', 'sent')\"). En registros nuevos sin guardar, pedidos confirmados o cancelados se oculta automáticamente.",
@@ -6618,6 +6676,7 @@ window.ODOO_DOCS_CATALOG = {
         "sale"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "Hereda la plantilla QWeb sale.report_saleorder_document y agrega un bloque <style> justo antes de la tabla .o_main_table. No crea modelos, campos, ACL, vistas de backend ni lógica de negocio; únicamente compacta el diseño visual al generar el PDF de cotizaciones y pedidos de venta.",
         "En la versión 17.0.1.0.1 se eliminó el font-size: 18px heredado de 17.0.1.0.0 (que agrandaba el texto y provocaba saltos de línea innecesarios en A4), conservando la tipografía nativa de Odoo 17 con padding vertical de 3 px en filas de producto (4 px en encabezado, secciones, notas y subtotales) y line-height de 1.15.",
@@ -6713,6 +6772,7 @@ window.ODOO_DOCS_CATALOG = {
         "web"
       ],
       "internal_depends": [],
+      "external_depends": [],
       "overview": [
         "En Odoo 17, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
         "Cuando envías una impresión, el trabajo queda en la cola hasta que el agente lo recoge. El agente comunica el resultado para que puedas distinguir los trabajos pendientes de los completados o fallidos."
@@ -6974,6 +7034,7 @@ window.ODOO_DOCS_CATALOG = {
             "web"
           ],
           "internal_depends": [],
+          "external_depends": [],
           "overview": [
             "En Odoo 17, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
             "Cuando envías una impresión, el trabajo queda en la cola hasta que el agente lo recoge. El agente comunica el resultado para que puedas distinguir los trabajos pendientes de los completados o fallidos."
@@ -7235,6 +7296,7 @@ window.ODOO_DOCS_CATALOG = {
             "web"
           ],
           "internal_depends": [],
+          "external_depends": [],
           "overview": [
             "En Odoo 18, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
             "Cuando envías una impresión, el trabajo queda en la cola hasta que el agente lo recoge. El agente comunica el resultado para que puedas distinguir los trabajos pendientes de los completados o fallidos."
@@ -7496,6 +7558,7 @@ window.ODOO_DOCS_CATALOG = {
             "web"
           ],
           "internal_depends": [],
+          "external_depends": [],
           "overview": [
             "En Odoo 19, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
             "Cuando envías una impresión, el trabajo queda en la cola hasta que el agente lo recoge. El agente comunica el resultado para que puedas distinguir los trabajos pendientes de los completados o fallidos."
@@ -7757,6 +7820,7 @@ window.ODOO_DOCS_CATALOG = {
             "web"
           ],
           "internal_depends": [],
+          "external_depends": [],
           "overview": [
             "Ofrece una capa de integración de dispositivos e impresión silenciosa para Odoo 17 Community, permitiendo registrar estaciones IoT, monitorear su disponibilidad y encolar trabajos de impresión remota sin requerir la suscripción Enterprise de IoT.",
             "Expone una arquitectura extensible mediante puentes específicos para Punto de Venta (pos_community_iot) y Ventas (sale_community_iot_bridge), centralizando la configuración de impresoras, formatos y trazabilidad de cada trabajo enviado.",
@@ -8016,6 +8080,7 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [
         "community_iot_box"
       ],
+      "external_depends": [],
       "overview": [
         "Este puente enlaza cada punto de venta con una caja IoT. El ticket y el folio tienen destinos y cantidades independientes. Las comandas usan la configuración de cada impresora de preparación.",
         "El módulo modifica los ajustes del POS y las vistas de lista y formulario de las impresoras. También modifica el servicio de impresión de recibos del navegador. Si el envío del recibo falla, el servicio puede volver a la impresión predeterminada."
@@ -8146,6 +8211,7 @@ window.ODOO_DOCS_CATALOG = {
         "community_iot_box",
         "sale_quotation_direct_pdf"
       ],
+      "external_depends": [],
       "overview": [
         "Este puente sustituye la acción de descarga directa de sale_quotation_direct_pdf por Imprimir cotización PDF en el formulario de venta. El botón se muestra en registros guardados que no están cancelados.",
         "Odoo genera el PDF del reporte y convierte cada página en una imagen. Por cada página y copia crea un trabajo asociado al documento de venta. La notificación de envío confirma el alta en la cola."

@@ -47,6 +47,31 @@ CATEGORIES = [
     },
 ]
 
+# Dependencias externas de terceros (no incluidas en este repositorio)
+EXTERNAL_DEPENDS: dict[str, dict[str, str]] = {
+    "product_brand_inventory": {
+        "name": "Product Brand in Inventory",
+        "author": "Cybrosys Techno Solutions",
+        "license": "AGPL-3",
+        "github_url": "https://github.com/CybroOdoo/CybroAddons/tree/17.0/product_brand_inventory",
+        "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_brand_inventory",
+    },
+    "pos_return_barcode": {
+        "name": "POS Return Barcode",
+        "author": "Cybrosys Techno Solutions",
+        "license": "AGPL-3",
+        "github_url": "https://github.com/CybroOdoo/CybroAddons/tree/17.0/pos_return_barcode",
+        "apps_url": "https://apps.odoo.com/apps/modules/17.0/pos_return_barcode",
+    },
+    "product_multiple_barcodes": {
+        "name": "Product Multiple Barcodes",
+        "author": "VentorTech",
+        "license": "LGPL-3",
+        "github_url": "https://github.com/ventor-tech/merp/tree/17.0/product_multiple_barcodes",
+        "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_multiple_barcodes",
+    },
+}
+
 # 35 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
 MODULE_PLAN: list[tuple[str, str, bool]] = [
     # RR. HH. y Nómina (2)
@@ -1109,6 +1134,11 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
 
     depends = [str(d) for d in manifest.get("depends", [])]
     internal_depends = [d for d in depends if d in catalog_set]
+    external_depends = [
+        {"slug": d, **EXTERNAL_DEPENDS[d]}
+        for d in depends
+        if d in EXTERNAL_DEPENDS
+    ]
     ed = EDITORIAL.get(slug, {})
 
     if release:
@@ -1183,6 +1213,7 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
             "application": bool(manifest.get("application", False)),
             "depends": depends,
             "internal_depends": internal_depends,
+            "external_depends": external_depends,
             "overview": overview,
             "highlights": highlights,
             "usage_steps": usage_steps,
