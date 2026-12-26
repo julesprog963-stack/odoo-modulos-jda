@@ -318,6 +318,34 @@ const bridgeGuides = {
       ["Se perdió un cero inicial en el código de barras", "Formatea la columna barcode como Texto en Excel antes de pegar los códigos para evitar que Excel los convierta en número."],
       ["Error por códigos repetidos o producto no comprable", "El asistente se detiene si un código existe en más de un producto en Odoo (incluidos alternos de product.barcode.multi) o si el producto tiene desmarcada la opción Se puede comprar (purchase_ok)."]
     ]
+  },
+  label_mass_print: {
+    scope: "Permite armar lotes de etiquetas desde un menú dedicado en Inventario (inline o mediante el Catálogo Kanban) y generar PDF QWeb o ZPL respetando cantidades individuales por variante.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con product, stock y label_mass_print 17.0.1.1.0 en es_MX. Lote de prueba: 4 × [FIL-001] ($ 145.00), 6 × [BUJ-002] ($ 68.00) y 2 × [ACE-003] ($ 245.00) con formato 2 x 7 con precio y texto «Garantía 30 días». Pasaron las 20 pruebas automatizadas del módulo (0 failed, 0 errors).",
+    labExtra: "También se verificó la salida real de ZPL (^XA ... ^XZ, 414 bytes) para impresión térmica. Las etiquetas del paso 3 corresponden al PDF real A4 generado por wkhtmltopdf.",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["stock_receipt_review", "Revisión visual de recepciones"],
+      ["stock_receipt_purchase_price", "Precio público en recepciones"]
+    ],
+    steps: [
+      ["Asistente", "label_mass_print-asistente", "Configuración de formato, texto extra y cantidades por variante",
+       "En Inventario › Productos › Impresión Masiva de Etiquetas se eligen uno de los 7 formatos (aquí 2 x 7 con precio), el texto en Contenido adicional y las cantidades exactas por producto (4, 6 y 2) junto a su código de barras.",
+       "Si el mismo producto se agrega dos veces, sus cantidades se acumulan automáticamente en quantity_by_product antes de renderizar."],
+      ["Catálogo", "label_mass_print-catalogo", "Selección visual desde el Catálogo de productos",
+       "Al pulsar Catálogo de productos se abre el Kanban estándar de Odoo mostrando el precio unitario (de la lista de precios elegida o lst_price) y los botones - / + para ajustar la cantidad de etiquetas de cada variante.",
+       "El asistente solo acepta enteros >= 1 (rechaza cantidades fraccionarias como 1.5) y actualiza las líneas en vivo."],
+      ["PDF real", "label_mass_print-etiquetas", "Hoja A4 2 × 7 generada por wkhtmltopdf (12 etiquetas exactas)",
+       "Al pulsar Imprimir Etiquetas se llama a report_action() sustituyendo quantity_by_product: el PDF contiene exactamente 2 × [ACE-003], 6 × [BUJ-002] y 4 × [FIL-001] con sus códigos de barras y «Garantía 30 días».",
+       "También soporta salida directa a ZPL (Etiquetas ZPL y Etiquetas ZPL con precio) usando las plantillas nativas de stock."]
+    ],
+    help: [
+      ["No veo el menú Impresión Masiva de Etiquetas", "El menú vive bajo Inventario › Productos y requiere pertenecer al grupo Usuario de Inventario (stock.group_stock_user)."],
+      ["No aparece el campo Contenido adicional", "Por diseño solo es visible y se consume al elegir el formato 2 x 7 con precio (2x7xprice)."],
+      ["No veo el selector Lista de precios", "El campo pricelist_id requiere tener activo el grupo Listas de precios (product.group_product_pricelist) en Ajustes."],
+      ["Error al imprimir por producto archivado o cantidad inválida", "El asistente bloquea la impresión si no hay líneas, si la cantidad es menor a 1 o fraccionaria, o si algún producto se archivó después de añadirse."]
+    ]
   }
 };
 
@@ -393,7 +421,10 @@ const guideTargets = {
   "purchase_order_line_excel_import-asistente":[20,32,54,34],
   "purchase_order_line_excel_import-faltante":[20,28,59,44],
   "purchase_order_line_excel_import-completado":[20,38,59,22],
-  "purchase_order_line_excel_import-pedido":[2,56,95,16]
+  "purchase_order_line_excel_import-pedido":[2,56,95,16],
+  "label_mass_print-asistente":[2,79,95,20],
+  "label_mass_print-catalogo":[17,14,82,20],
+  "label_mass_print-etiquetas":[33,14,34,83]
 };
 
 function installGuide(mod, release, esc) {

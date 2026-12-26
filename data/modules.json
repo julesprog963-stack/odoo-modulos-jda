@@ -5590,7 +5590,7 @@
       "category": "inventario",
       "featured": false,
       "title": "Impresión Masiva de Etiquetas",
-      "tagline": "Menú dedicado para preparar e imprimir etiquetas de múltiples productos con cantidades individuales.",
+      "tagline": "Menú dedicado en Inventario para seleccionar variantes (inline o desde el Catálogo) y generar etiquetas QWeb/ZPL con cantidades individuales.",
       "version": "17.0.1.1.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -5602,53 +5602,70 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Simplifica el etiquetado de mercancía recién llegada o reorganizada permitiendo armar una lista con varios productos y definir cuántas etiquetas imprimir de cada uno en una sola pasada.",
-        "Ahorra tiempo frente a la impresión uno por uno desde cada ficha de producto."
+        "Agrega el menú Inventario › Productos › Impresión Masiva de Etiquetas (restringido a stock.group_stock_user) respaldado por el asistente transitorio label.mass.print y sus líneas label.mass.print.line. A diferencia del asistente estándar de Odoo —que aplica la misma cantidad a todos los productos— permite definir una cantidad entera independiente (>= 1) por cada variante y acumula duplicados automáticamente.",
+        "Hereda product.catalog.mixin para ofrecer el botón Catálogo de productos con la vista Kanban estándar de Odoo, mostrando precios unitarios reales (según la lista de precios elegida o lst_price del producto) y controles + / - para ajustar copias en vivo. Rechaza cantidades fraccionarias desde el catálogo y valida que no existan productos archivados antes de imprimir.",
+        "Soporta los 7 formatos estándar de Odoo (dymo, 2x7xprice, 4x7xprice, 4x12, 4x12xprice, zpl y zplxprice) y habilita el campo HTML Contenido adicional en 2x7xprice. Para evitar sobrescribir cantidades, instancia un product.label.layout temporal únicamente para invocar _prepare_report_data(), sustituye data['quantity_by_product'] con claves en cadena {str(product_id): cantidad} y dispara report_action() directamente sin llamar a layout.process()."
       ],
       "highlights": [
-        "Asistente/vista dedicada para cargar lotes de productos.",
-        "Control de cantidad exacta de copias por artículo.",
-        "Compatible con los formatos de etiqueta configurados en Odoo."
+        "Menú dedicado Inventario › Productos › Impresión Masiva de Etiquetas para usuarios de Inventario (stock.group_stock_user).",
+        "Cantidades individuales enteras por variante (>= 1) con acumulación automática de líneas repetidas.",
+        "Botón Catálogo de productos (product.catalog.mixin) con precios de la lista seleccionada o precio de venta (lst_price).",
+        "Reutiliza los 7 formatos estándar QWeb y ZPL de Odoo (incluye Contenido adicional HTML en 2 × 7 con precio).",
+        "Validaciones en servidor y 20 pruebas automatizadas en tests/test_label_mass_print.py (0 failed, 0 errors)."
       ],
       "usage_steps": [
-        "Instalar label_mass_print y abrir el menú de impresión masiva en Inventario.",
-        "Agregar los productos con sus cantidades y generar el documento de etiquetas."
+        "Instala label_mass_print (solo depende de los módulos nativos product y stock).",
+        "Abre Inventario › Productos › Impresión Masiva de Etiquetas, elige el formato deseado (p. ej. 2 x 7 con precio) y, si aplica, la lista de precios y el Contenido adicional.",
+        "Agrega variantes desde la tabla editable o pulsando Catálogo de productos y define cuántas etiquetas deseas imprimir de cada una.",
+        "Pulsa Imprimir Etiquetas para generar el PDF QWeb o el archivo ZPL respetando las cantidades exactas por producto."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo product y stock). Si se elige un formato con lista de precios, asegúrate de tener activas las listas de precios en el usuario (product.group_product_pricelist). El campo Contenido adicional se muestra únicamente cuando el formato es 2x7xprice. Incluye 20 pruebas automatizadas con renderizado QWeb y ZPL (0 failed, 0 errors).",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "stock / purchase",
+            "id": "cat",
+            "label": "Catálogo Kanban",
+            "sub": "product.catalog.mixin",
             "col": 0,
-            "row": 1,
+            "row": 0,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "label_mass_print",
-            "sub": "label.mass.print",
+            "id": "wiz",
+            "label": "label.mass.print",
+            "sub": "Cantidades por variante",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Vistas XML / PDF",
+            "id": "lay",
+            "label": "product.label.layout",
+            "sub": "_prepare_report_data()",
             "col": 2,
             "row": 1,
             "tone": "teal"
+          },
+          {
+            "id": "out",
+            "label": "QWeb PDF / ZPL",
+            "sub": "7 formatos estándar",
+            "col": 3,
+            "row": 1,
+            "tone": "neutral"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "cat",
+            "wiz"
           ],
           [
-            "mod",
+            "wiz",
+            "lay"
+          ],
+          [
+            "lay",
             "out"
           ]
         ]
