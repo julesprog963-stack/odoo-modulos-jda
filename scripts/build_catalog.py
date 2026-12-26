@@ -737,20 +737,33 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "sale_quotation_direct_pdf": {
         "title": "Descarga Directa de Cotización PDF",
-        "tagline": "Agrega un botón en el formulario de ventas para descargar el PDF de la cotización en un clic.",
+        "tagline": "Agrega el botón Descargar cotización PDF en el encabezado de sale.order para obtener el PDF en un solo clic.",
         "overview": [
-            "Ahorra clics al personal comercial evitando navegar al menú desplegable Imprimir cuando se requiere descargar o compartir rápidamente la cotización en PDF.",
-            "Respeta la configuración de reporte vigente en el pedido o cotización."
+            "Hereda el formulario estándar sale.view_order_form e inserta el botón Descargar cotización PDF (class btn-secondary) justo después de Vista previa. En servidor extiende sale.order con el método action_download_quotation_pdf, que invoca la acción oficial sale.action_report_saleorder.",
+            "El botón se muestra únicamente cuando la cotización ya está guardada y permanece en estado borrador o enviada (invisible=\"not id or state not in ('draft', 'sent')\"). En registros nuevos sin guardar, pedidos confirmados o cancelados se oculta automáticamente.",
+            "No crea modelos, campos, reglas de seguridad ni modifica precios, inventario o facturación. Si además instalas sale_community_iot_bridge, ese puente reutiliza este mismo botón para enviar la cotización a una impresora estándar de Community IoT en lugar de descargar el PDF."
         ],
         "highlights": [
-            "Acción directa en la barra superior de sale.order.",
-            "Compatible con formatos estándar y compactos de cotización.",
-            "Cero impacto en lógica de negocio o flujos contables."
+            "Botón Descargar cotización PDF en la barra superior del formulario sale.order junto a Vista previa.",
+            "Reutiliza sale.action_report_saleorder (respeta el formato de papel, diseño y reportes compactos instalados).",
+            "Regla de visibilidad exacta: visible solo en registros guardados con estado draft (Cotización) o sent (Cotización enviada).",
+            "Sin modelos nuevos, sin ACLs adicionales y compatible con sale_report_compact y sale_community_iot_bridge."
         ],
         "usage_steps": [
-            "Instalar sale_quotation_direct_pdf.",
-            "Abrir cualquier cotización o pedido de venta y usar el botón de descarga directa PDF."
-        ]
+            "Instala sale_quotation_direct_pdf en una base de Odoo 17 con Ventas (sale) activo.",
+            "Abre una cotización guardada en estado Cotización o Cotización enviada y localiza el botón Descargar cotización PDF junto a Vista previa.",
+            "Pulsa Descargar cotización PDF una sola vez para ejecutar sale.action_report_saleorder y obtener el documento (si la empresa aún no ha guardado su diseño de reporte, Odoo abrirá primero el asistente Configura el diseño de tu documento).",
+            "Confirma la cotización para verificar que al pasar a Orden de venta el botón se oculta automáticamente."
+        ],
+        "deploy_notes": "Si sale_community_iot_bridge está instalado en la misma base, sobrescribe el comportamiento de este botón para imprimir vía Community IoT en lugar de descargar el archivo. No contiene pruebas automatizadas.",
+        "architecture": {
+            "nodes": [
+                {"id": "btn", "label": "Formulario Ventas", "sub": "sale.order · draft / sent", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "act", "label": "action_download_quotation_pdf", "sub": "sale_quotation_direct_pdf", "col": 1, "row": 0, "tone": "primary"},
+                {"id": "pdf", "label": "PDF Cotización", "sub": "sale.action_report_saleorder", "col": 2, "row": 0, "tone": "teal"}
+            ],
+            "edges": [["btn", "act"], ["act", "pdf"]]
+        }
     },
     "sale_report_compact": {
         "title": "Reporte de Ventas Compacto",

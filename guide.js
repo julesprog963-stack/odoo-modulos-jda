@@ -79,6 +79,37 @@ const bridgeGuides = {
       ["No encuentro vistas ni ajustes en el menú", "Es esperado: este módulo no crea modelos, menús, grupos, ACL ni configuraciones en el backend. Solo inyecta una etiqueta <style> mediante herencia QWeb."],
       ["¿Qué afecta además del PDF?", "Nada más. No modifica precios, impuestos, cantidades, pedidos de venta, inventario, facturación ni el flujo de trabajo de los usuarios."]
     ]
+  },
+  sale_quotation_direct_pdf: {
+    scope: "Agrega un acceso directo en el formulario de cotizaciones para ejecutar el reporte PDF estándar de Odoo en un clic, sin cambiar datos ni permisos.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con sale_management en es_MX y cotización S00001 (3 partidas). Se capturó el formulario antes de instalar el módulo, después de instalar sale_quotation_direct_pdf 17.0.1.0.0, el PDF generado y el estado confirmado.",
+    labExtra: "En una base nueva sin diseño de documento guardado, el primer clic abre el asistente estándar de Odoo Configura el diseño de tu documento.",
+    relatedTitle: "Otros módulos de Ventas",
+    related: [
+      ["sale_report_compact", "Reporte de Ventas Compacto"],
+      ["sale_community_iot_bridge", "Impresión IoT Ventas"]
+    ],
+    steps: [
+      ["Antes", "sale_quotation_direct_pdf-antes", "Formulario estándar sin acceso directo",
+       "Cotización S00001 en Odoo 17 antes de instalar el módulo. El encabezado muestra Enviar por correo electrónico, Confirmar, Vista previa y Cancelar.",
+       "Para descargar el PDF normalmente hay que abrir el menú de acciones o impresión."],
+      ["Botón PDF", "sale_quotation_direct_pdf-despues", "Botón Descargar cotización PDF visible",
+       "Misma cotización S00001 tras instalar sale_quotation_direct_pdf. Aparece el botón secundario Descargar cotización PDF inmediatamente después de Vista previa.",
+       "Solo se muestra en cotizaciones guardadas en estado Cotización (draft) o Cotización enviada (sent)."],
+      ["PDF generado", "sale_quotation_direct_pdf-pdf", "Salida real de sale.action_report_saleorder",
+       "El método action_download_quotation_pdf invoca la acción oficial de reporte de Ventas, respetando el formato de papel, diseño y plantillas heredadas (como sale_report_compact).",
+       "Documento A4 de 1 página generado por wkhtmltopdf (28,411 bytes) con los datos ficticios de S00001."],
+      ["Confirmado", "sale_quotation_direct_pdf-confirmado", "Se oculta al confirmar la orden",
+       "Tras pulsar Confirmar, S00001 cambia a Orden de venta (state = sale). El botón Descargar cotización PDF desaparece automáticamente.",
+       "Verifica la cabecera: solo quedan Crear factura, Enviar por correo electrónico, Vista previa y Cancelar."]
+    ],
+    help: [
+      ["No aparece el botón Descargar cotización PDF", "Revisa que la cotización esté guardada (no nueva sin id) y en estado Cotización (draft) o Cotización enviada (sent). En órdenes confirmadas o canceladas el botón se oculta por diseño."],
+      ["Al pulsar se abre un asistente de diseño", "Ocurre una sola vez en bases nuevas donde la compañía aún no ha guardado su diseño de documento (Configura el diseño de tu documento). Tras guardar el diseño, los siguientes clics descargan el PDF directamente."],
+      ["El botón imprime en lugar de descargar", "Si tienes instalado sale_community_iot_bridge, ese puente reutiliza este mismo botón para enviar la cotización a una impresora estándar de Community IoT."],
+      ["¿Agrega permisos o modelos nuevos?", "No. Solo hereda sale.order y sale.view_order_form, sin tablas nuevas ni registros ACL."]
+    ]
   }
 };
 
@@ -127,7 +158,10 @@ const guideTargets = {
   quote:[20,13,16,7], sent:[75,5,25,14], "sale-queue":[2,43,76,7],
   "sale_report_compact-antes":[40,16,56,77],
   "sale_report_compact-despues":[40,16,56,77],
-  "sale_report_compact-comparativa":[50,17,47,74]
+  "sale_report_compact-comparativa":[50,17,47,74],
+  "sale_quotation_direct_pdf-antes":[1,13,37,6],
+  "sale_quotation_direct_pdf-despues":[30,13,15,6],
+  "sale_quotation_direct_pdf-confirmado":[1,13,38,6]
 };
 
 function installGuide(mod, release, esc) {
