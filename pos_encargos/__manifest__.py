@@ -3,7 +3,7 @@
     "summary": "Encargos de piezas no catalogadas desde Punto de Venta",
     "version": "17.0.11.2.0",
     "category": "Point of Sale",
-    "author": "Codex",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "purchase_stock", "mail"],
     "data": [

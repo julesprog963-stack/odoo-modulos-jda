@@ -3,7 +3,7 @@
     "summary": "Recepción en tiempo real de checadas ZKTeco vía protocolo ADMS Push para asistencias y nómina.",
     "version": "17.0.1.0.9",
     "category": "Human Resources/Attendances",
-    "author": "Refaccionaria Arsenio",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["hr", "hr_attendance"],
     "data": [

@@ -3,7 +3,7 @@
     "version": "17.0.1.0.1",
     "category": "Sales/Point of Sale",
     "summary": "Capture customer signatures for pay-later POS orders and invoices.",
-    "author": "OpenClaw",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "account"],
     "data": [

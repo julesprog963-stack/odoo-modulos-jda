@@ -10,7 +10,7 @@ The file must include barcode and quantity columns. Products are searched by
 barcode, quantities are consolidated, and existing purchase order lines are
 updated without deleting standard lines.
 """,
-    "author": "Julio A.",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["purchase", "product"],
     "data": [

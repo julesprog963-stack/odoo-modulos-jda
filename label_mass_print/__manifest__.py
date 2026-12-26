@@ -9,7 +9,7 @@
         reutilizando todos los formatos estándar de Odoo (QWeb y ZPL).
     """,
     'category': 'Inventory/Reporting',
-    'author': 'Custom',
+    'author': "JDA SOLUTIONS",
     'depends': ['product', 'stock'],
     'data': [
         'security/ir.model.access.csv',

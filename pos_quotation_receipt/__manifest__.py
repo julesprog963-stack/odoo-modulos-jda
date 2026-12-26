@@ -3,7 +3,7 @@
     "summary": "Print quotation sheets directly from the POS cart",
     "version": "17.0.1.5.3",
     "category": "Point of Sale",
-    "author": "OpenAI",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "pos_community_iot", "pos_return_barcode"],
     "external_dependencies": {

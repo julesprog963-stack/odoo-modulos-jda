@@ -3,7 +3,7 @@
     "version": "17.0.1.3.1",
     "category": "Inventory/Inventory",
     "summary": "Revisión de recepciones y búsqueda de productos en órdenes de compra.",
-    "author": "Arsenio IT",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["stock", "purchase"],
     "data": [

@@ -4,7 +4,7 @@
     "description": "Adds associated product fields on products and a POS popup to add associated product lines alongside main products.",
     "version": "17.0.1.0.0",
     "category": "Point of Sale",
-    "author": "Julio A.",
+    "author": "JDA SOLUTIONS",
     "price": 1.00,
     "currency": "USD",
     "license": "LGPL-3",

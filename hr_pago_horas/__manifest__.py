@@ -2,7 +2,7 @@
     "name": "Calculadora de Nómina por Horas y Retardos",
     "version": "17.0.1.13.0",
     "summary": "Nómina semanal unificada por horario, retardos, vacaciones LFT (Art. 76/77) con Tiempo personal, abonos a préstamos/POS y tickets PDF 58 mm.",
-    "author": "Refaccionaria Arsenio",
+    "author": "JDA SOLUTIONS",
     "category": "Human Resources",
     "license": "LGPL-3",
     "depends": [

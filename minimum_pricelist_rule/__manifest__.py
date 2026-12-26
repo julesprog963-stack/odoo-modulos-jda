@@ -3,7 +3,7 @@
     "summary": "Apply customer pricelists only after a configured minimum POS amount.",
     "version": "17.0.1.0.4",
     "category": "Sales/Point of Sale",
-    "author": "OpenClaw",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "product"],
     "data": [

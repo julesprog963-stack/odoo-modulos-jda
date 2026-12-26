@@ -4,7 +4,7 @@
     "version": "17.0.2.0.44",
     "summary": "Sesiones trazables de conteo físico ciego desde Inventario",
     "category": "Inventory/Inventory",
-    "author": "Refaccionaria Arsenio",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["stock", "barcodes", "bus"],
     "data": [

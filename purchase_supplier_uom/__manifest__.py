@@ -3,7 +3,7 @@
     'version': '17.0.1.1.0',
     'summary': 'Vendor-specific purchase UoM per product',
     'category': 'Purchases',
-    'author': 'OpenAI',
+    'author': "JDA SOLUTIONS",
     'license': 'LGPL-3',
     'depends': ['purchase_stock'],
     'data': [

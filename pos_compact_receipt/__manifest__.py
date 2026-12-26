@@ -10,7 +10,7 @@ POS Compact Receipt
 Reduces typography size, line-height, and padding/margins on POS receipts
 to save thermal paper while maintaining full legal, fiscal, product, tax, and QR code visibility.
     """,
-    'author': 'Custom Development',
+    'author': "JDA SOLUTIONS",
     'license': 'LGPL-3',
     'depends': ['point_of_sale'],
     'data': [],

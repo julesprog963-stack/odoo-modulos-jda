@@ -4,7 +4,7 @@
     "version": "17.0.1.1.5",
     "summary": "Registra intercambios sin ticket con cashier origen y trazabilidad en Punto de Venta.",
     "category": "Punto de Venta",
-    "author": "OpenClaw",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "pos_origin_cashier"],
     "data": [

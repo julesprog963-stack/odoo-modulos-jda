@@ -3,7 +3,7 @@
     "summary": "Add package quantity helper to POS order lines",
     "version": "17.0.1.2.7",
     "category": "Point of Sale",
-    "author": "OpenAI",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["product", "point_of_sale", "pos_sale", "stock"],
     "data": [

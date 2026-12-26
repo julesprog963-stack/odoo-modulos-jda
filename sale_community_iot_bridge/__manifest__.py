@@ -4,7 +4,7 @@
     "description": "Envia cotizaciones PDF de ventas a impresoras estandar configuradas en Community IoT.",
     "version": "17.0.1.0.2",
     "category": "Sales",
-    "author": "Julio A.",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": [
         "community_iot_box",

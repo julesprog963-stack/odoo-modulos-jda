@@ -3,7 +3,7 @@
     "summary": "Gestiona apartados desde Punto de Venta sin crear clientes temporales.",
     "version": "17.0.1.4.2",
     "category": "Point of Sale",
-    "author": "Codex",
+    "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": [
         "point_of_sale",
