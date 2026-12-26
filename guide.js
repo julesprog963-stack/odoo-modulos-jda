@@ -256,6 +256,37 @@ const bridgeGuides = {
       ["Una línea aparece vacía o en blanco", "Ocurre cuando no hay producto seleccionado o cuando el producto pertenece a una compañía distinta a la del movimiento (product.company_id != move.company_id)."],
       ["¿Por qué no coincide con el precio en Punto de Venta?", "Por diseño muestra lst_price (más extras de variante) convertido a la UdM del movimiento, en la moneda del producto, sin aplicar listas de precios, descuentos ni impuestos."]
     ]
+  },
+  purchase_supplier_uom: {
+    scope: "Configura una unidad de compra y múltiplos de empaque por proveedor en product.supplierinfo y conserva la trazabilidad completa en la orden de compra, recepción y factura de proveedor.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con purchase_stock y purchase_supplier_uom 17.0.1.1.0 en es_MX (grupo UdM activo). Producto [ANI-200] Juego de anillos STD (base: Unidades) con Distribuidora Norte S.A. (Unidades, $ 55.00) y Mayorista del Centro S.A. (Paquete x5, $ 250.00, Pack Only activo).",
+    labExtra: "Validaciones comprobadas por ORM: rechazo de categoría UdM incompatible (kg), rechazo de 7 Unidades cuando Pack Only exige múltiplos de 5, sincronización automática de UdM/cantidad/precio al cambiar de proveedor en borrador y propagación exacta de Purchase Trace. Sin suite de pruebas automatizadas en el addon.",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["stock_receipt_review", "Revisión visual de recepciones"],
+      ["stock_receipt_purchase_price", "Precio público en recepciones"]
+    ],
+    steps: [
+      ["Proveedores", "purchase_supplier_uom-producto", "Distinta UdM por proveedor en el mismo producto",
+       "En la pestaña Compras de [ANI-200] Juego de anillos STD se configuran dos tarifas: Distribuidora Norte S.A. compra en Unidades ($ 55.00, Pack Qty 1.00) y Mayorista del Centro S.A. en Paquete x5 ($ 250.00, Pack Qty 5.00, Pack Only activo).",
+       "El módulo calcula automáticamente Pack Qty y Equivalence (1 Paquete x5 = 5 Unidades) e impide asignar una UdM de otra categoría."],
+      ["Orden compra", "purchase_supplier_uom-compra", "Equivalencia, Pack Only y Trace en P00006",
+       "En la orden P00006 para Mayorista del Centro S.A. (2 Paquete x5 @ $ 250.00 = $ 500.00) se muestran las columnas Equivalence, Pack Only y Trace en la línea de compra.",
+       "Si cambias el proveedor en borrador, la UdM, cantidad y precio se resincronizan. Con Pack Only activo, las cantidades no múltiplo de 5 se bloquean."],
+      ["Recepción", "purchase_supplier_uom-recepcion", "Conversión a unidad base con Purchase Trace en WH/IN/00002",
+       "Al confirmar P00006, la recepción WH/IN/00002 ingresa 10.00 Unidades (UDM base) pero conserva intacta la trazabilidad: 1 Paquete x5 = 5 Unidades | $250.00 per Paquete x5 | $50.00 per Unidades base.",
+       "El inventario se almacena en la unidad base sin perder cómo se negoció la compra con el proveedor."],
+      ["Factura", "purchase_supplier_uom-factura", "Purchase Trace propagado a la factura de proveedor",
+       "En FACTU/2026/12/0001 (creada desde P00006), la línea mantiene 2.00 Paquete x5 @ $ 250.00 y hereda la columna Purchase Trace en account.move.line.",
+       "Abre el formulario de la línea de factura (o la ficha del movimiento de stock) para consultar los campos individuales de trazabilidad."]
+    ],
+    help: [
+      ["No aparece el selector Purchase UoM en el proveedor", "Activa la característica Unidades de medida (grupo uom.group_uom) en Ajustes o en el perfil de tu usuario."],
+      ["La columna Trace / Purchase Trace sale vacía", "La instantánea supplier_uom_trace_* solo se genera cuando la línea product.supplierinfo del proveedor tiene configurada explícitamente una Purchase UoM (vendor_purchase_uom_id)."],
+      ["Error al guardar una cantidad en la orden de compra", "Si el proveedor tiene activo Pack Only (round_to_vendor_pack), la cantidad total convertida a la UdM base debe ser múltiplo exacto del tamaño de empaque."],
+      ["En la tabla de orden de compra las columnas extra aparecen recortadas", "Odoo compacta columnas de texto largo en tablas anchas; abre el detalle de la línea (o usa el tooltip / campos opcionales) para leer el texto completo de Equivalence y Trace."]
+    ]
   }
 };
 
@@ -323,7 +354,11 @@ const guideTargets = {
   "stock_receipt_review-recepcion-filtro":[2,52,95,16],
   "stock_receipt_purchase_price-recepcion":[46,50,9.5,21],
   "stock_receipt_purchase_price-manual":[45,45.5,41,16.5],
-  "stock_receipt_purchase_price-entrega":[2,52,95,16]
+  "stock_receipt_purchase_price-entrega":[2,52,95,16],
+  "purchase_supplier_uom-producto":[19,43,62,15],
+  "purchase_supplier_uom-compra":[2,53,22,11],
+  "purchase_supplier_uom-recepcion":[34,50,58,10],
+  "purchase_supplier_uom-factura":[30,65,46,10]
 };
 
 function installGuide(mod, release, esc) {
