@@ -5732,7 +5732,7 @@ window.ODOO_DOCS_CATALOG = {
       "category": "inventario",
       "featured": false,
       "title": "Importación de Líneas de Compra desde Excel",
-      "tagline": "Carga masiva de líneas en órdenes de compra desde archivos Excel buscando por código de barras.",
+      "tagline": "Asistente en purchase.order para cargar líneas desde archivos .xlsx por código de barras con validación todo-o-nada y consolidación de cantidades.",
       "version": "17.0.1.0.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -5744,54 +5744,71 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Agiliza la captura de pedidos extensos de proveedor permitiendo subir un archivo Excel y emparejar automáticamente cada fila con el producto correspondiente mediante su código de barras.",
-        "Reporta filas no encontradas o con datos inválidos para que el comprador corrija antes de confirmar."
+        "Agrega el botón Importar líneas desde Excel en la cabecera de purchase.order (visible para purchase.group_purchase_user cuando el pedido no está en estado done ni cancel). Abre el asistente modal purchase.order.import.wizard con instrucciones del formato esperado (columnas obligatorias barcode y quantity en .xlsx) y un resumen visual de resultados con tarjetas de métricas.",
+        "Valida de forma estricta todo el archivo antes de escribir: exige extensión .xlsx, rechaza encabezados faltantes, filas con código vacío o cantidades cero/negativas/no numéricas, códigos duplicados en Odoo y productos con purchase_ok = False. Si al menos un código de barras no existe, aplica una regla todo-o-nada: detiene la importación sin modificar ninguna línea y muestra la lista de códigos faltantes para darlos de alta y reimportar el mismo archivo sin duplicar cantidades.",
+        "Cuando todos los códigos son válidos, consolida filas repetidas dentro del mismo Excel (usando Decimal) y suma las cantidades a las líneas existentes del pedido sin borrar otras partidas. Detecta automáticamente integraciones opcionales: product_multiple_barcodes (product.barcode.multi) para códigos alternos y purchase_supplier_uom para convertir la cantidad a la UdM de la línea antes de sumarla."
       ],
       "highlights": [
-        "Importación directa desde asistente dentro de la orden de compra.",
-        "Búsqueda automática por código de barras evitando errores de captura manual.",
-        "Validación previa de cantidades y códigos no reconocidos."
+        "Botón Importar líneas desde Excel y asistente modal con tabla de ejemplo y tarjetas de conteo (Líneas leídas, Encontrados, No encontrados).",
+        "Protección todo-o-nada: si falta un código de barras no importa ninguna línea y muestra los faltantes para reintentar sin duplicados.",
+        "Consolida códigos repetidos en el archivo y suma cantidades sobre líneas existentes del pedido usando precisión Decimal.",
+        "Validaciones en servidor: solo .xlsx, cantidad > 0, códigos únicos y productos habilitados para compra (purchase_ok).",
+        "Integración opcional automática con product_multiple_barcodes y purchase_supplier_uom."
       ],
       "usage_steps": [
-        "Instalar purchase_order_line_excel_import.",
-        "Abrir una orden de compra en borrador, ejecutar Importar desde Excel y seleccionar el archivo."
+        "Instala openpyxl en el entorno Python de Odoo y luego instala purchase_order_line_excel_import (depende de purchase y product).",
+        "Prepara un archivo .xlsx con las columnas barcode (como texto para conservar ceros iniciales) y quantity (> 0).",
+        "Abre una orden de compra editable y pulsa Importar líneas desde Excel en la barra superior.",
+        "Sube el archivo .xlsx y pulsa Importar; revisa si el resultado muestra Importación completada o la lista de códigos faltantes en Importación detenida."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Requiere la librería Python openpyxl en el entorno de Odoo (si no está instalada, el asistente muestra un UserError claro indicando cómo instalarla). La compatibilidad con product_multiple_barcodes (códigos alternos) y purchase_supplier_uom (conversión de UdM por proveedor) es opcional y automática. No incluye suite de pruebas automatizadas.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "stock / purchase",
+            "id": "xlsx",
+            "label": "Archivo .xlsx",
+            "sub": "barcode · quantity (openpyxl)",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "purchase_order_line_excel_import",
+            "id": "wiz",
+            "label": "Asistente Importación",
             "sub": "purchase.order.import.wizard",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Vistas XML / PDF",
+            "id": "val",
+            "label": "Validación todo-o-nada",
+            "sub": "barcode.multi opcional",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "po",
+            "label": "Líneas de compra",
+            "sub": "purchase.order.line",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "xlsx",
+            "wiz"
           ],
           [
-            "mod",
-            "out"
+            "wiz",
+            "val"
+          ],
+          [
+            "val",
+            "po"
           ]
         ]
       },

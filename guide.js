@@ -287,6 +287,37 @@ const bridgeGuides = {
       ["Error al guardar una cantidad en la orden de compra", "Si el proveedor tiene activo Pack Only (round_to_vendor_pack), la cantidad total convertida a la UdM base debe ser múltiplo exacto del tamaño de empaque."],
       ["En la tabla de orden de compra las columnas extra aparecen recortadas", "Odoo compacta columnas de texto largo en tablas anchas; abre el detalle de la línea (o usa el tooltip / campos opcionales) para leer el texto completo de Equivalence y Trace."]
     ]
+  },
+  purchase_order_line_excel_import: {
+    scope: "Carga masiva de líneas en pedidos de compra editables desde archivos .xlsx por código de barras, con validación todo-o-nada, consolidación de cantidades e integración opcional con códigos múltiples y UdM por proveedor.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con purchase, purchase_order_line_excel_import 17.0.1.0.0 y openpyxl 3.1.5 en es_MX. Orden P00001 (Distribuidora Norte S.A.) iniciada con 2 unidades de [FIL-001] (7501001000011) y producto [BUJ-002] (7501002000022).",
+    labExtra: "Además se comprobaron por ORM el rechazo de quantity = 0 y de productos con purchase_ok = False. Este módulo no incluye suite de pruebas automatizadas.",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["purchase_supplier_uom", "UdM de compra por proveedor"],
+      ["stock_receipt_review", "Revisión visual de recepciones"]
+    ],
+    steps: [
+      ["Asistente", "purchase_order_line_excel_import-asistente", "Botón Importar líneas desde Excel y formato esperado",
+       "Al pulsar Importar líneas desde Excel en la cabecera de P00001 se abre el asistente modal mostrando el formato requerido (columnas barcode y quantity en .xlsx) y el botón Sube tu archivo.",
+       "El botón solo aparece para usuarios de Compras en pedidos editables (oculto en done y cancel)."],
+      ["Todo o nada", "purchase_order_line_excel_import-faltante", "Importación detenida cuando falta un código de barras",
+       "Al subir pedido_faltante.xlsx con 3 filas (2 válidas + 7509999999999 inexistente), el asistente muestra Importación detenida, las tarjetas 3 / 2 / 1 y la lista de códigos pendientes.",
+       "No modifica ni agrega ninguna línea en P00001 para que puedas dar de alta el producto y reimportar el mismo archivo sin duplicar cantidades."],
+      ["Completado", "purchase_order_line_excel_import-completado", "Consolidación de filas repetidas en pedido_ok.xlsx",
+       "Al subir pedido_ok.xlsx con 3 filas ([FIL-001] × 4, [BUJ-002] × 5 y [FIL-001] × 2), el asistente confirma Importación completada con 3 líneas leídas, 2 productos encontrados y 0 faltantes.",
+       "Las dos filas del mismo código se consolidan automáticamente (4 + 2 = 6) antes de aplicarse al pedido."],
+      ["Pedido", "purchase_order_line_excel_import-pedido", "Resultado final en la orden de compra P00001",
+       "Tras cerrar el asistente, [FIL-001] suma las 2 unidades existentes más las 6 importadas (8.00, $ 680.00) y se agrega [BUJ-002] con 5.00 ($ 210.00), dejando el total en $ 1,023.50.",
+       "Si tienes instalado purchase_supplier_uom, la cantidad se convierte automáticamente a la UdM de la línea existente antes de sumarse."]
+    ],
+    help: [
+      ["Error: falta la librería openpyxl en el contenedor de Odoo", "La imagen base de Odoo 17 no trae openpyxl. Instálala en el entorno Python de Odoo (pip3 install openpyxl o en tu Dockerfile) y reinicia el servicio."],
+      ["El archivo debe tener formato .xlsx o está vacío", "Guarda la hoja como libro .xlsx (no .xls ni .csv) y verifica que la primera fila contenga exactamente los encabezados barcode y quantity."],
+      ["Se perdió un cero inicial en el código de barras", "Formatea la columna barcode como Texto en Excel antes de pegar los códigos para evitar que Excel los convierta en número."],
+      ["Error por códigos repetidos o producto no comprable", "El asistente se detiene si un código existe en más de un producto en Odoo (incluidos alternos de product.barcode.multi) o si el producto tiene desmarcada la opción Se puede comprar (purchase_ok)."]
+    ]
   }
 };
 
@@ -358,7 +389,11 @@ const guideTargets = {
   "purchase_supplier_uom-producto":[19,43,62,15],
   "purchase_supplier_uom-compra":[2,53,22,11],
   "purchase_supplier_uom-recepcion":[34,50,58,10],
-  "purchase_supplier_uom-factura":[30,65,46,10]
+  "purchase_supplier_uom-factura":[30,65,46,10],
+  "purchase_order_line_excel_import-asistente":[20,32,54,34],
+  "purchase_order_line_excel_import-faltante":[20,28,59,44],
+  "purchase_order_line_excel_import-completado":[20,38,59,22],
+  "purchase_order_line_excel_import-pedido":[2,56,95,16]
 };
 
 function installGuide(mod, release, esc) {
