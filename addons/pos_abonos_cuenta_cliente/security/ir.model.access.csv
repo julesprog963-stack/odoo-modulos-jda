@@ -1,6 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pos_customer_account_user,pos.customer.account.usuario,model_pos_customer_account,point_of_sale.group_pos_user,1,0,0,0
-access_pos_customer_account_manager,pos.customer.account.gerente,model_pos_customer_account,point_of_sale.group_pos_manager,1,1,1,0
-access_pos_customer_account_payment_user,pos.customer.account.payment.usuario,model_pos_customer_account_payment,point_of_sale.group_pos_user,1,0,0,0
-access_pos_customer_account_payment_manager,pos.customer.account.payment.gerente,model_pos_customer_account_payment,point_of_sale.group_pos_manager,1,1,1,0
-access_refund_credit_user,pos.customer.refund.credit.usuario,model_pos_customer_refund_credit,point_of_sale.group_pos_user,1,0,0,0

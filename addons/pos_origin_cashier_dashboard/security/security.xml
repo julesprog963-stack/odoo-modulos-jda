@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <record id="pos_cashier_daily_hours_company_rule" model="ir.rule">
-        <field name="name">Horas POS por compañías permitidas</field>
-        <field name="model_id" ref="model_pos_cashier_daily_hours"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-    </record>
-</odoo>
-

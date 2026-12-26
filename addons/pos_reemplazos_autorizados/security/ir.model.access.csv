@@ -1,5 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pos_replacement_authorization_user,pos.replacement.authorization user,model_pos_replacement_authorization,point_of_sale.group_pos_user,1,0,0,0
-access_pos_replacement_authorization_manager,pos.replacement.authorization manager,model_pos_replacement_authorization,point_of_sale.group_pos_manager,1,1,1,0
-access_pos_replacement_pin_manager,pos.replacement.pin manager,model_pos_replacement_pin,point_of_sale.group_pos_manager,1,1,1,0
-access_pos_replacement_pin_wizard_manager,pos.replacement.pin.wizard manager,model_pos_replacement_pin_wizard,point_of_sale.group_pos_manager,1,1,1,1

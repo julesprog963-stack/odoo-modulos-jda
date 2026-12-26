@@ -1141,6 +1141,8 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
         ),
     }
 
+    branch = f"{release}.0" if release in {"17", "18", "19"} else "17.0"
+    repo_base = "https://github.com/julesprog963-stack/odoo-modulos-jda"
     return (
         {
             "slug": slug,
@@ -1172,7 +1174,9 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
             "test_files": py["test_files"],
             "test_methods": py["test_methods"],
             "py_lines": py["py_lines"],
-            "repo_url": f"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/main/addons/{slug}",
+            "branch": branch,
+            "repo_url": f"{repo_base}/tree/{branch}/{slug}",
+            "zip_url": f"{repo_base}/releases/download/{branch}-latest/{slug}.zip",
             "cli": cli,
         }
     )

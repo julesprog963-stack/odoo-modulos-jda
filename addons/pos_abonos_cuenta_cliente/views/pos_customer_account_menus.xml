@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <menuitem id="menu_pos_customer_account" name="Saldos de cuenta de cliente" parent="point_of_sale.menu_point_of_sale" action="action_pos_customer_account" sequence="81" groups="point_of_sale.group_pos_manager"/>
-</odoo>
