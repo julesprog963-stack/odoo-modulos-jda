@@ -141,6 +141,34 @@ const bridgeGuides = {
       ["La marca que busco no se puede crear desde la regla", "Es intencional: la vista declara options=\"{'no_create': 1}\" en brand_id. Da de alta la marca primero en el catálogo de marcas (product_brand_inventory)."],
       ["¿Cómo evita afectar todos los productos en POS?", "Tanto pos.session como product_pricelist_brand_rule.js expanden cada regla de marca en reglas virtuales por plantilla de producto (brand-rule-<id>-tmpl-<tmpl_id>), evitando que el POS la trate como regla global."]
     ]
+  },
+  minimum_pricelist_rule: {
+    scope: "Controla en tiempo real y en servidor que una tarifa especial en Punto de Venta solo se aplique cuando el subtotal base alcanza el mínimo configurado.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con point_of_sale en es_MX. Tarifa Pública ($100.00) y Mayoreo (-20%, compra mínima $500.00) asignada a Cliente Mayoreo S.A. Además pasaron las 3 pruebas automatizadas del módulo (0 failed, 0 errors).",
+    labExtra: "La comparación se calcula sobre el subtotal en tarifa pública base antes de aplicar el descuento, excluyendo devoluciones y vales.",
+    relatedTitle: "Otros módulos de Ventas",
+    related: [
+      ["product_pricelist_brand_rule", "Regla de precios por marca"],
+      ["sale_quotation_direct_pdf", "Descarga directa PDF"]
+    ],
+    steps: [
+      ["Configuración", "minimum_pricelist_rule-config", "Sección Compra minima POS en la lista de precios",
+       "En la tarifa Mayoreo (-20%) se activa Activar compra minima, se define Compra minima requerida = 500.00 y se personaliza Mensaje informativo usando el marcador %(amount)s.",
+       "El sistema impide guardar montos negativos o dejar 0.00 si la regla está activa."],
+      ["Bajo el mínimo", "minimum_pricelist_rule-bloqueado", "Mantiene tarifa pública y avisa cuánto falta",
+       "Con Cliente Mayoreo S.A. y 3 unidades × $100.00 ($300.00 < $500.00), el POS mantiene Tarifa Pública (USD) y muestra el aviso bajo el total.",
+       "El mensaje indica exactamente: Esta lista requiere una compra minima de $ 500.00 · Faltan $ 200.00 para aplicar la lista especial."],
+      ["Mínimo alcanzado", "minimum_pricelist_rule-aplicado", "Aplica Mayoreo (-20%) automáticamente",
+       "Al subir a 5 unidades ($500.00 base ≥ $500.00), el aviso desaparece, la tarifa activa cambia a Mayoreo (-20%) (USD) y cada unidad baja a $80.00.",
+       "Comprueba el total actualizado ($400.00) y el precio en la tarjeta del producto ($80.00)."]
+    ],
+    help: [
+      ["No se activa el aviso ni el cambio de tarifa en POS", "Verifica que la tarifa pública y la tarifa especial estén en las listas disponibles del Punto de Venta y que use_pricelist esté activo en la configuración de la caja."],
+      ["Al cobrar muestra error de tarifa", "check_pos_minimum_prices valida en servidor el mismo carrito antes de guardar o pagar. Si el pedido cambió de total o trae precios desactualizados, actualiza la tarifa antes de continuar."],
+      ["¿Las devoluciones o vales restan para el mínimo?", "No. El cálculo ignora líneas con cantidad <= 0, refunded_orderline_id y descuentos de vales de reembolso (pos_refund_voucher_discount)."],
+      ["¿Aplica también a Ventas (sale.order) o solo POS?", "Solo a Punto de Venta (POS). En backend de Ventas las listas se comportan de forma estándar."]
+    ]
   }
 };
 
@@ -196,7 +224,10 @@ const guideTargets = {
   "product_pricelist_brand_rule-antes":[14,47,26,25],
   "product_pricelist_brand_rule-regla":[14,74,36,6],
   "product_pricelist_brand_rule-lista":[2,37,42,6],
-  "product_pricelist_brand_rule-venta":[2,48,96,13]
+  "product_pricelist_brand_rule-venta":[2,48,96,13],
+  "minimum_pricelist_rule-config":[2,36,94,24],
+  "minimum_pricelist_rule-bloqueado":[0,57,37,7],
+  "minimum_pricelist_rule-aplicado":[0,55,37,14]
 };
 
 function installGuide(mod, release, esc) {

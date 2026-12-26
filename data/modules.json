@@ -6323,7 +6323,7 @@
       "category": "ventas",
       "featured": false,
       "title": "Monto Mínimo para Lista de Precios",
-      "tagline": "Aplica tarifas preferenciales de cliente en POS solo al superar un monto mínimo configurado.",
+      "tagline": "Condiciona tarifas preferenciales en Punto de Venta a un monto mínimo base y valida el pedido también en servidor.",
       "version": "17.0.1.0.4",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -6335,41 +6335,55 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Protege el margen comercial condicionando la activación de listas de precios especiales (por ejemplo mayoreo) a que la orden del Punto de Venta alcance el importe mínimo establecido.",
-        "Si el carrito no cumple el mínimo, mantiene la tarifa pública automáticamente."
+        "Extiende product.pricelist con el grupo Compra minima POS (minimum_rule_active, minimum_rule_amount y minimum_rule_message con marcador %(amount)s). Cuando un cliente tiene asignada una tarifa especial en POS, el módulo evalúa el subtotal del carrito calculado con la tarifa pública base.",
+        "Mientras no se alcance el mínimo configurado, mantiene automáticamente la tarifa pública y muestra un aviso informativo bajo el resumen del pedido (OrderWidget) indicando el monto mínimo y cuánto falta para activar la tarifa especial. Al alcanzar o superar el umbral, aplica la tarifa preferencial y actualiza todos los precios en vivo.",
+        "Además del control visual en OWL/JS, valida los importes en servidor antes de sincronizar o cobrar mediante pos.order.check_pos_minimum_prices (invocado en _process_order y desde PaymentScreen._isOrderValid). Excluye devoluciones y vales de reembolso del subtotal mínimo, conserva el origen del precio en pos.order.line.price_type y guarda la tarifa solicitada en pos.order.minimum_candidate_id."
       ],
       "highlights": [
-        "Umbral mínimo configurable por lista de precios.",
-        "Evaluación automática en tiempo real dentro del carrito POS.",
-        "Sin intervención manual ni cálculos externos por parte del cajero."
+        "Configuración directa en product.pricelist (Activar compra minima, Compra minima requerida y Mensaje informativo).",
+        "Aviso dinámico en POS debajo del total indicando el mínimo y el importe faltante.",
+        "Cambio automático entre tarifa pública y tarifa especial al agregar, quitar o ajustar cantidades.",
+        "Doble validación frontend OWL y backend (check_pos_minimum_prices) excluyendo devoluciones y vales de reembolso.",
+        "Incluye 3 pruebas automatizadas en tests/test_minimum_prices.py (umbral, canasta mixta, líneas manuales y devoluciones)."
       ],
       "usage_steps": [
-        "Instalar minimum_pricelist_rule y definir el monto mínimo en la lista de precios.",
-        "Probar en POS órdenes por debajo y por encima del umbral configurado."
+        "Instala minimum_pricelist_rule (solo requiere módulos nativos point_of_sale y product) y habilita listas de precios en la configuración del POS.",
+        "Abre la tarifa preferencial (p. ej. Mayoreo), activa Activar compra minima, indica Compra minima requerida (> 0) y ajusta el Mensaje informativo usando %(amount)s.",
+        "Asigna esa tarifa al cliente e incluye tanto la tarifa pública como la tarifa especial en las listas disponibles del Punto de Venta.",
+        "En la caja POS selecciona al cliente y agrega productos por debajo del mínimo: verás que mantiene la tarifa pública y muestra cuánto falta.",
+        "Aumenta la cantidad hasta igualar o superar el mínimo base para confirmar que el aviso desaparece y la tarifa especial se aplica automáticamente."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo point_of_sale y product). La validación check_pos_minimum_prices rechaza ventas si el cliente envía una tarifa distinta a la esperada o precios alterados.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "pl",
+            "label": "Lista de precios",
+            "sub": "minimum_rule_amount",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "minimum_pricelist_rule",
-            "sub": "Extensión ORM",
+            "id": "pos",
+            "label": "Carrito POS",
+            "sub": "OrderWidget / OWL",
             "col": 1,
-            "row": 1,
+            "row": 0,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Vistas XML / PDF",
+            "id": "srv",
+            "label": "Validación servidor",
+            "sub": "check_pos_minimum_prices",
+            "col": 1,
+            "row": 2,
+            "tone": "teal"
+          },
+          {
+            "id": "res",
+            "label": "Tarifa aplicada",
+            "sub": "Pública ↔ Especial",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -6377,12 +6391,20 @@
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "pl",
+            "pos"
           ],
           [
-            "mod",
-            "out"
+            "pl",
+            "srv"
+          ],
+          [
+            "pos",
+            "res"
+          ],
+          [
+            "srv",
+            "res"
           ]
         ]
       },
