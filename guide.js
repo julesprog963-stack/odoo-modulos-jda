@@ -197,6 +197,37 @@ const bridgeGuides = {
       ["El ticket se corta o sale en dos hojas en PDF", "El formato de papel Recibo de pago 80 mm tiene page_height = 150 mm. Ajusta esa altura en Ajustes técnicos → Formatos de papel si tus recibos incluyen logotipo y varias facturas aplicadas."],
       ["¿Cambia pagos de pólizas o asientos manuales?", "No. El método action_create_payments comprueba move.is_invoice(include_receipts=True); cualquier otro asiento conserva la respuesta estándar de Odoo."]
     ]
+  },
+  stock_receipt_review: {
+    scope: "Agrega búsqueda instantánea multipalabra en órdenes de compra y control visual de Revisado, código de barras y filtro por código en recepciones entrantes sin alterar stock ni validaciones.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con stock, purchase y stock_receipt_review en es_MX. Orden P00001 para Distribuidora Norte S.A. con 3 partidas ([FIL-001], [BUJ-002], [ACE-003]) y recepción entrante WH/IN/00001. Además pasaron las 6 pruebas automatizadas del módulo (0 failed, 0 errors).",
+    labExtra: "Las búsquedas son transitorias (no se guardan en la base de datos) y la casilla Revisado es estrictamente visual. Si product_multiple_barcodes está instalado, los códigos adicionales (barcode_ids) se indexan automáticamente.",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["stock_receipt_purchase_price", "Precio público en recepciones"],
+      ["pos_inventario_inicial", "Inventario inicial ciego"]
+    ],
+    steps: [
+      ["Orden de compra", "stock_receipt_review-compra", "Campo Buscar producto en esta orden",
+       "Dentro de la pestaña Productos de la orden de compra P00001 aparece el campo transitorio Buscar producto en esta orden (widget OWL purchase_receipt_product_search), listo para filtrar partidas sin recargar la página.",
+       "El texto de búsqueda no se persiste al guardar la orden ni afecta las líneas de compra."],
+      ["Filtro compra", "stock_receipt_review-compra-filtro", "Búsqueda multipalabra sin acentos ni mayúsculas",
+       "Al escribir \"bujia\" (sin tilde), el filtro aísla al instante la partida [BUJ-002] Bujía de encendido cobre. También busca en descripción, referencia interna, código de barras y claves o nombres del proveedor en seller_ids.",
+       "Borra el texto o pulsa la × para volver a mostrar las 3 partidas; el subtotal y total de la orden permanecen intactos."],
+      ["Recepción", "stock_receipt_review-recepcion", "Columnas Revisado y Código de barras en WH/IN/00001",
+       "En la pestaña Operaciones de recepciones entrantes (picking_type_code = 'incoming') se añaden Buscar código de barras, la casilla persistente Revisado (copy=False) y la columna de solo lectura Código de barras.",
+       "Marcar Revisado en [FIL-001] solo apoya la verificación visual; no cambia demanda, cantidad hecha, reservas ni validación."],
+      ["Filtro código", "stock_receipt_review-recepcion-filtro", "Filtro instantáneo por código de barras parcial",
+       "Al escanear o escribir \"7501002\" en Buscar código de barras, la tabla muestra únicamente la partida 7501002000022 ([BUJ-002]).",
+       "Si tienes product_multiple_barcodes instalado, también localiza automáticamente los códigos adicionales en barcode_ids."]
+    ],
+    help: [
+      ["No veo las columnas en una entrega o transferencia interna", "Es comportamiento esperado: la vista heredada solo muestra el filtro, Revisado y Código de barras cuando picking_type_code == 'incoming' (recepciones entrantes)."],
+      ["El filtro no aparece tras instalar o actualizar", "Recarga el navegador con Ctrl+Shift+R (o limpia caché de assets) para cargar los 2 widgets OWL y sus plantillas XML."],
+      ["¿Marcar Revisado bloquea validar la recepción?", "No. El campo reception_reviewed es estrictamente visual y persistente por movimiento (copy=False); no interfiere con cantidades, reservas ni el botón Validar."],
+      ["¿Necesito instalar product_multiple_barcodes?", "No es obligatorio. El módulo solo depende de stock y purchase, y detecta automáticamente barcode_ids si product_multiple_barcodes está instalado."]
+    ]
   }
 };
 
@@ -257,7 +288,11 @@ const guideTargets = {
   "minimum_pricelist_rule-bloqueado":[0,57,37,7],
   "minimum_pricelist_rule-aplicado":[0,55,37,14],
   "account_payment_pos_ticket-asistente":[14,62,9,7],
-  "account_payment_pos_ticket-pago":[1,13,10,6]
+  "account_payment_pos_ticket-pago":[1,13,10,6],
+  "stock_receipt_review-compra":[2,54,18,7],
+  "stock_receipt_review-compra-filtro":[2,54,95,20],
+  "stock_receipt_review-recepcion":[2,52,50,17],
+  "stock_receipt_review-recepcion-filtro":[2,52,95,16]
 };
 
 function installGuide(mod, release, esc) {

@@ -6095,7 +6095,7 @@ window.ODOO_DOCS_CATALOG = {
       "category": "inventario",
       "featured": false,
       "title": "Revisión Visual de Recepciones",
-      "tagline": "Agiliza la revisión de mercancía entrante y la búsqueda de productos en órdenes de compra.",
+      "tagline": "Agrega control visual de revisado, código de barras y filtros instantáneos en recepciones entrantes y órdenes de compra.",
       "version": "17.0.1.3.1",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -6107,41 +6107,54 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Incorpora ayudas visuales y mejoras de búsqueda durante la validación de recepciones de compra para confirmar rápidamente artículo, presentación y cantidad esperada frente a la recibida.",
-        "Reduce discrepancias de inventario originadas en ingresos con múltiples referencias similares."
+        "Extiende la pestaña Operaciones de recepciones entrantes (stock.picking con picking_type_code = 'incoming') añadiendo el campo de filtro Buscar código de barras (widget OWL stock_receipt_barcode_search), la columna persistente Revisado (reception_reviewed, copy=False) y la columna de solo lectura Código de barras (reception_product_barcode). La casilla Revisado es estrictamente visual: no modifica cantidades, reservas, movimientos ni el flujo de validación.",
+        "Extiende también el formulario de órdenes de compra (purchase.order) con el filtro Buscar producto en esta orden (widget OWL purchase_receipt_product_search). Admite búsqueda multipalabra insensible a acentos y mayúsculas sobre nombre, descripción de línea, referencia interna, código de barras y códigos o nombres del proveedor en seller_ids (limitados al proveedor comercial de la orden, la variante y la compañía).",
+        "Ambos campos de búsqueda son transitorios (no se almacenan en base de datos ni ensucian la orden al guardar) y se integran de forma opcional con product_multiple_barcodes: si el campo barcode_ids existe en el producto, todos los códigos adicionales también se incluyen automáticamente en la búsqueda. No crea modelos nuevos, menús ni reglas de seguridad."
       ],
       "highlights": [
-        "Interfaz optimizada para verificación visual en recepciones de almacén.",
-        "Búsqueda mejorada de productos en órdenes de compra vinculadas.",
-        "Integrable con flujos de etiquetado e inventario inicial."
+        "Columna Revisado (checkbox persistente, copy=False) y columna Código de barras en recepciones entrantes (stock.picking).",
+        "Filtro instantáneo por código de barras en recepciones (stock_receipt_barcode_search) compatible con lector y coincidencias parciales.",
+        "Filtro instantáneo en órdenes de compra (purchase_receipt_product_search) multipalabra, sin distinción de acentos ni mayúsculas.",
+        "Soporte opcional automático para códigos adicionales si está instalado product_multiple_barcodes (barcode_ids).",
+        "Sin impacto en inventario, reservas ni validación; incluye 6 pruebas automatizadas (0 failed, 0 errors)."
       ],
       "usage_steps": [
-        "Instalar stock_receipt_review.",
-        "Validar recepciones utilizando las columnas y herramientas de revisión integradas."
+        "Instala stock_receipt_review (requiere únicamente los módulos nativos stock y purchase; product_multiple_barcodes es opcional).",
+        "Abre una orden de compra con varias partidas y escribe en Buscar producto en esta orden nombre, referencia, código de barras o clave de proveedor (p. ej. \"bujia\").",
+        "Abre la recepción entrante vinculada (WH/IN/...), revisa las columnas Revisado y Código de barras y marca cada partida verificada físicamente.",
+        "Escanea o escribe un código parcial en Buscar código de barras para aislar la línea deseada; borra el texto para volver a ver todas las líneas."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias obligatorias de terceros: la compatibilidad con product_multiple_barcodes se detecta dinámicamente si existe barcode_ids en el producto. Tras instalar o actualizar, recarga el navegador con Ctrl+Shift+R para actualizar los recursos OWL/JS. Incluye tests Python en tests/test_stock_receipt_review.py y tests/test_purchase_product_search.py (6 pruebas, 0 fallos).",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 2 JS",
+            "id": "po",
+            "label": "Orden de compra",
+            "sub": "purchase.order.line",
             "col": 0,
-            "row": 1,
+            "row": 0,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "stock_receipt_review",
-            "sub": "Extensión ORM",
+            "id": "in",
+            "label": "Recepción entrante",
+            "sub": "stock.picking (incoming)",
+            "col": 0,
+            "row": 2,
+            "tone": "neutral"
+          },
+          {
+            "id": "owl",
+            "label": "Filtros OWL + Revisado",
+            "sub": "Campos transitorios / copy=False",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Vistas XML / PDF",
+            "id": "res",
+            "label": "Búsqueda sin alterar stock",
+            "sub": "barcode_ids opcional",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -6149,12 +6162,16 @@ window.ODOO_DOCS_CATALOG = {
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "po",
+            "owl"
           ],
           [
-            "mod",
-            "out"
+            "in",
+            "owl"
+          ],
+          [
+            "owl",
+            "res"
           ]
         ]
       },
