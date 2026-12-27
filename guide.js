@@ -346,6 +346,52 @@ const bridgeGuides = {
       ["No veo el selector Lista de precios", "El campo pricelist_id requiere tener activo el grupo Listas de precios (product.group_product_pricelist) en Ajustes."],
       ["Error al imprimir por producto archivado o cantidad inválida", "El asistente bloquea la impresión si no hay líneas, si la cantidad es menor a 1 o fraccionaria, o si algún producto se archivó después de añadirse."]
     ]
+  },
+  pos_inventario_inicial: {
+    scope: "Suite integral de inventario físico ciego en Odoo 17: configuración con PIN hash por tipo, rutas obligatorias compartidas, captura OWL guiada en plano, auditoría inmutable, tienda virtual y dashboards separados de incidencias.",
+    labTitle: "Entorno de prueba · Odoo 17 · 107 tests Python + 3 suites Node",
+    lab: "Base limpia con stock, barcodes, bus y pos_inventario_inicial 17.0.2.0.44 en es_MX. Escenario ficticio sobre WH/Existencias con 5 anaqueles (A1, A2, L1, C1, M1), 6 productos automotrices, Ruta Pasillo A, Plano Principal (2 secciones, 4 diseños de anaquel, obstáculo y texto), sesión cerrada INV-2026-00133 (con diferencias reales +2, -1 y +1), 4 incidencias (3 pendientes / 1 atendida) y sesión activa INV-2026-00134.",
+    labExtra: "Pruebas verificadas: 107/107 tests Python (0 failed, 0 errors; 3 omitidas por falta de mrp) más test_inventory_barcode.cjs (PASS), test_inventory_retry.cjs (PASS) y test_warehouse_map_path.cjs (11/11 pass).",
+    relatedTitle: "Otros módulos de Inventario y Compras",
+    related: [
+      ["stock_receipt_review", "Revisión visual de recepciones"],
+      ["label_mass_print", "Impresión masiva de etiquetas"]
+    ],
+    steps: [
+      ["Ajustes y PIN", "pos_inventario_inicial-ajustes", "Ajustes de conteo por compañía y PIN adicionales",
+       "En Inventario físico › Configuración › Ajustes de conteo se fijan la ubicación interna predeterminada (WH/Existencias), el tipo por defecto (Inicial o Cíclico), la opción de ocultar el inventario físico estándar de Odoo y los PIN adicionales de compañía (4–12 dígitos, guardados como hash).",
+       "Cada tipo (Cíclico e Inicial) tiene su propia protección independiente del PIN individual del inventariador."],
+      ["Rutas", "pos_inventario_inicial-rutas", "Ruta Pasillo A con paradas ordenadas",
+       "En Configuración › Rutas de inventariado se definen las rutas obligatorias (aquí A1 → A2 → L1 → C1 → M1). Editar una ruta maestra solo afecta a nuevas sesiones; las iniciadas conservan su recorrido original.",
+       "El servidor impide iniciar conteos sin ruta, con rutas vacías, con anaqueles archivados o de otra ubicación interna."],
+      ["Editor plano", "pos_inventario_inicial-editor-mapa", "Diseñador interactivo con 4 diseños de anaquel y secciones",
+       "Desde Planos del almacén › Editar plano se abre el editor OWL (250–3000 px) con deshacer/rehacer, zoom, secciones, entrada, obstáculos, textos y los 4 diseños reales: cajas (A1/A2), llantas (L1), cascos (C1) y mostrador metálico (M1).",
+       "Los obstáculos bloquean el cálculo de rutas peatonales; los textos libres no interfieren con el recorrido."],
+      ["Inicio PIN", "pos_inventario_inicial-captura", "Identificación ciega por PIN individual y selección de ruta",
+       "Al abrir Capturar conteo aparece la pantalla 01 · IDENTIFICACIÓN: PIN individual del inventariador, selector Inicial / Cíclico, ubicación interna, ruta obligatoria y acceso para reanudar una sesión pausada.",
+       "El conteo permanece ciego: nunca expone existencias teóricas al capturista durante la captura."],
+      ["Ruta activa", "pos_inventario_inicial-escaneo", "Sesión activa INV-2026-00134 con ruta ortogonal guiada",
+       "Al iniciar Ruta Pasillo A, el plano resalta el anaquel asignado (1 · A1) y traza automáticamente el recorrido ortogonal desde Entrada rodeando la Columna central hasta 5 · M1.",
+       "En vueltas compartidas, cada inventariador recibe el siguiente anaquel libre con reserva exclusiva para evitar duplicar trabajo."],
+      ["Sesión", "pos_inventario_inicial-sesiones", "Control de sesión INV-2026-00133 y vuelta compartida",
+       "El formulario de sesión reúne estado (Cerrada), progreso (100 %), enlace a la vuelta compartida (#67), ruta planificada y las pestañas Ruta, Conteos, Sin alta y Bitácora.",
+       "Las correcciones posteriores crean revisiones versionadas sin sobrescribir el historial original."],
+      ["Diferencias", "pos_inventario_inicial-conteos", "Conteos y ajustes con diferencias reales conciliadas",
+       "En Conteos y ajustes se auditan cada revisión y su impacto: [FIL-001] 12.00 vs 10.00 (+2.00, Sin código o etiqueta), [ACE-003] 14.00 vs 15.00 (-1.00, Precio diferente) y [CAS-205] 6.00 vs 5.00 (+1.00, Mal ubicado), todos Aplicados.",
+       "La conciliación contempla movimientos intermedios ocurridos entre un reconteo y la confirmación final."],
+      ["Tienda virtual", "pos_inventario_inicial-tienda", "Ver tienda virtual: búsqueda, marcador y último conteo",
+       "Al buscar «filtro» en Ver tienda virtual, el sistema coloca el marcador sobre el anaquel exacto (A1) y muestra en el panel derecho [FIL-001] Filtro de aire estándar, Contado: 12 Unidades y el acceso Ver anaquel.",
+       "Las cantidades corresponden a la instantánea del último conteo terminado (no exponen conteos aún en curso ni stock en tiempo real)."],
+      ["Incidencias", "pos_inventario_inicial-incidencias", "Dashboard de Administración de inventario e incidencias",
+       "La app independiente Incidencias de inventario (también bajo Inventario físico › Incidencias) separa Encargado de almacén y Administración. Aquí se ven 3 pendientes / 1 atendidas (Producto sin alta, Precio diferente: 269, Sin código o etiqueta) y la pestaña Reconteos y diferencias.",
+       "Atender casos requiere nota obligatoria y conserva autor, fecha e historial sin alterar precios, códigos ni existencias."]
+    ],
+    help: [
+      ["No puedo iniciar una ruta porque pide un PIN adicional", "El tipo Cíclico exige PIN adicional de compañía por defecto (y el Inicial puede activarlo por separado). Configura o desactiva ese PIN en Inventario físico › Configuración › Ajustes de conteo."],
+      ["La pantalla de captura no muestra rutas disponibles", "Crea anaqueles en Configuración › Anaqueles y al menos una ruta activa de la misma compañía y ubicación interna en Configuración › Rutas de inventariado."],
+      ["Un anaquel no muestra productos en Ver tienda virtual", "Por diseño, los anaqueles con tareas pendientes, activas o incompletas permanecen ocultos hasta terminar y cerrar su conteo."],
+      ["El Encargado de almacén no ve ciertos tipos de incidencia", "En Incidencias de inventario › Tipos de incidencia, solo los tipos con Visible para almacén activo (por defecto los 4 iniciales) aparecen en el dashboard de almacén; Administración ve todos y puede reabrir casos con motivo."]
+    ]
   }
 };
 
@@ -424,7 +470,16 @@ const guideTargets = {
   "purchase_order_line_excel_import-pedido":[2,56,95,16],
   "label_mass_print-asistente":[2,79,95,20],
   "label_mass_print-catalogo":[17,14,82,20],
-  "label_mass_print-etiquetas":[33,14,34,83]
+  "label_mass_print-etiquetas":[33,14,34,83],
+  "pos_inventario_inicial-ajustes":[14,41,72,46],
+  "pos_inventario_inicial-rutas":[2,42,95,34],
+  "pos_inventario_inicial-editor-mapa":[22,34,52,41],
+  "pos_inventario_inicial-captura":[52,30,35,55],
+  "pos_inventario_inicial-escaneo":[4,46,54,52],
+  "pos_inventario_inicial-sesiones":[2,60,95,33],
+  "pos_inventario_inicial-conteos":[44,15,55,29],
+  "pos_inventario_inicial-tienda":[75,16,24,27],
+  "pos_inventario_inicial-incidencias":[1,56,98,42]
 };
 
 function installGuide(mod, release, esc) {

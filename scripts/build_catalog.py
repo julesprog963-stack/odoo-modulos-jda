@@ -267,35 +267,44 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_inventario_inicial": {
         "title": "Inventario Inicial Ciego",
-        "tagline": "Sesiones trazables de conteo físico ciego con roles, zonas, lotes de escaneo, verificación y aplicación auditada a stock.",
+        "tagline": "Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias.",
         "overview": [
-            "Proporciona un motor completo de conteo físico ciego dentro de Inventario para arranques de almacén o auditorías periódicas sin sesgar al personal con las cantidades teóricas del sistema. Organiza el trabajo en sesiones, zonas, ubicaciones y lotes de captura.",
-            "Separando claramente los perfiles de capturista y verificador, permite registrar conteos múltiples, detectar discrepancias automáticamente, solicitar reconteos específicos y aprobar el ajuste final antes de impactar las existencias reales en stock.quant.",
-            "Incorpora una suite extensa de pruebas automatizadas y vistas operativas ágiles para grandes volúmenes de SKU, incluyendo historial de incidencias y métricas de avance por sesión."
+            "Suite integral de inventario físico ciego sobre Inventario (stock, barcodes, bus) diseñada para arranques de almacén y conteos cíclicos auditables. Separa la operación en seis bloques integrados: configuración de seguridad y PIN (pos.inventory.settings), anaqueles y rutas obligatorias (pos.inventory.physical.location y pos.inventory.route), captura ciega guiada por ruta en OWL (inventory_client_action.js), vueltas compartidas multiusuario con reserva exclusiva (pos.inventory.route.run y route.stop), editor visual de planos y tienda virtual (warehouse_map.js), y dos dashboards independientes de incidencias (incident_dashboard.js).",
+            "Durante la captura el conteo es estrictamente ciego: jamás expone existencias teóricas al inventariador ni en el cliente ni en la API de la tienda virtual mientras haya una tarea abierta. Soporta conteo por unidad o empaque (bodega y mostrador), identificación por PIN individual más PIN adicional de compañía con hash criptográfico (independiente para Inicial y Cíclico), reintentos idempotentes mediante request_key, conciliación automática de movimientos ocurridos durante el conteo y correcciones versionadas (Recontar el total o Sumar un hallazgo) con bitácora inmutable (pos.initial.inventory.event).",
+            "El diseñador de planos (pos.inventory.map) admite lienzos de 250 a 3000 px, secciones rectangulares, obstáculos, textos libres, rotación, punto de entrada y 4 diseños de anaquel (boxes, metal, tires, helmets) con cálculo de rutas ortogonales que esquivan obstáculos. La tienda virtual permite buscar por nombre, referencia o código de barras y ubica cada hallazgo con marcador sobre el anaquel mostrando la instantánea del último conteo terminado. Los dashboards de incidencias separan Encargado de almacén y Administración de inventario con 7 tipos iniciales configurables, atención con nota obligatoria e historial auditable."
         ],
         "highlights": [
-            "Conteo físico ciego real: oculta existencias teóricas a los operadores durante la captura.",
-            "Estructura por sesiones, zonas, asignaciones y lotes con soporte para reconteos.",
-            "Flujo de revisión y aprobación con trazabilidad completa de diferencias antes de aplicar ajustes.",
-            "Aplicación controlada y auditable sobre cantidades de inventario en Odoo.",
-            "Extensa cobertura de pruebas automatizadas en backend."
+            "Conteo físico 100% ciego con acceso por PIN individual y PIN adicional opcional de compañía (hash) independiente para Inicial y Cíclico.",
+            "Rutas planificadas obligatorias y vueltas compartidas: varios inventaristas toman el siguiente anaquel libre sin duplicar trabajo ni colisionar.",
+            "Corrección versionada en el anaquel anterior (Volver a mi anaquel anterior), pausa/reanudación con reserva conservada e idempotencia por request_key.",
+            "Conciliación automática de movimientos intermedios y bitácora inmutable con vistas separadas para Conteos y ajustes, No escaneados y Sin alta.",
+            "Editor de planos interactivo con 4 diseños de anaquel (cajas, mostrador metálico, llantas, cascos), secciones, obstáculos, rotación y zoom.",
+            "Tienda virtual con buscador, filtro por sección, giro/arrastre del plano y marcador sobre el anaquel (instantánea del último conteo terminado).",
+            "App y submenú dedicados de Incidencias de inventario con 2 roles (Encargado de almacén y Administración), 7 tipos configurables y reapertura con motivo.",
+            "Amplia cobertura de pruebas: 107 pruebas Python (0 failed, 0 errors; 3 MRP omitidas sin mrp) y 3 suites Node .cjs pasando al 100%."
         ],
         "usage_steps": [
-            "Instalar pos_inventario_inicial y asignar los grupos de seguridad de capturista, supervisor o aprobador.",
-            "Crear una sesión de inventario ciego seleccionando almacén, ubicaciones o alcance de productos.",
-            "Abrir la sesión y asignar zonas o lotes de conteo al equipo operativo.",
-            "Registrar conteos físicos desde las vistas de captura sin exponer stock teórico.",
-            "Revisar discrepancias, ejecutar reconteos necesarios y aprobar la aplicación final de existencias."
+            "Instala pos_inventario_inicial (depende de stock, barcodes y bus) y asigna los grupos: Usuario/Responsable de Inventario, Encargado de almacén y Administración de inventario.",
+            "Configura en Inventario físico › Configuración › Ajustes de conteo la ubicación interna predeterminada, el tipo por defecto (Inicial o Cíclico) y los PIN adicionales de compañía.",
+            "Da de alta los anaqueles (A1, A2, L1, C1, M1) en Configuración › Anaqueles, arma el recorrido en Rutas de inventariado y dibuja el almacén en Planos del almacén.",
+            "Desde Inventario físico › Capturar conteo, el inventariador ingresa su PIN individual, elige Inicial o Cíclico y selecciona una ruta para recibir su primer anaquel y la ruta ortogonal guiada.",
+            "Registra cantidades (bodega y mostrador), incidencias y productos sin alta; usa Terminar anaquel y continuar para avanzar dentro de la vuelta compartida hasta cerrar la sesión.",
+            "Audita diferencias en Sesiones, Conteos y ajustes y Bitácora; explora ubicaciones desde Ver tienda virtual y atiende casos desde Incidencias de inventario."
         ],
+        "deploy_notes": "Sin dependencias de terceros (solo stock, barcodes y bus). Las 3 pruebas de exclusión de kits fantasma solo se ejecutan si mrp está instalado. Desde 17.0.2.0.42 se evita el uso de crypto.randomUUID() para permitir crear secciones y elementos del plano también por HTTP. Ejecuta 107 tests Python (131 con subtests, 0 fallos) y 3 suites Node .cjs (11/11 en rutas del plano).",
         "architecture": {
             "nodes": [
-                {"id": "ses", "label": "Sesión Ciega", "sub": "Alcance / Zonas", "col": 0, "row": 1, "tone": "neutral"},
-                {"id": "cap", "label": "Captura Física", "sub": "Sin stock teórico", "col": 1, "row": 0, "tone": "primary"},
-                {"id": "rec", "label": "Reconteos", "sub": "Resolución diff", "col": 1, "row": 2, "tone": "neutral"},
-                {"id": "rev", "label": "Revisión / Aprob.", "sub": "Auditoría", "col": 2, "row": 1, "tone": "teal"},
-                {"id": "stk", "label": "Ajuste Stock", "sub": "stock.quant", "col": 3, "row": 1, "tone": "neutral"},
+                {"id": "cfg", "label": "Ajustes / Anaqueles / Rutas", "sub": "PIN hash · pos.inventory.route", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "map", "label": "Editor de Planos", "sub": "4 diseños · secciones · A*", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "cap", "label": "Captura Ciega OWL", "sub": "inventory_client_action.js", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "run", "label": "Vueltas Compartidas", "sub": "route.run · bitácora inmutable", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "vst", "label": "Tienda Virtual", "sub": "Último conteo terminado", "col": 2, "row": 2, "tone": "teal"},
+                {"id": "inc", "label": "Dashboards Incidencias", "sub": "Almacén / Administración", "col": 3, "row": 1, "tone": "neutral"}
             ],
-            "edges": [["ses", "cap"], ["cap", "rev"], ["rev", "rec"], ["rec", "rev"], ["rev", "stk"]]
+            "edges": [
+                ["cfg", "cap"], ["map", "cap"], ["map", "vst"],
+                ["cap", "run"], ["run", "vst"], ["run", "inc"], ["cap", "inc"]
+            ]
         }
     },
     "community_iot_box": {
