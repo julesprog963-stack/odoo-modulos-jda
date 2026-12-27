@@ -721,6 +721,37 @@ const bridgeGuides = {
       ["Error: La autorización de reemplazo venció", "Las autorizaciones en estado Pendiente de cobro caducan a los 30 minutos (_PENDING_TIMEOUT_MINUTES). Genera una autorización nueva desde el botón Reemplazo."],
       ["El icono de ojo para mostrar el PIN pide contraseña", "Es una medida de seguridad intencional: solo la contraseña de un administrador de sistema (base.group_system) permite revelar los dígitos capturados."]
     ]
+  },
+  pos_customer_signature: {
+    scope: "Captura la firma digital del cliente en un canvas táctil/mouse al validar ventas con métodos de tipo pay_later o «Cuenta de cliente», imprimiéndola en el ticket POS y copiándola a pos.order, account.move y el PDF de factura.",
+    labTitle: "Entorno de prueba · Odoo 17 · Flujo completo facturado",
+    lab: "Base limpia con point_of_sale, account y pos_customer_signature 17.0.1.0.1 en es_MX. Venta de $ 425.00 a Taller Demo Norte con método Cuenta de cliente (pay_later) y facturación automática (INV/2026/00001).",
+    labExtra: "Firma real trazada sobre el <canvas> HTML5 y verificada en los 4 destinos: modal de captura, ticket POS, pestaña Firma de Shop/0001 y factura INV/2026/00001. El addon no incluye pruebas automatizadas.",
+    relatedTitle: "Módulos complementarios",
+    related: [
+      ["pos_abonos_cuenta_cliente", "Abonos y préstamos en cuenta de cliente"],
+      ["pos_compact_receipt", "Ticket POS compacto"]
+    ],
+    steps: [
+      ["Pad de firma", "pos_customer_signature-pad", "Captura automática en Cuenta de cliente",
+       "Al pulsar Validar con un método pay_later (o llamado «Cuenta de cliente»), se abre el modal Firma para cuenta de cliente con el nombre precargado y un lienzo HTML5 para mouse o pantalla táctil.",
+       "Insertar firma permanece deshabilitado hasta trazar una firma; Reintentar limpia el lienzo."],
+      ["Ticket", "pos_customer_signature-ticket", "Firma impresa en el comprobante POS",
+       "Una vez validado el cobro ($ 425.00 en Cuenta de cliente), el ticket imprime la imagen PNG, la línea de firma, «Firma de conformidad del cliente» y el nombre Taller Demo Norte.",
+       "Orden 00001-001-0001 lista para entrega o respaldo físico."],
+      ["Orden POS", "pos_customer_signature-orden", "Pestaña Firma en backend (solo lectura)",
+       "En Punto de venta › Órdenes (Shop/0001, estado Facturado), la pestaña Firma conserva el nombre del firmante, la fecha/hora exacta y la imagen de conformidad en solo lectura.",
+       "El módulo almacena la firma como Image (máx. 1024×512 px)."],
+      ["Factura", "pos_customer_signature-factura", "Propagación automática a account.move y PDF",
+       "_prepare_invoice_vals() copia automáticamente la firma, firmante y fecha hacia INV/2026/00001 (visible en la factura y en el PDF oficial account.report_invoice_document).",
+       "La evidencia fiscal y comercial queda vinculada sin recapturar nada."]
+    ],
+    help: [
+      ["No se abre el pad de firma al validar", "El disparador es automático para métodos con type === 'pay_later' (sin diario contable) o cuyo nombre contenga «cuenta de cliente». Verifica el tipo del método de pago en Configuración."],
+      ["Aparece «Firma requerida» al cancelar", "Por integridad el módulo impide validar una orden a crédito sin firma de conformidad. Vuelve a pulsar Validar y traza la firma o cambia el método de pago."],
+      ["La firma no aparece en la factura", "La copia ocurre al crear la factura desde POS (_prepare_invoice_vals). Si la factura ya existía antes de instalar el módulo o la orden se cobró sin firma, no tendrá imagen asociada."],
+      ["¿Funciona en tablets o pantallas táctiles?", "Sí. El componente escucha eventos táctiles (touchstart, touchmove, touchend) además de ratón, ajustando la resolución con devicePixelRatio."]
+    ]
   }
 };
 
@@ -848,7 +879,11 @@ const guideTargets = {
   "pos_reemplazos_autorizados-pines":[1,14,13,6],
   "pos_reemplazos_autorizados-modal":[32,11,36,78],
   "pos_reemplazos_autorizados-ticket":[72,41,26,42],
-  "pos_reemplazos_autorizados-bitacora":[1,18,96,6]
+  "pos_reemplazos_autorizados-bitacora":[1,18,96,6],
+  "pos_customer_signature-pad":[31,16,38,68],
+  "pos_customer_signature-ticket":[72,64,26,20],
+  "pos_customer_signature-orden":[2,57,94,34],
+  "pos_customer_signature-factura":[2,55,76,36]
 };
 
 function installGuide(mod, release, esc) {

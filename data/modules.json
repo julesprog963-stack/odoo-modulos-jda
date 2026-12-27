@@ -3411,7 +3411,7 @@
       "category": "pos",
       "featured": false,
       "title": "Firma de Cliente en POS",
-      "tagline": "Captura digital de firma del cliente en órdenes POS de crédito/pago posterior y facturas.",
+      "tagline": "Captura digital de firma de conformidad en canvas táctil/mouse al cobrar con métodos pay_later o «Cuenta de cliente», propagándola al ticket POS, la orden backend, la factura y su PDF.",
       "version": "17.0.1.0.1",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -3423,54 +3423,72 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Permite capturar y almacenar la firma del cliente directamente en pantalla cuando la venta se liquida bajo modalidad de pago posterior o requiere conformidad física.",
-        "La firma queda ligada a la orden y disponible para consulta o impresión en comprobantes."
+        "Intercepta automáticamente PaymentScreen._isOrderValid() cuando alguna línea de pago corresponde a un método de tipo pay_later (sin diario asignado) o cuyo nombre contiene «cuenta de cliente» —no requiere casillas de activación manual—. Si la orden aún no tiene firma, abre el modal CustomerSignaturePopup con campo de nombre precargado del cliente y un lienzo HTML5 (<canvas> sensible a devicePixelRatio, soporte mouse y táctil, trazo #111827 de 3 px).",
+        "El botón Insertar firma permanece deshabilitado hasta trazar al menos una línea, y el modal incluye Reintentar (limpiar) y Cancelar. Si el cajero cancela sin firmar, la validación se bloquea con el aviso Firma requerida. Al retirar el método de crédito de la orden, la firma temporal se limpia automáticamente.",
+        "Al confirmar, almacena la imagen PNG (pos_customer_signature, máx. 1024×512), la fecha (pos_customer_signature_date) y el nombre de firmante (pos_customer_signature_name) en pos.order (nueva pestaña Firma), los imprime en el recibo del POS y los copia vía _prepare_invoice_vals() a la factura account.move (visible en las pestañas Líneas de factura y Otra información, así como en el PDF account.report_invoice_document)."
       ],
       "highlights": [
-        "Pad de firma digital integrado en el flujo de cobro del POS.",
-        "Almacenamiento asociado a la orden POS para respaldo y auditoría.",
-        "Soporte en impresión de comprobantes y facturas vinculadas."
+        "Activación automática en cualquier pago de tipo pay_later o que incluya «cuenta de cliente» en el nombre (cero configuración extra).",
+        "Pad de firma HTML5 <canvas> de alta resolución (mouse y pantalla táctil) con nombre de firmante precargado y botón Reintentar.",
+        "Bloqueo estricto de validación si se cancela sin firmar; limpieza automática si se retira el método de crédito.",
+        "Impresión directa de la firma y nombre de firmante en el ticket del Punto de Venta (OrderReceipt).",
+        "Persistencia en pos.order (pestaña Firma) y copia automática hacia account.move y el reporte PDF de factura.",
+        "Campos en solo lectura en backend para preservar la evidencia de conformidad."
       ],
       "usage_steps": [
-        "Instalar pos_customer_signature y habilitar la captura para métodos de pago seleccionados.",
-        "Solicitar la firma en pantalla al validar la orden y verificarla en backend."
+        "Instala pos_customer_signature (depende de point_of_sale y account) y recarga la sesión POS.",
+        "En el POS selecciona el cliente, agrega los productos, elige un método de tipo pay_later (ej. Cuenta de cliente) y pulsa Validar.",
+        "Solicita al cliente confirmar su nombre, firmar sobre el recuadro punteado y presionar Insertar firma para completar el cobro.",
+        "Consulta la evidencia en el ticket impreso, en la pestaña Firma de la orden POS y en la factura vinculada (y su PDF)."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo point_of_sale y account). No añade casillas de configuración en el método de pago: el disparador evalúa type === 'pay_later' o coincidencia con 'cuenta de cliente' en el nombre. Este addon no incluye suite de pruebas automatizadas.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 2 JS",
+            "id": "pay",
+            "label": "Pago pay_later",
+            "sub": "Cuenta de cliente · POS",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_customer_signature",
-            "sub": "Extensión ORM",
+            "id": "pad",
+            "label": "Canvas de firma",
+            "sub": "mouse/touch · PNG 1024×512",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "ord",
+            "label": "Ticket + pos.order",
+            "sub": "pestaña Firma (readonly)",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "inv",
+            "label": "account.move + PDF",
+            "sub": "_prepare_invoice_vals()",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "pay",
+            "pad"
           ],
           [
-            "mod",
-            "out"
+            "pad",
+            "ord"
+          ],
+          [
+            "pad",
+            "inv"
           ]
         ]
       },
