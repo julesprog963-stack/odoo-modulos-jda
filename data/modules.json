@@ -4633,7 +4633,7 @@
       "category": "pos",
       "featured": false,
       "title": "Servicios Asociados en POS",
-      "tagline": "Vincula servicios adicionales (instalación, armado, mano de obra) a productos del POS.",
+      "tagline": "Vincula un producto de tipo Servicio en la pestaña Ventas y abre un popup OWL en POS para confirmar cantidad e inclusión en el pedido.",
       "version": "17.0.1.0.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -4645,54 +4645,70 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Permite ofrecer servicios complementarios asociados a cada artículo directamente al agregarlo a la orden en Punto de Venta.",
-        "Separando el servicio como línea propia facilita comisiones, facturación y análisis de rentabilidad."
+        "Extiende product.template (y expone campos relacionados en product.product) con x_has_associated_service («Tiene servicio asociado») y x_associated_service_id («Servicio asociado», restringido a productos con type = 'service'). Incluye onchange para limpiar el servicio al desmarcar la casilla y restricciones @api.constrains que impiden guardar combinaciones inconsistentes o vincular productos que no sean servicios.",
+        "En backend hereda pos.session._loader_params_product_product para incluir ambos campos en el payload inicial del Punto de Venta. En frontend parchea PosStore.prototype.addProductToCurrentOrder (static/src/js/pos_associated_service.js): cuando el producto tiene un servicio asociado cargado en la sesión, abre el modal OWL AssociatedServicePopup («Configurar servicio asociado»).",
+        "El popup permite elegir la cantidad entera y marcar o desmarcar «Incluir servicio». Al confirmar agrega primero la cantidad indicada del producto principal y, si se incluyó el servicio, añade una línea independiente del servicio con esa misma cantidad; al cancelar no agrega ninguna línea."
       ],
       "highlights": [
-        "Asociación de servicios por producto desde backend.",
-        "Selección rápida del servicio en la interfaz POS.",
-        "Contabilización y reporte independiente respecto al producto físico."
+        "Grupo Servicio asociado para POS en la pestaña Ventas de product.template (dominio estricto type = 'service').",
+        "Limpieza automática en onchange y validaciones en servidor (@api.constrains) contra servicios no válidos o casilla desmarcada.",
+        "Popup OWL Configurar servicio asociado al agregar el producto en caja POS (cantidad entera + casilla Incluir servicio).",
+        "Inserta producto y servicio como líneas independientes (precios, impuestos y reportes separados); cancelar no añade nada."
       ],
       "usage_steps": [
-        "Instalar pos_associated_service y vincular los servicios correspondientes.",
-        "Validar en POS que el servicio aparezca disponible al elegir el producto."
+        "Instala pos_associated_service (solo depende de los módulos nativos product y point_of_sale).",
+        "Asegúrate de que el servicio (type = 'service') tenga marcado Disponible en PdV (available_in_pos).",
+        "En la pestaña Ventas del producto principal, marca Tiene servicio asociado y selecciona el servicio.",
+        "Abre o recarga (Ctrl+Shift+R) el POS, pulsa el producto, elige cantidad e inclusión en el popup y confirma."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo product y point_of_sale). El servicio asociado también debe estar disponible en el POS para que el popup aparezca; si no se carga en la sesión, el producto se agrega con el comportamiento estándar. No incluye suite de pruebas automatizadas.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "pt",
+            "label": "product.template",
+            "sub": "x_has_associated_service",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_associated_service",
-            "sub": "Extensión ORM",
+            "id": "ses",
+            "label": "pos.session",
+            "sub": "_loader_params_product_product",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "pop",
+            "label": "AssociatedServicePopup",
+            "sub": "Cantidad + Incluir servicio",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "ord",
+            "label": "Líneas POS separadas",
+            "sub": "Producto + Servicio",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "pt",
+            "ses"
           ],
           [
-            "mod",
-            "out"
+            "ses",
+            "pop"
+          ],
+          [
+            "pop",
+            "ord"
           ]
         ]
       },

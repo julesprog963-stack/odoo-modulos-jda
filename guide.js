@@ -420,6 +420,34 @@ const bridgeGuides = {
       ["El código adicional existe pero no se devuelve en find_product_by_barcode", "La búsqueda en servidor solo devuelve productos activos con Se puede vender (sale_ok) y Disponible en TPV (available_in_pos) marcados."],
       ["¿Agrega botones o pantallas nuevas en el POS?", "No. Es un complemento silencioso que extiende únicamente el loader de pos.session y el índice PosDB."]
     ]
+  },
+  pos_associated_service: {
+    scope: "Vincula un producto de tipo Servicio a un producto principal en la pestaña Ventas y abre un popup en POS para confirmar la cantidad y si se agrega el servicio con la misma cantidad.",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con product, point_of_sale y pos_associated_service 17.0.1.0.0 en es_MX. Producto principal [LLA-101] Llanta todo terreno 205/55R16 ($ 1,897.50 c/imp.) asociado al servicio [SRV-001] Montaje y balanceo de llanta ($ 207.00 c/imp.).",
+    labExtra: "Validaciones comprobadas por ORM: rechazo de productos que no son de tipo Servicio, rechazo de servicio asignado con la casilla desmarcada y presencia de x_has_associated_service y x_associated_service_id en _loader_params_product_product. Sin suite de pruebas automatizadas en el addon.",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_multiple_barcodes_search", "Búsqueda por códigos múltiples"],
+      ["pos_package_sale", "Venta por paquete en POS"]
+    ],
+    steps: [
+      ["Configurar", "pos_associated_service-producto", "Grupo Servicio asociado para POS en la ficha del producto",
+       "En la pestaña Ventas de [LLA-101] Llanta todo terreno 205/55R16 se marca Tiene servicio asociado (x_has_associated_service) y se selecciona [SRV-001] Montaje y balanceo de llanta (solo productos de tipo Servicio).",
+       "Al desmarcar la casilla se limpia automáticamente x_associated_service_id; el servidor impide guardar combinaciones inconsistentes."],
+      ["Popup POS", "pos_associated_service-popup", "Confirmación de cantidad e inclusión del servicio en caja",
+       "Al pulsar la llanta en el Punto de Venta se abre el popup OWL Configurar servicio asociado. El cajero elige la cantidad (aquí 2) y decide si marca Incluir servicio: Montaje y balanceo de llanta.",
+       "Si pulsa Cancelar no se agrega ninguna línea al pedido."],
+      ["En carrito", "pos_associated_service-carrito", "Producto principal y servicio agregados en líneas separadas",
+       "Al confirmar se insertan dos líneas independientes con la misma cantidad: Llanta todo terreno 205/55R16 (2.00 × $ 1,897.50 = $ 3,795.00) y Montaje y balanceo de llanta (2.00 × $ 207.00 = $ 414.00), total $ 4,209.00.",
+       "Cada línea mantiene su propio impuesto, precio y reporte contable dentro del ticket POS."]
+    ],
+    help: [
+      ["No aparece el popup al agregar el producto en POS", "Comprueba tres cosas: que el producto tenga marcado Tiene servicio asociado y un servicio asignado, que el servicio esté marcado Disponible en PdV (available_in_pos), y recarga la caja con Ctrl+Shift+R."],
+      ["No encuentro mi servicio en el selector Servicio asociado", "El dominio del campo filtra estrictamente productos de tipo Servicio (type = 'service')."],
+      ["Error: El producto asociado debe ser de tipo Servicio", "La validación del servidor bloquea vincular consumibles o almacenables como servicio asociado."],
+      ["¿Qué ocurre si el cajero desmarca Incluir servicio?", "Se agrega únicamente la cantidad indicada del producto principal, sin añadir la línea de servicio."]
+    ]
   }
 };
 
@@ -510,7 +538,10 @@ const guideTargets = {
   "pos_inventario_inicial-incidencias":[1,56,98,42],
   "pos_multiple_barcodes_search-producto":[51,68,46,28],
   "pos_multiple_barcodes_search-busqueda":[36,6,63,20],
-  "pos_multiple_barcodes_search-agregado":[0,6,99,10]
+  "pos_multiple_barcodes_search-agregado":[0,6,99,10],
+  "pos_associated_service-producto":[2,48,40,16],
+  "pos_associated_service-popup":[25,31,51,38],
+  "pos_associated_service-carrito":[0,6,37,17]
 };
 
 function installGuide(mod, release, esc) {
