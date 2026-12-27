@@ -448,6 +448,34 @@ const bridgeGuides = {
       ["Error: El producto asociado debe ser de tipo Servicio", "La validación del servidor bloquea vincular consumibles o almacenables como servicio asociado."],
       ["¿Qué ocurre si el cajero desmarca Incluir servicio?", "Se agrega únicamente la cantidad indicada del producto principal, sin añadir la línea de servicio."]
     ]
+  },
+  pos_associated_product: {
+    scope: "Vincula un producto físico complementario (no servicio ni autorreferencia) en la pestaña Ventas y abre un popup OWL en POS para confirmar cantidad e inclusión en el pedido.",
+    labTitle: "Entorno de prueba · Odoo 17 · 5 pruebas automatizadas",
+    lab: "Base limpia con product, point_of_sale y pos_associated_product 17.0.1.0.0 en es_MX. Producto principal [ACE-003] Aceite sintético 5W-30 1 L ($ 281.75 c/imp.) asociado a [FIL-001] Filtro de aceite estándar ($ 138.00 c/imp.).",
+    labExtra: "Suite tests/test_pos_associated_product.py ejecutada con resultado: 0 failed, 0 error(s) of 5 tests (7 con subtests en 1.71s).",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_associated_service", "Servicios asociados en POS"],
+      ["pos_package_sale", "Venta por paquete en POS"]
+    ],
+    steps: [
+      ["Configurar", "pos_associated_product-producto", "Grupo Producto asociado para POS en la ficha",
+       "En la pestaña Ventas de [ACE-003] Aceite sintético 5W-30 1 L se marca Tiene producto asociado (x_has_associated_product) y se elige [FIL-001] Filtro de aceite estándar.",
+       "El dominio y las validaciones del servidor impiden vincular servicios o el mismo producto, y desmarcar la casilla limpia automáticamente el complemento."],
+      ["Popup POS", "pos_associated_product-popup", "Confirmación de cantidad e inclusión del complemento",
+       "Al pulsar el aceite en la caja POS se abre el popup OWL Configurar producto asociado. El cajero elige la cantidad (aquí 3) y si desea Incluir producto: Filtro de aceite estándar.",
+       "Si pulsa Cancelar no se agrega ninguna línea al pedido."],
+      ["En carrito", "pos_associated_product-carrito", "Principal y complemento agregados en líneas separadas",
+       "Al confirmar se insertan dos líneas independientes con la misma cantidad: Aceite sintético 5W-30 1 L (3.00 × $ 281.75 = $ 845.25) y Filtro de aceite estándar (3.00 × $ 138.00 = $ 414.00), total $ 1,259.25.",
+       "Cada línea conserva su propio precio, impuesto y movimiento de inventario."]
+    ],
+    help: [
+      ["No aparece el popup al agregar el producto en POS", "Comprueba que el producto tenga marcado Tiene producto asociado y un complemento asignado, que el complemento esté Disponible en PdV (available_in_pos), y recarga la caja con Ctrl+Shift+R."],
+      ["Error: El producto asociado no puede ser de tipo Servicio", "Para vincular servicios (mano de obra, instalación) usa el módulo hermano pos_associated_service."],
+      ["Error: El producto asociado no puede ser el mismo producto", "Por integridad el servidor impide que una plantilla se asocie a sí misma o a una de sus variantes."],
+      ["¿Qué pasa si se desmarca Incluir producto?", "Se agrega únicamente la cantidad elegida del producto principal sin añadir el complemento."]
+    ]
   }
 };
 
@@ -541,7 +569,10 @@ const guideTargets = {
   "pos_multiple_barcodes_search-agregado":[0,6,99,10],
   "pos_associated_service-producto":[2,48,40,16],
   "pos_associated_service-popup":[25,31,51,38],
-  "pos_associated_service-carrito":[0,6,37,17]
+  "pos_associated_service-carrito":[0,6,37,17],
+  "pos_associated_product-producto":[2,45,42,20],
+  "pos_associated_product-popup":[25,31,51,38],
+  "pos_associated_product-carrito":[0,6,37,17]
 };
 
 function installGuide(mod, release, esc) {

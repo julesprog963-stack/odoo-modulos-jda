@@ -582,20 +582,34 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_associated_product": {
         "title": "Productos Asociados en POS",
-        "tagline": "Sugiere y agrega productos complementarios o accesorios al seleccionar un artículo en POS.",
+        "tagline": "Vincula un producto físico complementario en la pestaña Ventas y abre un popup OWL en POS para confirmar cantidad e inclusión en el pedido.",
         "overview": [
-            "Vincula artículos complementarios en la ficha del producto para que el cajero pueda ofrecerlos o añadirlos al carrito en un solo paso.",
-            "Incrementa el ticket promedio y evita olvidar insumos indispensables en una venta."
+            "Extiende product.template (y expone campos relacionados en product.product) con x_has_associated_product («Tiene producto asociado») y x_associated_product_id («Producto asociado», con dominio ('type', '!=', 'service') y ('product_tmpl_id', '!=', id)). Limpia automáticamente el producto asociado al desmarcar la casilla tanto en onchange como en create/write, e impide en servidor vincular servicios o referenciar el mismo producto.",
+            "En backend hereda pos.session._loader_params_product_product para incluir ambos campos en el payload inicial del Punto de Venta. En frontend parchea PosStore.prototype.addProductToCurrentOrder (static/src/js/pos_associated_product.js): cuando el producto tiene un complemento asociado cargado en la sesión, abre el modal OWL AssociatedProductPopup («Configurar producto asociado»).",
+            "El popup solicita la cantidad entera y ofrece la casilla «Incluir producto». Al confirmar inserta primero la cantidad del producto principal y, si se marcó incluir, añade el complemento como línea independiente con la misma cantidad; al cancelar no agrega ninguna línea."
         ],
         "highlights": [
-            "Configuración de productos asociados desde el catálogo.",
-            "Asistente ágil en POS para agregar complementos al carrito.",
-            "Mantiene independientes las cantidades y precios de cada línea."
+            "Grupo Producto asociado para POS en la pestaña Ventas (excluye servicios y autorreferencias).",
+            "Limpieza automática en onchange, create y write al desmarcar Tiene producto asociado, más validaciones @api.constrains en servidor.",
+            "Popup OWL Configurar producto asociado en caja POS (cantidad entera + casilla Incluir producto).",
+            "Inserta producto principal y complemento como líneas independientes; incluye 5 pruebas automatizadas en tests/test_pos_associated_product.py (0 failed, 0 errors)."
         ],
         "usage_steps": [
-            "Instalar pos_associated_product y definir artículos asociados en los productos.",
-            "Al agregar el producto principal en POS, seleccionar los complementos deseados."
-        ]
+            "Instala pos_associated_product (solo depende de los módulos nativos product y point_of_sale).",
+            "Asegúrate de que el producto complementario no sea de tipo Servicio y tenga marcado Disponible en PdV (available_in_pos).",
+            "En la pestaña Ventas del producto principal, marca Tiene producto asociado y selecciona el complemento.",
+            "Abre o recarga (Ctrl+Shift+R) el POS, pulsa el producto, elige cantidad e inclusión en el popup y confirma."
+        ],
+        "deploy_notes": "Sin dependencias de terceros (solo product y point_of_sale). El producto asociado debe estar disponible en POS para que aparezca el popup. Incluye 5 pruebas automatizadas (7 con subtests, 0 failed, 0 errors).",
+        "architecture": {
+            "nodes": [
+                {"id": "pt", "label": "product.template", "sub": "x_has_associated_product", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "ses", "label": "pos.session", "sub": "_loader_params_product_product", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "pop", "label": "AssociatedProductPopup", "sub": "Cantidad + Incluir producto", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "ord", "label": "Líneas POS separadas", "sub": "Principal + Complemento", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["pt", "ses"], ["ses", "pop"], ["pop", "ord"]]
+        }
     },
     "pos_associated_service": {
         "title": "Servicios Asociados en POS",
