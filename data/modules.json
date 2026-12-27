@@ -3844,7 +3844,7 @@
       "category": "pos",
       "featured": false,
       "title": "Guardado Local de Órdenes POS",
-      "tagline": "Guarda órdenes pendientes por punto de venta para retomarlas y cobrarlas posteriormente.",
+      "tagline": "Estaciona órdenes pendientes en backend por PDV (pos.local.order) para que sobrevivan al cierre de sesión, impidiendo cobro o sincronización automática hasta que el cajero pulse explícitamente ↑ Enviar.",
       "version": "17.0.1.6.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -3858,54 +3858,72 @@
       ],
       "external_depends": [],
       "overview": [
-        "Agiliza la atención en mostrador permitiendo estacionar órdenes en curso por PDV y recuperarlas en cualquier momento sin perder líneas, precios ni cliente.",
-        "Reduce filas cuando un cliente necesita verificar un dato o completar su pedido antes de pagar."
+        "Añade los botones Salvar orden y Órdenes guardadas en la barra superior del POS (Navbar) respaldados por el modelo de backend pos.local.order (con aislamiento por compañía vía ir.rule y índice único (config_id, source_uid)). A diferencia de los borradores efímeros en navegador, las órdenes guardadas sobreviven al cierre de la sesión y al recargar la caja, y nunca aceptan pagos capturados antes del envío.",
+        "Intercepta _onReactiveOrderUpdated, sendDraftToServer y _save_to_server para que una orden local jamás se sincronice automáticamente con Caja Central: el permiso de sincronización (local_explicit_send) solo se concede durante una pulsación explícita de ↑ Enviar (pos_send_confirm_receipt). Además bloquea el cobro directo en el PDV de origen (Cobro en Caja Central) y usa bloqueo SELECT ... FOR UPDATE junto con local_draft_revision para evitar cobros de copias obsoletas o envíos duplicados.",
+        "En backend (Punto de venta › Órdenes locales, solo gerentes POS) ofrece vistas de lista, formulario y búsqueda de solo lectura con acción Cancelar para órdenes en estado Guardada. Un cron diario (ir_cron_purge_expired_pos_local_orders) purga únicamente los registros auxiliares en estado paid o cancelled con más de 30 días sin tocar pos.order nativo (ondelete='set null')."
       ],
       "highlights": [
-        "Guardado y recuperación rápida de órdenes pendientes por caja.",
-        "Preserva líneas, cantidades, cliente y descuentos aplicados.",
-        "Listado claro de órdenes estacionadas listo para cobro inmediato."
+        "Persistencia real por PDV en pos.local.order (sobrevive al cierre de sesión, recargas y cambios de pestaña).",
+        "Botones Salvar orden y Órdenes guardadas con buscador por folio/cliente; rechaza carritos vacíos o con pagos capturados.",
+        "Envío explícito obligatorio: bloquea sincronización automática y cobro en el PDV de origen hasta pulsar ↑ Enviar.",
+        "Control de concurrencia optimista (local_draft_revision) y SELECT ... FOR UPDATE para impedir reenvíos o cobros obsoletos.",
+        "Idempotencia garantizada: UNIQUE(config_id, source_uid) y UNIQUE(local_saved_order_id) en pos.order.",
+        "Cron diario de retención de 30 días para estados terminales sin eliminar el historial nativo de pos.order."
       ],
       "usage_steps": [
-        "Instalar pos_local_order_save.",
-        "En el POS utilizar Guardar orden para estacionar el carrito y recuperarla desde la lista cuando el cliente regrese."
+        "Instala pos_local_order_save junto con pos_send_confirm_receipt (y configura trusted_config_ids entre Mostrador Ventas y Caja Central).",
+        "En el POS arma el carrito (con o sin cliente), pulsa Salvar orden en la barra superior y confirma para estacionar el pedido en backend.",
+        "Para retomarlo, pulsa Órdenes guardadas, filtra por folio o cliente y haz clic en Cargar.",
+        "Cuando el cliente esté listo para pagar, usa ↑ Enviar (no Pago en el PDV de origen) para crear el borrador compartido y cobrarlo en Caja Central."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Requiere pos_send_confirm_receipt (ambos dependen únicamente de point_of_sale, sin librerías de terceros). Incluye regla de compañía (ir.rule), cron diario de purga (30 días) y suite doble verificada: 7/7 pruebas Python (tests/test_pos_local_order.py, 0 fallos, 0 saltos) + 10/10 pruebas de regresión Node .mjs (local_order_save_regressions.test.mjs).",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "nav",
+            "label": "Salvar / Guardadas",
+            "sub": "pos.local.order (saved)",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_local_order_save",
-            "sub": "pos.local.order",
+            "id": "guard",
+            "label": "Sync Guard + Rev",
+            "sub": "FOR UPDATE · explicit_send",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "cen",
+            "label": "↑ Enviar → Central",
+            "sub": "pos.order (sent → paid)",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "cron",
+            "label": "Cron purga 30 d",
+            "sub": "conserva pos.order nativo",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "nav",
+            "guard"
           ],
           [
-            "mod",
-            "out"
+            "guard",
+            "cen"
+          ],
+          [
+            "guard",
+            "cron"
           ]
         ]
       },

@@ -628,6 +628,37 @@ const bridgeGuides = {
       ["¿Se pierden los códigos de barras múltiples al sincronizar?", "No. Cuando product.barcode.multi está instalado, _add_multi_barcodes_to_delta_products recarga automáticamente pos_multi_barcodes en cada producto actualizado."],
       ["Aparece «No se pudieron sincronizar los productos»", "Revisa conectividad con el servidor o que la sesión del POS siga abierta. La consola del navegador registra el error detallado de la llamada RPC."]
     ]
+  },
+  pos_local_order_save: {
+    scope: "Guarda órdenes pendientes por punto de venta en pos.local.order para que sobrevivan al cierre de sesión, impidiendo cobro en origen o sincronización automática hasta pulsar explícitamente ↑ Enviar hacia Caja Central.",
+    labTitle: "Entorno de prueba · Odoo 17 · 7/7 Python + 10/10 Node",
+    lab: "Base limpia con point_of_sale, pos_send_confirm_receipt y pos_local_order_save 17.0.1.6.0 en es_MX. Dos cajas: Mostrador Ventas (con trusted_config_ids apuntando a Caja Central) y Caja Central. Cliente Taller Demo Norte con 2 productos ($ 425.00).",
+    labExtra: "Suite Python tests/test_pos_local_order.py: 7/7 aprobadas sin saltos (0 fallos, 0 errores; 9 con subpruebas) + suite Node local_order_save_regressions.test.mjs: 10/10 aprobadas (0 fallos, 268 ms).",
+    relatedTitle: "Módulos integrados",
+    related: [
+      ["pos_send_confirm_receipt", "Botón Enviar con confirmación en POS"],
+      ["pos_origin_cashier", "POS Cajero / Vendedor de origen"]
+    ],
+    steps: [
+      ["Botones POS", "pos_local_order_save-botones", "Controles Salvar orden y Órdenes guardadas en Navbar",
+       "En Mostrador Ventas aparecen Salvar orden y Órdenes guardadas junto a ↑ Enviar. Con Taller Demo Norte y 2 productos ($ 425.00), pulsa Salvar orden y confirma.",
+       "Las órdenes guardadas no admiten pagos capturados y nunca se sincronizan automáticamente."],
+      ["Popup", "pos_local_order_save-popup", "Recuperación y búsqueda en Órdenes guardadas",
+       "Tras guardar, la notificación confirma «Orden salvada en este punto de venta.». Al abrir Órdenes guardadas aparece Orden 00002-001-0001 con cliente, número de líneas, total y botón Cargar.",
+       "El buscador filtra al instante por folio, UID o nombre del cliente."],
+      ["Bloqueo origen", "pos_local_order_save-bloqueo", "Protección de cobro en el PDV de origen",
+       "Al cargar la orden y pulsar Pago en Mostrador Ventas, el sistema bloquea el cobro mostrando «Cobro en Caja Central · Usa Enviar para mandar esta orden a Caja Central.».",
+       "Solo tras pulsar ↑ Enviar se crea el borrador compartido (sent) y se habilita el cobro en Caja Central."],
+      ["Backend", "pos_local_order_save-backend", "Vista de gestión Punto de venta › Órdenes locales",
+       "Los gerentes POS pueden auditar los registros pos.local.order en modo solo lectura (Referencia, PDV, Cliente, Líneas, Total, Estado, fechas de envío/cobro y orden POS vinculada).",
+       "Incluye acción Cancelar para registros en estado Guardada y un cron diario que purga estados terminales tras 30 días sin borrar pos.order."]
+    ],
+    help: [
+      ["Aparece «Cobro en Caja Central» al intentar pagar", "Es el flujo esperado para órdenes locales guardadas: pulsa ↑ Enviar en la barra superior para mandar el borrador a Caja Central y cobrarlo allí."],
+      ["Aparece «La orden cambió o ya fue cobrada»", "El control optimista local_draft_revision detectó que otra caja reenvió o cobró la orden. Vuelve a abrir el folio desde Órdenes para cargar la versión vigente."],
+      ["¿Qué ocurre al cerrar la sesión POS con órdenes guardadas?", "No se pierden: pos.local.order persiste en backend y vuelve a listarse en Órdenes guardadas al abrir la siguiente sesión del mismo punto de venta."],
+      ["¿El cron de 30 días borra mis ventas cobradas?", "No. cron_purge_expired() solo elimina los registros auxiliares pos.local.order en estado paid o cancelled; el pos.order nativo se conserva íntegro (ondelete='set null')."]
+    ]
   }
 };
 
@@ -743,7 +774,11 @@ const guideTargets = {
   "pos_package_sale-aviso-stock":[31,35,38,30],
   "pos_product_delta_sync-boton":[84,0,13,7],
   "pos_product_delta_sync-actualizado":[36,12,33,12],
-  "pos_product_delta_sync-sin-cambios":[41,88,18,9]
+  "pos_product_delta_sync-sin-cambios":[41,88,18,9],
+  "pos_local_order_save-botones":[75,0,22,7],
+  "pos_local_order_save-popup":[31,36,38,28],
+  "pos_local_order_save-bloqueo":[31,37,38,25],
+  "pos_local_order_save-backend":[1,18,97,6]
 };
 
 function installGuide(mod, release, esc) {
