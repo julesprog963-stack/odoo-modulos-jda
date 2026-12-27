@@ -514,20 +514,36 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_package_sale": {
         "title": "Venta por Paquete en POS",
-        "tagline": "Asistente de cantidades por paquete o caja directamente en las líneas del carrito POS.",
+        "tagline": "Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago.",
         "overview": [
-            "Agiliza la venta cuando un artículo se despacha frecuentemente en múltiplos de paquete o caja, calculando automáticamente la cantidad total de unidades en la línea.",
-            "Reduce errores aritméticos en mostrador manteniendo intacto el control de inventario en unidades base."
+            "Extiende product.template con la sección Venta por paquete (pestaña Ventas) para habilitar múltiplos por paquete sin crear SKUs duplicados: x_allow_package_sale, x_package_quantity (> 1), x_use_package_price / x_package_price (precio fijo final manual), pos_package_location_id (ubicación interna obligatoria), pos_package_conversion_mode (suggest, mandatory o manual) y pos_package_show_on_receipt.",
+            "En el POS añade el botón Paquete / Editar paquete por línea y los popups PackageSalePopup y PackageConversionPopup. Cuando el cajero captura una cantidad igual o mayor a un paquete (por clic, escáner o teclado numérico), propone o exige dividirla en paquetes + sobrante suelto manteniendo líneas separadas (can_be_merged_with devuelve false). En pantalla y ticket estándar las líneas de paquete se presentan en piezas totales con el precio unitario equivalente (ej. 12 piezas x $ 8.00 = $ 96.00), preservando internamente is_package_line, package_qty, pieces_per_package, stock_qty y package_source_location_id para devoluciones y trazabilidad.",
+            "Antes del pago ejecuta validatePackageConversionsBeforePayment() y check_pos_package_stock() en servidor (derivando siempre la ubicación del producto en backend para no confiar en el cliente y usando pos_stock_warning_location_id para líneas normales). Al cerrar sesión, stock.picking agrupa los movimientos por ubicación interna de paquete y cantidad real en piezas (stock_qty), libera reservas previas de pos_sale y actualiza qty_delivered / qty_invoiced en sale.order.line con piezas reales."
         ],
         "highlights": [
-            "Selector rápido de múltiplos/paquetes por línea de orden POS.",
-            "Conversión automática a unidades base para cobro y descuento de inventario.",
-            "Interfaz ligera compatible con pantallas táctiles."
+            "Sin productos ni variantes duplicados: un solo product.product con inventario real en piezas y ubicación interna exclusiva para paquetes.",
+            "Botón Paquete / Editar paquete en cada línea elegible del carrito POS y detección automática al capturar múltiplos (suggest, mandatory o manual).",
+            "Líneas de paquete y sueltas siempre separadas (no se fusionan) con precio fijo de paquete opcional (no alterado por listas ni descuentos).",
+            "Presentación clara en piezas totales con precio unitario equivalente por pieza (ej. 12 piezas x $ 8.00 / piezas = $ 96.00).",
+            "Aviso de stock previo al pago validado en servidor (ubicación real de paquete + pos_stock_warning_location_id para sueltas), sin bloquear la venta.",
+            "Movimientos de stock.picking agrupados por ubicación interna real, compatibilidad idempotente con pos_sale y devoluciones que preservan metadatos históricos."
         ],
         "usage_steps": [
-            "Instalar pos_package_sale.",
-            "Usar el asistente de paquete en la línea del producto dentro del carrito POS."
-        ]
+            "Instala pos_package_sale (depende de product, point_of_sale, pos_sale y stock) y recarga el POS.",
+            "En el producto › pestaña Ventas › Venta por paquete activa Permitir venta por paquete, indica Piezas por paquete (> 1), la Ubicación interna de salida por paquete, el Modo de conversión POS y opcionalmente el Precio fijo del paquete.",
+            "Opcional: en Ajustes › Punto de Venta › Inventario define Ubicación para aviso de stock para consultar el stock de líneas normales sin cambiar el tipo de operación.",
+            "En el POS pulsa Paquete en la línea o captura directamente una cantidad ≥ un paquete para convertirla en paquetes + sobrante, revisa el aviso de stock al pagar y confirma la orden."
+        ],
+        "deploy_notes": "Sin dependencias de terceros (solo product, point_of_sale, pos_sale y stock). El campo pos_package_show_on_receipt se conserva por compatibilidad pero la presentación actual siempre muestra piezas totales con precio unitario equivalente. Verificado con 5/5 pruebas automatizadas (tests/test_pos_package_sale.py: 0 fallos, 0 errores).",
+        "architecture": {
+            "nodes": [
+                {"id": "cfg", "label": "Producto + Ajustes", "sub": "x_package_quantity · ubicación", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "pos", "label": "Carrito POS (OWL)", "sub": "ConversionPopup · warnStock", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "stk", "label": "stock.picking real", "sub": "stock_qty · origen paquete", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "so", "label": "pos_sale / Refund", "sub": "qty_delivered · metadatos", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["cfg", "pos"], ["pos", "stk"], ["pos", "so"]]
+        }
     },
     "pos_quotation_receipt": {
         "title": "Ticket de Cotización desde POS",

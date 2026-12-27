@@ -566,6 +566,40 @@ const bridgeGuides = {
       ["Aparece «No se pudo imprimir por IoT. Usando impresion web.»", "Ocurre cuando la IoT Box está fuera de línea o la llamada RPC falla; el módulo conserva la operación y cae automáticamente al diálogo de impresión del navegador."],
       ["¿Un cliente puede usar el código de barras de la cotización para una devolución?", "No. La prueba test_02_unpaid_quotation_barcode_scan_returns_false confirma que escanear el código de una cotización no pagada devuelve False sin afectar devoluciones de tickets cobrados."]
     ]
+  },
+  pos_package_sale: {
+    scope: "Permite vender por paquete o caja en el POS sin duplicar productos ni variantes: mantiene el stock real en piezas, separa origen interno de paquetes y líneas sueltas, soporta precio fijo opcional, conversión automática y aviso de stock validado en servidor.",
+    labTitle: "Entorno de prueba · Odoo 17 · 5/5 pruebas automatizadas",
+    lab: "Base limpia con product, point_of_sale, pos_sale, stock y pos_package_sale 17.0.1.2.7 en es_MX. Producto Tornillo hexagonal M8 (12 pzs/paquete, precio fijo $ 96.00 vs $ 10.00 suelto, WH/Existencias/Bodega Paquetes con 5 pzs y WH/Existencias/Mostrador con 20 pzs).",
+    labExtra: "Suite tests/test_pos_package_sale.py: 5/5 aprobadas (0 fallos, 0 errores; 7 con subpruebas) cubriendo ubicación de paquete validada en servidor, payload malformado, ajuste de ubicación sin alterar tipo de operación, devoluciones históricas y liberación de reservas de pos_sale.",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_quotation_receipt", "Ticket de cotización desde POS"],
+      ["pos_associated_product", "Productos asociados en POS"]
+    ],
+    steps: [
+      ["Producto", "pos_package_sale-producto", "Configuración de Venta por paquete en la pestaña Ventas",
+       "Activa Permitir venta por paquete, define Piezas por paquete (12), precio fijo opcional ($ 96.00), Ubicación interna de salida por paquete (WH/Existencias/Bodega Paquetes) y Modo de conversión POS (Sugerir conversión).",
+       "Si no se define una ubicación de tipo internal o piezas ≤ 1, el servidor rechaza guardar el producto."],
+      ["Ajustes", "pos_package_sale-ajustes", "Ubicación para aviso de stock en POS",
+       "En Ajustes › Punto de Venta › Inventario puedes indicar la ubicación consultada para líneas normales antes del pago (aquí WH/Existencias/Mostrador).",
+       "Este ajuste solo alimenta el popup de aviso; no cambia la ubicación de salida del tipo de operación POS."],
+      ["Conversión", "pos_package_sale-conversion", "Detección automática al capturar 14 piezas",
+       "Al teclear 14 unidades de Tornillo hexagonal M8 (12 pzs/paquete), se abre Conversion por paquete detectada proponiendo 1 paquete desde la bodega interna y 2 piezas sueltas desde mostrador.",
+       "Según el modo configurado en el producto puede sugerirse, exigirse (mandatory) o dejarse solo manual."],
+      ["Carrito", "pos_package_sale-carrito", "Líneas de paquete y piezas separadas",
+       "Tras confirmar, la línea de paquete se muestra como 12 piezas x $ 8.00 = $ 96.00 (botón Editar paquete) y las 2 sueltas quedan aparte a $ 10.00 = $ 20.00 (botón Paquete). Rondana plana M8 no muestra botón.",
+       "Las líneas de paquete nunca se fusionan con líneas normales; Total $ 119.00."],
+      ["Aviso stock", "pos_package_sale-aviso-stock", "Validación de existencias en servidor previo al pago",
+       "Al pulsar Pago, check_pos_package_stock consulta el stock real de WH/Existencias/Bodega Paquetes (5.0 disponibles frente a 12.0 necesarios) y muestra el aviso permitiendo continuar tras confirmarlo.",
+       "La ubicación se deriva siempre en el servidor a partir del producto para impedir consultas a ubicaciones no autorizadas."]
+    ],
+    help: [
+      ["No aparece el botón Paquete en la línea del carrito", "Comprueba que Permitir venta por paquete esté activo, que Piezas por paquete sea mayor a 1 y que exista una ubicación interna asignada. Tras cambiar estos datos recarga la sesión POS."],
+      ["Error al guardar: debe definir la ubicación interna de salida", "El constraint _check_package_sale_configuration exige una stock.location con usage = 'internal' siempre que x_allow_package_sale esté marcado."],
+      ["El descuento o lista de precios no afecta la línea de paquete", "Cuando Usar precio por paquete está activo, el precio fijo se trata como precio manual final (price_type = 'manual', discount = 0) para proteger el precio de caja frente a listas."],
+      ["¿Qué ocurre si desactivo venta por paquete después de vender?", "Las devoluciones de órdenes históricas conservan sus metadatos (pieces_per_package, stock_qty, package_source_location_id), tal como valida test_refund_keeps_historical_package_configuration."]
+    ]
   }
 };
 
@@ -673,7 +707,12 @@ const guideTargets = {
   "pos_quotation_receipt-ajustes":[51,41,30,31],
   "pos_quotation_receipt-boton":[86,0,11,7],
   "pos_quotation_receipt-hoja":[4,35,34,31],
-  "pos_quotation_receipt-cola-iot":[2,18,96,6]
+  "pos_quotation_receipt-cola-iot":[2,18,96,6],
+  "pos_package_sale-producto":[2,16,46,51],
+  "pos_package_sale-ajustes":[51,55,36,17],
+  "pos_package_sale-conversion":[24,29,52,40],
+  "pos_package_sale-carrito":[0,6,37,23],
+  "pos_package_sale-aviso-stock":[31,35,38,30]
 };
 
 function installGuide(mod, release, esc) {
