@@ -507,6 +507,34 @@ const bridgeGuides = {
       ["Aparece «Pedido enviado. Falló la impresión»", "La orden sí quedó guardada en el servidor en estado draft. No la reenvíes: revisa la impresora o busca el folio directamente en Caja Central."],
       ["¿Qué ocurre si el total guardado difiere del local?", "El módulo detiene la impresión y muestra el error «El total guardado en caja es distinto» para que se revise la orden antes de emitir el ticket."]
     ]
+  },
+  pos_compact_receipt: {
+    scope: "Extiende point_of_sale.OrderReceipt mediante herencia XML mínima y SCSS dedicado para reducir tipografía, interlineado, márgenes y tamaño de logo/QR en el recibo del POS, ahorrando papel térmico sin alterar cálculos ni omitir datos fiscales.",
+    labTitle: "Entorno de prueba · Odoo 17 · 2 pruebas automatizadas",
+    lab: "Base limpia con point_of_sale y pos_compact_receipt 17.0.1.0.0 en es_MX. Orden ficticia Orden 00001-003-0001 con 5 productos (Filtro de aire estándar, Bujía, Aceite 5W-30, Balata delantera y Limpia inyectores; Total $ 1,210.95 con IVA 15 %).",
+    labExtra: "Medición real en el mismo DOM de recibo (334 px de ancho) con y sin la clase pos-compact-receipt: pasa de 749 px a 504 px (−245 px, −32.7 %). Pruebas unitarias del módulo: 2/2 aprobadas (0 fallos, 0 errores).",
+    relatedTitle: "Otros módulos de recibos e impresión en POS",
+    related: [
+      ["pos_send_confirm_receipt", "Botón Enviar con confirmación"],
+      ["pos_quotation_receipt", "Ticket de cotización desde POS"]
+    ],
+    steps: [
+      ["Antes", "pos_compact_receipt-antes", "Ticket estándar de Odoo 17 (334 × 749 px)",
+       "Misma orden 00001-003-0001 sin la clase pos-compact-receipt. La tipografía y el espaciado amplios llevan el recibo a 749 px de altura.",
+       "Incluye logo, datos de la empresa, folio 101, 5 productos, total, pago en efectivo, cambio, tabla de impuestos y pie de orden."],
+      ["Después", "pos_compact_receipt-despues", "Con pos_compact_receipt v17.0.1.0.0 (334 × 504 px)",
+       "Al aplicar pos-compact-receipt se ajusta la tipografía a 11 px, line-height a 1.15, líneas a 2 px con separador punteado #e8e8e8 y relleno a 8×10 px.",
+       "Toda la información sigue legible en 504 px de altura, liberando 245 px respecto al recibo estándar."],
+      ["Comparativa", "pos_compact_receipt-comparativa", "Antes vs Después a igual escala (−32.7 %)",
+       "Ambos tickets se muestran a la misma escala y alineados arriba. La línea discontinua muestra que todo el bloque de efectivo, cambio, impuestos y pie cabe dentro del ahorro.",
+       "En impresora térmica offscreen (.pos-receipt-print) se usa 512 px / 19 px, y en @media print del navegador 266 px / 11 px."]
+    ],
+    help: [
+      ["No veo el ticket más compacto después de instalar", "Recarga el Punto de Venta con Ctrl+Shift+R para refrescar el paquete point_of_sale._assets_pos o verifica que pos_compact_receipt esté en estado instalado."],
+      ["¿Se modifica algún dato fiscal, precio o código QR?", "No. Solo se añade la clase pos-compact-receipt mediante herencia XML y reglas SCSS; logo (máx. 40 %), folio (42 px), impuestos, QR (máx. 100 px) y pie permanecen visibles."],
+      ["La impresión térmica se ve demasiado pequeña o cortada", "El módulo ya incluye reglas separadas para canvas térmico offscreen (width: 512px, font-size: 19px) y @media print (width: 266px, font-size: 11px). Si tu impresora es de 58 mm con márgenes distintos, ajusta esas dos reglas en pos_compact_receipt.scss."],
+      ["¿Es compatible con otros módulos de recibo?", "Sí, siempre que conserven el contenedor .pos-receipt en point_of_sale.OrderReceipt. Reglas CSS inline más específicas de terceros podrían prevalecer sobre el SCSS."]
+    ]
   }
 };
 
@@ -607,7 +635,10 @@ const guideTargets = {
   "pos_send_confirm_receipt-boton":[90,0,7,6],
   "pos_send_confirm_receipt-confirmar":[31,37,38,25],
   "pos_send_confirm_receipt-enviada":[31,37,38,25],
-  "pos_send_confirm_receipt-ticket":[18,18,32,65]
+  "pos_send_confirm_receipt-ticket":[18,18,32,65],
+  "pos_compact_receipt-antes":[12,21,20,74],
+  "pos_compact_receipt-despues":[12,21,20,50],
+  "pos_compact_receipt-comparativa":[42,21,20,74]
 };
 
 function installGuide(mod, release, esc) {

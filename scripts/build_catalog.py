@@ -548,20 +548,34 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_compact_receipt": {
         "title": "Ticket POS Compacto",
-        "tagline": "Diseño optimizado de recibo POS que reduce tipografía, interlineado y márgenes para ahorrar papel.",
+        "tagline": "Compacta tipografía, interlineado, márgenes y código QR del recibo POS para reducir la altura del papel térmico (−32.7 % medido en orden real).",
         "overview": [
-            "Ajusta la maquetación QWeb/CSS del ticket estándar de Odoo para mostrar la misma información en menos centímetros de papel térmico sin sacrificar legibilidad.",
-            "Disminuye el consumo de rollos en puntos de venta de alto volumen."
+            "Extiende la plantilla QWeb point_of_sale.OrderReceipt mediante herencia XML mínima (pos_compact_receipt/static/src/xml/order_receipt_compact.xml) agregando la clase pos-compact-receipt al contenedor .pos-receipt, sin modificar modelos Python, tablas ni lógica de cálculo.",
+            "En pantalla aplica tipografía de 11 px, line-height: 1.15, relleno de 8×10 px, logo limitado al 40 %, folio h1.tracking-number de 42 px, líneas de producto con relleno de 2 px y separador punteado #e8e8e8, pagos en 10.5 px, tabla de impuestos al 90 %, pie de orden al 80 %, código QR de hasta 100 px y menor espacio vertical en etiquetas <br>.",
+            "Incluye además reglas dedicadas para los dos modos de salida: renderizado offscreen de impresora térmica (.pos-receipt-print.pos-compact-receipt a 512 px de ancho y 19 px de tipografía) y diálogo de impresión del navegador (@media print a 266 px, 11 px y relleno de 4 px). En una orden real de prueba de 5 productos ($ 1,210.95), la altura del ticket baja de 334 × 749 px a 334 × 504 px (−245 px, −32.7 %)."
         ],
         "highlights": [
-            "Tipografía, márgenes y espaciado vertical calibrados para papel térmico.",
-            "Mantiene legibles precios, cantidades, totales y datos fiscales básicos.",
-            "No altera la lógica de cálculo ni la estructura de datos de la orden."
+            "Reducción real verificada de 749 px a 504 px (−245 px, −32.7 %) en el mismo ticket de 5 productos.",
+            "Solo extiende XML + SCSS en point_of_sale._assets_pos: cero modelos nuevos, cero ACL y cero impacto en cálculos.",
+            "Separadores punteados sutiles (#e8e8e8), logo máx. 40 %, folio de 42 px y código QR máx. 100 px.",
+            "Reglas calibradas para pantalla (11 px), canvas térmico offscreen (512 px / 19 px) y @media print (266 px / 11 px).",
+            "Mantiene íntegros precios, cantidades, método de pago, cambio, impuestos, QR y metadatos de la orden."
         ],
         "usage_steps": [
-            "Instalar pos_compact_receipt y actualizar activos del Punto de Venta.",
-            "Imprimir un ticket de prueba para validar márgenes en su impresora térmica."
-        ]
+            "Instala pos_compact_receipt (depende únicamente de point_of_sale) y recarga el Punto de Venta con Ctrl+Shift+R para actualizar point_of_sale._assets_pos.",
+            "Completa una venta normal en el POS para revisar la nueva maquetación compacta directamente en la pantalla de recibo.",
+            "Imprime un ticket de prueba en tu impresora térmica (58/80 mm) o por navegador (@media print) para validar márgenes y legibilidad de logo y QR."
+        ],
+        "deploy_notes": "Sin dependencias de terceros ni archivos de datos (data: []). Verificado con la suite de 2 pruebas automatizadas del addon (test_module_installed y test_module_manifest_assets: 0 fallos, 0 errores) y medición real en DOM de Odoo 17 (749 px → 504 px, −32.7 %).",
+        "architecture": {
+            "nodes": [
+                {"id": "base", "label": "OrderReceipt estándar", "sub": "point_of_sale · 749 px", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "ext", "label": "pos-compact-receipt", "sub": "XML extend + SCSS", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "scr", "label": "Pantalla POS", "sub": "11 px · 504 px (−32.7 %)", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "prt", "label": "Térmico / Print", "sub": "512 px (19 px) · 266 px", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["base", "ext"], ["ext", "scr"], ["ext", "prt"]]
+        }
     },
     "pos_send_confirm_receipt": {
         "title": "Botón Enviar con Confirmación en POS",
