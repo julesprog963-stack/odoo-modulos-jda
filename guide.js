@@ -600,6 +600,34 @@ const bridgeGuides = {
       ["El descuento o lista de precios no afecta la línea de paquete", "Cuando Usar precio por paquete está activo, el precio fijo se trata como precio manual final (price_type = 'manual', discount = 0) para proteger el precio de caja frente a listas."],
       ["¿Qué ocurre si desactivo venta por paquete después de vender?", "Las devoluciones de órdenes históricas conservan sus metadatos (pieces_per_package, stock_qty, package_source_location_id), tal como valida test_refund_keeps_historical_package_configuration."]
     ]
+  },
+  pos_product_delta_sync: {
+    scope: "Añade el botón Sincronizar en la barra superior del POS (más refresco automático al abrir la caja) para traer altas, modificaciones, archivados y reglas de listas de precios sin recargar ni perder el carrito.",
+    labTitle: "Entorno de prueba · Odoo 17 · 2/2 pruebas + sync en vivo",
+    lab: "Base limpia con point_of_sale y pos_product_delta_sync 17.0.1.1.2 en es_MX. Catálogo inicial: Balata delantera cerámica ($ 480), Bujía de encendido cobre ($ 68) y Filtro de aire estándar ($ 145) en Lista Mostrador.",
+    labExtra: "Suite tests/test_product_delta_sync.py: 2/2 aprobadas (0 fallos, 0 errores; 4 con subpruebas) verificando el ciclo de vida de reglas de precio y el snapshot incluido en el delta. En navegador se aplicaron 4 cambios en backend sin recargar la pestaña POS.",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_multiple_barcodes_search", "Múltiples códigos de barras en POS"],
+      ["minimum_pricelist_rule", "Regla de precio mínimo"]
+    ],
+    steps: [
+      ["Catálogo inicial", "pos_product_delta_sync-boton", "Botón Sincronizar en la barra superior del POS",
+       "El POS abre con Balata ($ 480.00), Bujía ($ 68.00) y Filtro ($ 145.00), una línea de Filtro ya en el carrito y el botón Sincronizar en la esquina superior derecha.",
+       "Al cargar la sesión se ejecuta una sincronización automática inicial para asegurar que las reglas de precios estén al día."],
+      ["Sync en caliente", "pos_product_delta_sync-actualizado", "4 cambios de backend aplicados sin recargar",
+       "Tras editar Filtro ($ 145 → $ 165), crear Aceite sintético ($ 245), quitar Bujía del POS y añadir 10 % a Balata ($ 480 → $ 432), pulsar Sincronizar actualiza el catálogo y muestra «2 productos actualizados, 1 removidos, 1 reglas de precio».",
+       "La línea de Filtro ya agregada al carrito del cliente en curso conserva su precio original ($ 145.00)."],
+      ["Sin cambios", "pos_product_delta_sync-sin-cambios", "Cursor incremental last_sync en localStorage",
+       "Al pulsar Sincronizar una segunda vez sin modificaciones nuevas, la respuesta inmediata es «No hay cambios de productos», evitando descargas repetidas.",
+       "El cursor se almacena por caja bajo la clave pos_product_delta_sync.last_sync.<configId>."]
+    ],
+    help: [
+      ["No aparecen cambios al pulsar Sincronizar", "Comprueba que la modificación haya actualizado write_date en product.product o product.template y que el producto siga cumpliendo _get_available_product_domain() del POS."],
+      ["La línea que ya estaba en el carrito conservó el precio anterior", "Es intencional para no alterar la cotización en curso del cliente; si el cambio proviene de una regla de lista de precios y se usa refreshMinimumPrices, solo se recalculan las órdenes abiertas no finalizadas."],
+      ["¿Se pierden los códigos de barras múltiples al sincronizar?", "No. Cuando product.barcode.multi está instalado, _add_multi_barcodes_to_delta_products recarga automáticamente pos_multi_barcodes en cada producto actualizado."],
+      ["Aparece «No se pudieron sincronizar los productos»", "Revisa conectividad con el servidor o que la sesión del POS siga abierta. La consola del navegador registra el error detallado de la llamada RPC."]
+    ]
   }
 };
 
@@ -712,7 +740,10 @@ const guideTargets = {
   "pos_package_sale-ajustes":[51,55,36,17],
   "pos_package_sale-conversion":[24,29,52,40],
   "pos_package_sale-carrito":[0,6,37,23],
-  "pos_package_sale-aviso-stock":[31,35,38,30]
+  "pos_package_sale-aviso-stock":[31,35,38,30],
+  "pos_product_delta_sync-boton":[84,0,13,7],
+  "pos_product_delta_sync-actualizado":[36,12,33,12],
+  "pos_product_delta_sync-sin-cambios":[41,88,18,9]
 };
 
 function installGuide(mod, release, esc) {

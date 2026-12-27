@@ -497,20 +497,36 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_product_delta_sync": {
         "title": "Sincronización Delta de Productos POS",
-        "tagline": "Actualiza en caliente productos y listas de precios modificados sin recargar la sesión POS.",
+        "tagline": "Botón Sincronizar en la barra superior del POS y refresco automático al abrir la caja para actualizar productos nuevos, editados o archivados y reglas de listas de precios sin recargar la sesión.",
         "overview": [
-            "Elimina la necesidad de cerrar y volver a abrir el Punto de Venta cada vez que se ajusta un precio, nombre o código de barras en backend.",
-            "Consulta únicamente los registros modificados desde la última sincronización (delta), reduciendo ancho de banda y tiempos de espera en cajas con catálogos extensos."
+            "Agrega el botón Sincronizar (imagen sincronizar_2_0.png con animación de pulso mientras carga) en .pos-topheader .status-buttons y además ejecuta syncBackendProducts() automáticamente en after_load_server_data() para que las sesiones que permanecen abiertas varios días arranquen siempre con listas de precios vigentes.",
+            "En backend, pos.session.get_pos_product_delta(last_sync, known_product_ids) consulta únicamente los productos cuyo write_date (en product.product o product.template) cambió entre el cursor guardado en localStorage (pos_product_delta_sync.last_sync.<configId>) y la hora del servidor. También detecta productos removidos o archivados (active_test=False → removed_product_ids), carga combos faltantes y añade códigos múltiples si product.barcode.multi está instalado.",
+            "Cada llamada devuelve además el snapshot completo de listas de precios (_get_pos_pricelist_snapshot). El cliente compara su huella digital (pricelistFingerprint, incluyendo brand_id, minimum_rule_active y minimum_rule_amount) para detectar cambios en reglas globales, de categoría, marca o producto, reconstruir applicablePricelistItems y refrescar órdenes abiertas sin perder el carrito ni recargar el navegador."
         ],
         "highlights": [
-            "Sincronización incremental de productos y reglas de listas de precios.",
-            "Actualización en sesión abierta sin interrumpir al cajero ni perder el carrito.",
-            "Optimizado para catálogos grandes en operación continua."
+            "Botón Sincronizar en la barra superior del POS (sincronizar_2_0.png) con bloqueo contra doble clic y animación de carga.",
+            "Sincronización automática al abrir la sesión (after_load_server_data) sin bloquear el arranque si falla la red.",
+            "Consulta delta real por write_date (product.product y product.template) con cursor persistente en localStorage por caja.",
+            "Detecta altas, cambios de precio/nombre, archivados (removed_product_ids) y reglas de listas de precios en caliente.",
+            "Preserva los precios de las líneas ya capturadas en el carrito actual salvo que cambie la lista de precios (refreshMinimumPrices).",
+            "Compatible automáticamente con product_multiple_barcodes (product.barcode.multi) y combos POS."
         ],
         "usage_steps": [
-            "Instalar pos_product_delta_sync.",
-            "Editar precios o productos en backend y usar o esperar la sincronización incremental en la caja."
-        ]
+            "Instala pos_product_delta_sync (depende únicamente de point_of_sale) y recarga el Punto de Venta.",
+            "Al abrir la sesión se ejecuta una sincronización automática inicial para asegurar reglas de precios vigentes.",
+            "Tras crear productos, cambiar precios, archivar artículos o editar listas en backend, pulsa el botón Sincronizar en la barra superior.",
+            "Revisa la notificación de resumen («X productos actualizados, Y removidos, Z reglas de precio» o «No hay cambios de productos»)."
+        ],
+        "deploy_notes": "Sin dependencias de terceros, sin vistas backend ni archivos de datos (data: []). Compatible de forma opcional con product_multiple_barcodes, product_pricelist_brand_rule y minimum_pricelist_rule. Verificado con 2/2 pruebas automatizadas (tests/test_product_delta_sync.py: 0 fallos, 0 errores) y prueba real en vivo en POS sin recargar.",
+        "architecture": {
+            "nodes": [
+                {"id": "btn", "label": "Navbar · Sincronizar", "sub": "localStorage last_sync", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "rpc", "label": "get_pos_product_delta", "sub": "write_date + active_test=False", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "db", "label": "this.db productos", "sub": "altas · cambios · removidos", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "pl", "label": "Snapshot listas", "sub": "fingerprint · órdenes activas", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["btn", "rpc"], ["rpc", "db"], ["rpc", "pl"]]
+        }
     },
     "pos_package_sale": {
         "title": "Venta por Paquete en POS",
