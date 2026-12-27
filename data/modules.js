@@ -2735,7 +2735,7 @@ window.ODOO_DOCS_CATALOG = {
       "category": "pos",
       "featured": false,
       "title": "POS Garantías de Productos",
-      "tagline": "Registro, seguimiento y resolución de garantías y reclamaciones directamente desde Punto de Venta.",
+      "tagline": "Ciclo completo de garantías en Punto de Venta: emisión automática GAR/YYYY/NNNNN al vender, reclamaciones REC/YYYY/NNNNN, búsqueda en POS por ticket/código de barras y reemplazo controlado que archiva la garantía anterior y abre una nueva cobertura.",
       "version": "17.0.3.2.6",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -2748,42 +2748,55 @@ window.ODOO_DOCS_CATALOG = {
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Facilita el control de garantías vinculadas a ventas de mostrador, permitiendo iniciar reclamaciones desde la sesión POS o el backend, adjuntar evidencia y registrar la resolución final.",
-        "Mantiene historial trazable por ticket, producto, cliente y responsable para reducir pérdidas y agilizar la atención postventa."
+        "Extiende product.template con los campos Ofrece garantía (warranty_enabled) y Duración de garantía (días) (warranty_duration_days, 90 por defecto, > 0). Al validar una orden POS con productos habilitados, create_from_pos_line() genera de forma idempotente el folio secuencial GAR/YYYY/NNNNN vinculado al ticket original, cliente y cantidad cubierta.",
+        "En el POS añade el botón Garantías y tres modales OWL (WarrantySearchPopup, WarrantyClaimPopup y WarrantyProductPopup). Permite buscar por folio, ticket original, código de barras escaneado, producto o cliente; registrar reclamaciones (REC/YYYY/NNNNN, descripción opcional), aprobarlas para reemplazo (o rechazarlas) y preparar un único borrador de reemplazo por reclamación priorizando el producto original.",
+        "Al cobrar el ticket de reemplazo en POS (_apply_warranty_replacement_from_paid_order), el servidor valida que la cantidad no haya sido alterada, archiva la garantía previa y crea una nueva cobertura si la pieza sustituta tiene garantía configurada. Incluye un cron diario de retención (_cron_cleanup_retention) que depura garantías vencidas tras un mes y reclamaciones reemplazadas tras un año."
       ],
       "highlights": [
-        "Alta y consulta de reclamaciones de garantía desde el Punto de Venta.",
-        "Estados operativos claros desde recepción hasta reposición, reparación o rechazo.",
-        "Trazabilidad contra orden de venta original y cliente."
+        "Activación por producto (Ofrece garantía + días de vigencia) con validación > 0 en product.template.",
+        "Generación idempotente de garantías GAR/YYYY/NNNNN y reclamaciones REC/YYYY/NNNNN con trazabilidad en chatter (mail).",
+        "Búsqueda en vivo desde el POS por ticket, código de barras escaneado, folio, producto o cliente.",
+        "Flujo de estados completo: Recibida → Aprobada (Reemplazo) / Rechazada → Reemplazada → Cerrada, con guardia contra borradores duplicados.",
+        "El ticket de reemplazo pagado vincula la reclamación, archiva la garantía anterior y abre un nuevo periodo de cobertura si aplica.",
+        "Reglas multi-compañía ir.rule, ACL separadas (cajero vs. administrador POS) y cron diario de limpieza por retención."
       ],
       "usage_steps": [
-        "Instalar pos_garantias_piezas y definir políticas/estados de garantía.",
-        "Registrar una reclamación vinculando el ticket o producto correspondiente.",
-        "Dar seguimiento técnico y documentar el cierre de la garantía."
+        "Instala pos_garantias_piezas (depende de point_of_sale, product y mail) y activa Ofrece garantía en cada producto elegible con su duración en días.",
+        "Vende el producto en POS: al validarse el pago se genera automáticamente el registro GAR/YYYY/NNNNN en Garantías de piezas › Garantías.",
+        "Para atender una falla, abre Garantías en el POS, busca el folio o escanea el ticket y pulsa Registrar reclamación (REC/YYYY/NNNNN).",
+        "Aprueba la reclamación y pulsa Preparar reemplazo en el POS para generar y cobrar la orden de sustitución."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (requiere point_of_sale, product y mail). Licencia LGPL-3. Incluye traducciones al español (es.po y es_419.po) y migración 17.0.3.2.0. Suite tests/test_pos_warranty.py: 15/15 pruebas aprobadas (17 con subpruebas; requiere una sesión POS reutilizable en la base para ejecutarse). Cron activo por defecto: Garantías: limpieza por retención (diario).",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "prd",
+            "label": "product.template",
+            "sub": "warranty_enabled · días",
             "col": 0,
-            "row": 1,
+            "row": 0,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_garantias_piezas",
-            "sub": "pos.warranty",
+            "id": "pos",
+            "label": "Modales POS (OWL)",
+            "sub": "búsqueda, reclamo, reemplazo",
+            "col": 0,
+            "row": 2,
+            "tone": "neutral"
+          },
+          {
+            "id": "gar",
+            "label": "pos.warranty / claim",
+            "sub": "GAR y REC · guardia borrador",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "rep",
+            "label": "Reemplazo + Cron",
+            "sub": "nueva cobertura · retención",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -2791,12 +2804,16 @@ window.ODOO_DOCS_CATALOG = {
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "prd",
+            "gar"
           ],
           [
-            "mod",
-            "out"
+            "pos",
+            "gar"
+          ],
+          [
+            "gar",
+            "rep"
           ]
         ]
       },

@@ -839,6 +839,37 @@ const bridgeGuides = {
       ["Un cajero intenta listar todos los vales en el backend", "Por seguridad ACL, los cajeros (group_pos_user) tienen acceso restringido de lectura a credenciales y únicamente pueden validar un código exacto desde el popup de POS."],
       ["¿Se puede canjear un vale en varias compras?", "Sí. El saldo se guarda en amount_used y available_amount, reutilizando el mismo código hasta llegar a $ 0.00 o vencer."]
     ]
+  },
+  pos_garantias_piezas: {
+    scope: "Automatiza la emisión de garantías GAR/YYYY/NNNNN desde ventas POS, permite buscar por ticket/código de barras y gestionar reclamaciones REC/YYYY/NNNNN y reemplazos con nueva cobertura.",
+    labTitle: "Entorno de prueba · Odoo 17 · 15/15 pruebas + POS en vivo",
+    lab: "Base limpia con point_of_sale, product, mail y pos_garantias_piezas 17.0.3.2.6 en es_MX. Se configuraron Alternador reforzado 12V (90 días) y Batería AGM 650 CCA (180 días), generando GAR/2026/00001 (Vigente) y GAR/2026/00002 (Agotada) desde Shop/0001, más la reclamación REC/2026/00001 aprobada para reemplazo.",
+    labExtra: "Suite tests/test_pos_warranty.py: 15/15 aprobadas (0 fallos, 0 errores; 17 con subpruebas) una vez creada una sesión POS reutilizable en la base. Cubre idempotencia, escaneo de ticket, bloqueo de borradores duplicados, validación de cantidad en reemplazo y limpieza por cron.",
+    relatedTitle: "Otros módulos de postventa y control en POS",
+    related: [
+      ["pos_reemplazos_autorizados", "Reemplazos autorizados POS"],
+      ["pos_vales_de_devolucion", "POS Vales de devolución"]
+    ],
+    steps: [
+      ["Producto", "pos_garantias_piezas-producto", "Configuración de garantía por producto",
+       "En la pestaña Información general del producto (Alternador reforzado 12V) activa Ofrece garantía y define Duración de garantía (días) (90 por defecto, siempre mayor que cero).",
+       "El campo de días solo se muestra cuando Ofrece garantía está marcado."],
+      ["Garantías", "pos_garantias_piezas-lista", "Lista de coberturas vigentes y agotadas",
+       "Al validar la venta POS (Shop/0001), el módulo emite en Garantías de piezas › Garantías los folios GAR/2026/00001 (Vigente, 1.00 disponible) y GAR/2026/00002 (Agotada tras reclamar la única unidad).",
+       "Cada fila muestra cliente, pieza, ticket original, fecha de venta, vencimiento y cantidad disponible."],
+      ["Reclamación", "pos_garantias_piezas-reclamacion", "Seguimiento de estados en backend",
+       "En Garantías de piezas › Reclamaciones el formulario REC/2026/00001 concentra el flujo Recibida → Aprobada → Reemplazada → Cerrada, con la falla reportada, pestañas Diagnóstico y Resolución y el botón Marcar reemplazada.",
+       "El campo Ticket de reemplazo se vincula automáticamente al cobrar la orden de sustitución en POS."],
+      ["POS", "pos_garantias_piezas-pos", "Búsqueda y preparación de reemplazo en vivo",
+       "Desde el botón Garantías del POS, el modal Garantías en Punto de Venta encuentra los folios por código, ticket o cliente. Muestra GAR/2026/00002 con la alerta amarilla REC/2026/00001 · Aprobada y el botón verde Preparar reemplazo.",
+       "Sobre GAR/2026/00001 (Vigente) ofrece el botón Registrar reclamación para abrir una nueva incidencia."]
+    ],
+    help: [
+      ["No se crean garantías al vender un producto", "Verifica que la plantilla del producto tenga activada la casilla Ofrece garantía (warranty_enabled) y una duración mayor que cero."],
+      ["Error al crear un segundo reemplazo desde el POS", "El servidor permite únicamente un borrador de reemplazo activo por reclamación (_ensure_warranty_draft_available) para evitar entregas duplicadas."],
+      ["La suite de pruebas se salta al correrla en una base vacía", "tests/test_pos_warranty.py exige una sesión POS reutilizable en la base. Crea y abre una caja/sesión antes de ejecutar --test-tags=/pos_garantias_piezas."],
+      ["¿Qué hace la acción planificada Garantías: limpieza por retención?", "Ejecuta _cron_cleanup_retention() diariamente: depura garantías vencidas después de un mes y reclamaciones reemplazadas después de un año."]
+    ]
   }
 };
 
@@ -980,7 +1011,11 @@ const guideTargets = {
   "pos_vales_de_devolucion-ajustes":[18,49,77,38],
   "pos_vales_de_devolucion-canje":[32,59,36,30],
   "pos_vales_de_devolucion-ticket":[71.5,40,26.8,42],
-  "pos_vales_de_devolucion-backend":[2,34,74,41]
+  "pos_vales_de_devolucion-backend":[2,34,74,41],
+  "pos_garantias_piezas-producto":[2,48,22,14],
+  "pos_garantias_piezas-lista":[0.5,13,99,16],
+  "pos_garantias_piezas-reclamacion":[0.5,13,99,7],
+  "pos_garantias_piezas-pos":[15,38,70,15]
 };
 
 function installGuide(mod, release, esc) {
