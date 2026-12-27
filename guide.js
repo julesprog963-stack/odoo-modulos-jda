@@ -752,6 +752,34 @@ const bridgeGuides = {
       ["La firma no aparece en la factura", "La copia ocurre al crear la factura desde POS (_prepare_invoice_vals). Si la factura ya existía antes de instalar el módulo o la orden se cobró sin firma, no tendrá imagen asociada."],
       ["¿Funciona en tablets o pantallas táctiles?", "Sí. El componente escucha eventos táctiles (touchstart, touchmove, touchend) además de ratón, ajustando la resolución con devicePixelRatio."]
     ]
+  },
+  pos_origin_cashier_dashboard: {
+    scope: "Tablero OWL de productividad comercial en POS que atribuye ventas, tickets, devoluciones y horas trabajadas (declaradas o estimadas por intervalos de actividad) al vendedor de origen.",
+    labTitle: "Entorno de prueba · Odoo 17 · 6/6 pruebas + datos demo",
+    lab: "Base limpia con point_of_sale, pos_hr, pos_origin_cashier y pos_origin_cashier_dashboard 17.0.1.1.0 en es_MX. Se cargaron 17 órdenes entre noviembre y diciembre de 2026 para tres vendedores (Ana Demo, Carlos Demo y Luis Demo), horas declaradas para Ana (8:00 h) y Carlos (7:30 h) sin captura para Luis (respaldo automático de 4 bloques POS = 01:00 h), y 1 devolución ($ 420.00) procesada por Carlos pero atribuida a Ana.",
+    labExtra: "Suite tests/test_dashboard.py: 6/6 aprobadas (0 fallos, 0 errores; 8 con subpruebas) validando intervalos con pausas largas, unicidad y rango 0–24 h, zona horaria, periodo vacío, horas declaradas vs. estimadas y atribución de devoluciones al vendedor original.",
+    relatedTitle: "Módulos relacionados",
+    related: [
+      ["pos_origin_cashier", "POS Cajero / Vendedor de origen"],
+      ["pos_abonos_cuenta_cliente", "Abonos y préstamos en cuenta de cliente"]
+    ],
+    steps: [
+      ["Tablero", "pos_origin_cashier_dashboard-tablero", "KPIs, filtros y gráfica horaria en tiempo real",
+       "En Punto de venta › Reportes › Rendimiento de ventas los filtros (Desde, Hasta, Sucursal, Vendedor) se conservan en sessionStorage. Las 6 tarjetas KPI muestran el comparativo porcentual contra el periodo anterior equivalente junto a la gráfica SVG Ventas netas por hora (00–23 h) y el ranking Vendedores.",
+       "El indicador Horas declaradas con respaldo estimado refleja la mezcla automática cuando algún vendedor aún no tiene turnos capturados."],
+      ["Tablas", "pos_origin_cashier_dashboard-tablas", "Productividad por hora y devoluciones al vendedor original",
+       "Debajo de la gráfica se comparan Venta neta por hora y Clientes atendidos por hora detallando la fuente de las horas (Horas declaradas vs. Actividad POS por intervalos · 4 bloques para Luis Demo). Al pie, Devoluciones por vendedor original descuenta los $ 420.00 a Ana Demo aunque otro cajero procesó el reembolso.",
+       "Los reembolsos nunca se contabilizan como clientes atendidos ni se restan al cajero de caja."],
+      ["Horas", "pos_origin_cashier_dashboard-horas", "Captura editable de horas declaradas y vista pivot",
+       "El botón Capturar horas (o Punto de venta › Reportes › Horas declaradas, exclusivo para Administrador de Punto de Venta) abre la lista editable con fecha, sucursal POS, vendedor, horas en formato float_time, nota y sumatoria al pie (31:30). Incluye cambio a vista Tabla dinámica (pivot).",
+       "El modelo restringe el rango a 0–24 h e impide duplicados por empleado, sucursal y fecha."]
+    ],
+    help: [
+      ["No aparece el menú Horas declaradas ni el botón Capturar horas", "La captura y edición de pos.cashier.daily.hours está restringida al grupo Administrador de Punto de Venta (point_of_sale.group_pos_manager). Los usuarios estándar solo ven el tablero."],
+      ["Un vendedor muestra «Actividad POS por intervalos» en lugar de horas reales", "Cuando no existe registro en Horas declaradas para ese día y sucursal, el motor estima el tiempo activo agrupando ventas con pausas de hasta 30 min (+5 min antes, +10 min después y mínimo 15 min por bloque)."],
+      ["Una devolución no se restó al cajero que la cobró", "Es el comportamiento esperado: la deducción se atribuye mediante refunded_orderline_id.order_id.origin_cashier_id al vendedor que originó la venta, nunca a quien procesó el reembolso."],
+      ["Al capturar horas obtengo un error de duplicado o rango", "Solo se permite un registro por combinación de empleado, sucursal POS y fecha, con un valor entre 0 y 24 horas."]
+    ]
   }
 };
 
@@ -883,7 +911,10 @@ const guideTargets = {
   "pos_customer_signature-pad":[31,16,38,68],
   "pos_customer_signature-ticket":[72,64,26,20],
   "pos_customer_signature-orden":[2,57,94,34],
-  "pos_customer_signature-factura":[2,55,76,36]
+  "pos_customer_signature-factura":[2,55,76,36],
+  "pos_origin_cashier_dashboard-tablero":[2,30,96,20],
+  "pos_origin_cashier_dashboard-tablas":[2,43,96,55],
+  "pos_origin_cashier_dashboard-horas":[1,14,98,30]
 };
 
 function installGuide(mod, release, esc) {

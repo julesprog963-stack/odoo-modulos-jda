@@ -3261,7 +3261,7 @@
       "category": "pos",
       "featured": false,
       "title": "Dashboard de Productividad POS",
-      "tagline": "Tablero de ventas y desempeño por vendedor o cajero de origen en Punto de Venta.",
+      "tagline": "Tablero OWL de ventas, tickets y productividad por vendedor de origen en Punto de Venta, con horas declaradas opcionales, estimación automática por bloques de actividad POS y deducción de devoluciones al vendedor original.",
       "version": "17.0.1.1.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -3276,41 +3276,55 @@
       ],
       "external_depends": [],
       "overview": [
-        "Explota la información registrada por pos_origin_cashier para ofrecer indicadores claros de ventas, volumen de tickets y productividad por colaborador y periodo.",
-        "Facilita el seguimiento comercial diario sin necesidad de exportar datos a hojas de cálculo."
+        "Explota la atribución registrada por pos_origin_cashier mediante la acción cliente OWL pos_origin_cashier_dashboard.Dashboard (Punto de venta › Reportes › Rendimiento de ventas). Incluye filtros persistidos en sessionStorage (Desde, Hasta, Sucursal, Vendedor y Restablecer), 6 tarjetas KPI con variación porcentual respecto al periodo anterior equivalente, aviso para órdenes sin vendedor asignado y acceso rápido al registro de horas.",
+        "Para medir la productividad (Venta neta/hora y Clientes atendidos/hora) prioriza las horas declaradas en pos.cashier.daily.hours (0–24 h, único por empleado, sucursal y fecha). Cuando un vendedor no tiene horas capturadas en un día, estima el tiempo activo a partir de bloques de ventas reales: agrupa ventas con pausas de hasta 30 min (ACTIVITY_GAP_MINUTES=30), agrega 5 min antes (LEAD=5) y 10 min después (TRAIL=10), y aplica un piso mínimo de 15 min por bloque (MIN_BLOCK=15), etiquetando el cálculo como Horas declaradas, Actividad POS por intervalos o mixto.",
+        "Las devoluciones se rastrean desde la línea original (refunded_orderline_id.order_id.origin_cashier_id) y se descuentan siempre al vendedor original —nunca al cajero que procesó el reembolso—, además de excluirse del conteo de clientes atendidos. Al hacer clic en un vendedor del ranking (top 8), se abre el desglose de órdenes en pos.order."
       ],
       "highlights": [
-        "Resumen visual de ventas y operaciones agrupado por vendedor de origen.",
-        "Filtros dinámicos por fecha, sesión y punto de venta.",
-        "Integración directa con los datos de pos_origin_cashier."
+        "6 KPIs con comparativa automática vs. periodo anterior: Ventas brutas, Ventas netas, Dinero cobrado, Tickets, Venta neta/hora y Clientes atendidos/hora.",
+        "Gráfica SVG interactiva de Ventas netas por hora (00–23 h) y ranking de Vendedores (top 8) con drill-down a pos.order.",
+        "Modelo pos.cashier.daily.hours con vistas lista editable (float_time y suma), formulario, búsqueda y tabla dinámica (pivot) restringido a group_pos_manager.",
+        "Respaldo automático por intervalos de actividad POS (pausa máx. 30 min, +5 min antes, +10 min después, mínimo 15 min por bloque).",
+        "Devoluciones descontadas al vendedor de origen sin inflar el conteo de clientes atendidos.",
+        "Filtros persistidos por sesión y regla multi-compañía ir.rule sobre horas declaradas."
       ],
       "usage_steps": [
-        "Instalar pos_origin_cashier_dashboard (requiere pos_origin_cashier).",
-        "Acceder al tablero desde el menú de Punto de Venta para consultar métricas."
+        "Instala pos_origin_cashier_dashboard (depende de point_of_sale, pos_hr y pos_origin_cashier).",
+        "Abre Punto de venta › Reportes › Rendimiento de ventas para consultar KPIs, gráfica horaria, ranking y tablas de productividad y devoluciones.",
+        "Opcionalmente captura turnos reales desde el botón Capturar horas o en Reportes › Horas declaradas (requiere Administrador de Punto de Venta).",
+        "Haz clic en un vendedor del ranking o en los filtros de fecha/sucursal para auditar periodos y órdenes específicas."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (requiere point_of_sale, pos_hr y pos_origin_cashier). El tablero está disponible para usuarios POS (group_pos_user) y la captura/edición de Horas declaradas para administradores POS (group_pos_manager). Incluye suite tests/test_dashboard.py con 6/6 pruebas aprobadas (8 con subpruebas).",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "ord",
+            "label": "pos.order + reembolsos",
+            "sub": "origin_cashier_id",
             "col": 0,
-            "row": 1,
+            "row": 0,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_origin_cashier_dashboard",
-            "sub": "pos.cashier.daily.hours",
+            "id": "hrs",
+            "label": "pos.cashier.daily.hours",
+            "sub": "manual 0–24 h (opcional)",
+            "col": 0,
+            "row": 2,
+            "tone": "neutral"
+          },
+          {
+            "id": "eng",
+            "label": "Motor de métricas",
+            "sub": "30/5/10/15 min · reembolsos",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "owl",
+            "label": "Tablero OWL + Pivot",
+            "sub": "KPIs, SVG 24 h y ranking",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -3318,12 +3332,16 @@
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "ord",
+            "eng"
           ],
           [
-            "mod",
-            "out"
+            "hrs",
+            "eng"
+          ],
+          [
+            "eng",
+            "owl"
           ]
         ]
       },
