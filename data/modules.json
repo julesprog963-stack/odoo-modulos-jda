@@ -4431,7 +4431,7 @@
       "category": "pos",
       "featured": false,
       "title": "Botón Enviar con Confirmación en POS",
-      "tagline": "Añade flujo de envío a caja con confirmación explícita y ventana de recibo en POS.",
+      "tagline": "Botón ↑ Enviar en la barra superior del POS con confirmación, validación de estado y total en servidor, reintentos e impresión de 2 copias de folio 58 mm Code128.",
       "version": "17.0.1.1.12",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -4442,54 +4442,71 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Estandariza el paso entre el vendedor que arma el pedido y la caja encargada de cobrarlo, mostrando una confirmación clara antes de enviar y un popup resumen de recibo.",
-        "Ayuda a evitar envíos accidentales o incompletos en operaciones con varios mostradores."
+        "Extiende la barra superior del POS (Navbar) con el botón ↑ Enviar (SendButton, visible únicamente cuando pos.config.trusted_config_ids tiene cajas vinculadas). Protege contra doble clic con useAsyncLockedMethod, bloquea pedidos vacíos con ErrorPopup («Pedido vacío») y solicita confirmación explícita («¿Seguro de enviar la orden?»).",
+        "Antes de imprimir ejecuta una cadena de salvaguardas sobre servidor: verifica con ensureOpenPosIdentity que el folio siga abierto en estado draft (si ya fue cerrado/facturado en Caja Central, ofrece clonarlo como venta nueva en lugar de sobreescribirlo), invoca validateMinimumPrices si está instalado minimum_pricelist_rule, fuerza sendDraftToServer() y confirma vía searchRead que la orden quedó en draft con referencia y total coincidentes.",
+        "Una vez confirmado, retira la copia local de órdenes pendientes (usando un WeakSet retiredOrders para evitar actualizaciones tardías), prepara un carrito nuevo, imprime 2 copias del ticket térmico de 58 mm SendReceipt58mm (empresa, FOLIO, código de barras Code128 de /report/barcode/, Fecha y Total con webPrintFallback: true) y muestra «Orden enviada» (o «Pedido enviado. Falló la impresión» si falla la impresora). Además, en load_orders() aparta en closed_order_copies cualquier borrador local cuyo folio ya esté cerrado en servidor."
       ],
       "highlights": [
-        "Acción Enviar integrada en la pantalla del Punto de Venta.",
-        "Diálogo de confirmación previo y vista rápida de recibo al completar.",
-        "Facilita flujos colaborativos entre vendedores y cajeros."
+        "Botón ↑ Enviar en Navbar visible solo con cajas de confianza (trusted_config_ids), con bloqueo contra doble clic (useAsyncLockedMethod).",
+        "Validación de pedido vacío, confirmación explícita y bucle de reintento ante errores de red o guardado.",
+        "Comprobación en servidor de estado draft, referencia y total antes de retirar la orden local o imprimir.",
+        "Impresión automática de 2 copias de ticket térmico 58 mm con código de barras Code128 (respaldo webPrintFallback).",
+        "Protección de folios cerrados en load_orders() y ensureOpenPosIdentity; compatible con minimum_pricelist_rule."
       ],
       "usage_steps": [
-        "Instalar pos_send_confirm_receipt.",
-        "Armar una orden en POS, pulsar Enviar y confirmar el envío desde el popup."
+        "Instala pos_send_confirm_receipt (depende únicamente de point_of_sale) y recarga la caja con Ctrl+Shift+R.",
+        "Configura al menos una caja de confianza en los ajustes de Mostrador Ventas (trusted_config_ids) para mostrar el botón ↑ Enviar.",
+        "Agrega productos al carrito, pulsa ↑ Enviar en la barra superior y confirma en el popup ¿Seguro de enviar la orden?.",
+        "Recoge las 2 copias del ticket de 58 mm con código de barras Code128 y escanea el folio en Caja Central para cobrar."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias obligatorias de terceros (solo point_of_sale). El botón ↑ Enviar permanece oculto si trusted_config_ids está vacío. Se integra automáticamente con minimum_pricelist_rule cuando está instalado. No incluye suite de pruebas automatizadas.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "nav",
+            "label": "Navbar ↑ Enviar",
+            "sub": "trusted_config_ids > 0",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_send_confirm_receipt",
-            "sub": "Extensión ORM",
+            "id": "val",
+            "label": "Confirmación + Guard",
+            "sub": "ensureOpenPosIdentity",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "srv",
+            "label": "pos.order (draft)",
+            "sub": "Verifica total y folio",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "tkt",
+            "label": "Ticket 58 mm × 2",
+            "sub": "Code128 · webPrintFallback",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "nav",
+            "val"
           ],
           [
-            "mod",
-            "out"
+            "val",
+            "srv"
+          ],
+          [
+            "srv",
+            "tkt"
           ]
         ]
       },

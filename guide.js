@@ -476,6 +476,37 @@ const bridgeGuides = {
       ["Error: El producto asociado no puede ser el mismo producto", "Por integridad el servidor impide que una plantilla se asocie a sí misma o a una de sus variantes."],
       ["¿Qué pasa si se desmarca Incluir producto?", "Se agrega únicamente la cantidad elegida del producto principal sin añadir el complemento."]
     ]
+  },
+  pos_send_confirm_receipt: {
+    scope: "Añade el botón ↑ Enviar en la barra superior del POS cuando hay cajas de confianza configuradas (trusted_config_ids), valida pedido vacío, pide confirmación, verifica guardado en servidor e imprime 2 copias del folio en ticket de 58 mm con código de barras Code128.",
+    labTitle: "Entorno de prueba · Odoo 17 · Cajas vinculadas",
+    lab: "Base limpia con point_of_sale y pos_send_confirm_receipt 17.0.1.1.12 en es_MX. Dos cajas: Caja Central y Mostrador Ventas (con trusted_config_ids apuntando a Caja Central). Orden de prueba con Filtro de aire estándar + Aceite sintético 5W-30 1 L ($ 448.50).",
+    labExtra: "Confirmado en navegador con window.print instrumentado: PRINT_COUNT = 2, estado guardado en servidor (draft) y código de barras Code128 real obtenido de /report/barcode/ para Orden 00001-001-0001. Sin suite de pruebas automatizadas en el addon.",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_compact_receipt", "Ticket POS compacto"],
+      ["pos_origin_cashier", "POS Cajero / Vendedor de origen"]
+    ],
+    steps: [
+      ["Botón Enviar", "pos_send_confirm_receipt-boton", "Acceso ↑ Enviar en la barra superior de Mostrador Ventas",
+       "Al configurar Caja Central dentro de trusted_config_ids, aparece el botón ↑ Enviar junto al indicador de red. Aquí la orden acumula $ 448.50.",
+       "Si el pedido está vacío, pulsar Enviar muestra el aviso Pedido vacío en lugar de enviar una orden sin líneas."],
+      ["Confirmar", "pos_send_confirm_receipt-confirmar", "Popup de confirmación explícita y bloqueo de doble clic",
+       "Al pulsar ↑ Enviar se abre ¿Seguro de enviar la orden? con los botones Enviar y Cancelar. El método onClick usa useAsyncLockedMethod para evitar envíos duplicados.",
+       "Antes de guardar también valida que el folio siga abierto en servidor (ensureOpenPosIdentity) y respeta validateMinimumPrices si está instalado."],
+      ["Enviada", "pos_send_confirm_receipt-enviada", "Verificación en servidor y aviso Orden enviada",
+       "Tras guardar en servidor (sendDraftToServer) y comprobar estado draft, referencia y total exacto, el POS retira la copia local, abre un carrito limpio y muestra Orden 00001-001-0001 enviada con éxito.",
+       "Si falla la impresora después de guardar, muestra Pedido enviado. Falló la impresión para evitar reenviar un folio ya creado."],
+      ["Ticket 58 mm", "pos_send_confirm_receipt-ticket", "Comprobante de folio con Code128 (2 copias automáticas)",
+       "La plantilla OWL SendReceipt58mm imprime 2 copias del folio (empresa, FOLIO, código de barras Code128 de /report/barcode/, Fecha y Total) con respaldo webPrintFallback.",
+       "Caja Central puede escanear el código de barras para recuperar inmediatamente la orden enviada."]
+    ],
+    help: [
+      ["No veo el botón ↑ Enviar en la barra superior del POS", "Por diseño solo se muestra cuando pos.config.trusted_config_ids tiene al menos una caja vinculada (flujo enviar-a-caja central)."],
+      ["Aparece «El folio anterior está cerrado»", "Ocurre cuando la copia local apunta a una orden que ya se cobró, canceló o facturó en Caja Central; el popup permite clonarla como venta nueva sin reutilizar el folio cerrado."],
+      ["Aparece «Pedido enviado. Falló la impresión»", "La orden sí quedó guardada en el servidor en estado draft. No la reenvíes: revisa la impresora o busca el folio directamente en Caja Central."],
+      ["¿Qué ocurre si el total guardado difiere del local?", "El módulo detiene la impresión y muestra el error «El total guardado en caja es distinto» para que se revise la orden antes de emitir el ticket."]
+    ]
   }
 };
 
@@ -572,7 +603,11 @@ const guideTargets = {
   "pos_associated_service-carrito":[0,6,37,17],
   "pos_associated_product-producto":[2,45,42,20],
   "pos_associated_product-popup":[25,31,51,38],
-  "pos_associated_product-carrito":[0,6,37,17]
+  "pos_associated_product-carrito":[0,6,37,17],
+  "pos_send_confirm_receipt-boton":[90,0,7,6],
+  "pos_send_confirm_receipt-confirmar":[31,37,38,25],
+  "pos_send_confirm_receipt-enviada":[31,37,38,25],
+  "pos_send_confirm_receipt-ticket":[18,18,32,65]
 };
 
 function installGuide(mod, release, esc) {
