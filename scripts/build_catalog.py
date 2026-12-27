@@ -531,20 +531,36 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_quotation_receipt": {
         "title": "Ticket de Cotización desde POS",
-        "tagline": "Imprime hojas o tickets de cotización directamente desde el carrito del Punto de Venta.",
+        "tagline": "Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web).",
         "overview": [
-            "Permite entregar al cliente un presupuesto impreso con el detalle del carrito actual sin validar la venta ni afectar existencias.",
-            "Ideal para clientes que requieren comparar o autorizar el importe antes de volver a pagar."
+            "Añade el botón Cotizacion (QuotationReceiptButton) en la barra superior del POS (Navbar) sin afectar inventario, sesiones contables ni cerrar la orden. Valida que el carrito no esté vacío, invoca los hooks opcionales ensureOpenPosIdentity (pos_send_confirm_receipt) y validateMinimumPrices (minimum_pricelist_rule) cuando están instalados, y arma un payload completo con datos fiscales de empresa y cliente (o Publico general), vendedor, fecha de emisión, lista de precios y leyenda no fiscal.",
+            "Para cada línea compara el precio unitario efectivo contra el precio público de la lista por defecto (quotation_pricing.js), mostrando el precio público tachado, el neto en negritas y el porcentaje de descuento en la columna DESC.% —incluyendo compatibilidad con líneas de paquete (is_package_line / pieces_per_package)—, además del desglose unitario «Sin imp.», totales y código de barras Code128 normalizado con normalizePosBarcode (dependencia externa pos_return_barcode).",
+            "Soporta doble canal de salida: si se activa Cotizaciones POS por IoT en Ajustes › Punto de Venta (res.config.settings / pos.config) con una impresora standard_printer de Community IoT en línea, el servidor renderiza la plantilla QWeb report_pos_quotation_document con wkhtmltopdf (Carta, 96 DPI), rasteriza cada página con pypdfium2 + Pillow a PNG de 192 DPI (máx. 50 páginas) y encola N copias en community_iot_box.iot_job. Si IoT está desactivado o falla, cae automáticamente a la impresión web del navegador (PosQuotationReceipt con webPrintFallback: true)."
         ],
         "highlights": [
-            "Generación instantánea de cotización desde el carrito activo del POS.",
-            "No altera inventario, sesión contable ni secuencia de tickets cobrados.",
-            "Formato claro y listo para impresora térmica."
+            "Botón naranja Cotizacion siempre visible en la barra superior del POS; bloquea carritos vacíos sin alterar inventario ni folio.",
+            "Hoja tamaño Carta con logo, datos fiscales de empresa/cliente, vendedor, lista de precios, totales y nota legal no fiscal.",
+            "Precio público tachado, neto en negritas y columna DESC.% calculada (compatible con líneas de paquete pos_package_sale).",
+            "Código de barras Code128 normalizado con pos_return_barcode (escaneable al cobrar, sin romper devoluciones de órdenes pagadas).",
+            "Doble salida: cola Community IoT (wkhtmltopdf + pypdfium2 a PNG 192 DPI, hasta 50 pág., N copias) o respaldo webPrintFallback.",
+            "Hooks automáticos con ensureOpenPosIdentity y validateMinimumPrices cuando los módulos hermanos están instalados."
         ],
         "usage_steps": [
-            "Instalar pos_quotation_receipt.",
-            "Cargar productos en el carrito POS y presionar el botón de imprimir cotización."
-        ]
+            "Instala pos_quotation_receipt junto con sus dependencias (point_of_sale, pos_community_iot, pos_return_barcode) y el paquete Python pypdfium2.",
+            "Opcional (salida IoT): en Ajustes › Punto de Venta › Dispositivos conectados activa Cotizaciones POS por IoT, elige la IoT Box, una impresora standard_printer y el número de copias.",
+            "En la caja del POS selecciona cliente/lista de precios (opcional), agrega productos al carrito y pulsa el botón naranja Cotizacion en la barra superior.",
+            "Si IoT está activo, el trabajo POS Quotation se encola en IoT › IoT Jobs (PNG 192 DPI listo para imprimir); si no, se abre la hoja Carta mediante el diálogo de impresión del navegador."
+        ],
+        "deploy_notes": "Requiere la dependencia externa de terceros pos_return_barcode (Cybrosys Techno Solutions, AGPL-3) y el paquete Python pypdfium2 (más Pillow) para rasterizar PDF a PNG de 192 DPI. Verificado con 5/5 pruebas automatizadas Python (test_quotation_barcode.py: 0 fallos, 0 errores), 4 pruebas QUnit JS de precios y generación real en cola IoT (1632×2112 px, 1 página).",
+        "architecture": {
+            "nodes": [
+                {"id": "pos", "label": "Navbar · Cotizacion", "sub": "QuotationReceiptButton", "col": 0, "row": 1, "tone": "neutral"},
+                {"id": "data", "label": "Pricing + Code128", "sub": "quotation_pricing · normalize", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "iot", "label": "IoT Job PNG 192 DPI", "sub": "wkhtmltopdf + pypdfium2", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "web", "label": "Hoja Carta web", "sub": "webPrintFallback · 190 mm", "col": 2, "row": 2, "tone": "teal"}
+            ],
+            "edges": [["pos", "data"], ["data", "iot"], ["data", "web"]]
+        }
     },
     "pos_compact_receipt": {
         "title": "Ticket POS Compacto",

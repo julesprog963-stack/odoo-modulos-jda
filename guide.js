@@ -535,6 +535,37 @@ const bridgeGuides = {
       ["La impresión térmica se ve demasiado pequeña o cortada", "El módulo ya incluye reglas separadas para canvas térmico offscreen (width: 512px, font-size: 19px) y @media print (width: 266px, font-size: 11px). Si tu impresora es de 58 mm con márgenes distintos, ajusta esas dos reglas en pos_compact_receipt.scss."],
       ["¿Es compatible con otros módulos de recibo?", "Sí, siempre que conserven el contenedor .pos-receipt en point_of_sale.OrderReceipt. Reglas CSS inline más específicas de terceros podrían prevalecer sobre el SCSS."]
     ]
+  },
+  pos_quotation_receipt: {
+    scope: "Añade el botón Cotizacion en la barra superior del POS para emitir hojas tamaño Carta con precios públicos tachados, % de descuento calculado, código de barras Code128 y doble salida (cola Community IoT en PNG 192 DPI o impresión web).",
+    labTitle: "Entorno de prueba · Odoo 17 · 5/5 pruebas + cola IoT real",
+    lab: "Base limpia con point_of_sale, community_iot_box, pos_community_iot, pos_return_barcode, pos_quotation_receipt 17.0.1.5.3 y pypdfium2 en es_MX. Cliente Taller Demo Norte con lista Precio Mayoreo 10% y 4 productos ($ 1,407.60).",
+    labExtra: "Suite tests/test_quotation_barcode.py: 5/5 aprobadas (0 fallos, 0 errores; 7 con subpruebas) más 4 pruebas QUnit JS en static/tests/quotation_pricing_tests.js. Se generó el trabajo real community_iot_box.iot_job #1 (PNG 1632×2112 px, 192 DPI, 1 página).",
+    relatedTitle: "Dependencias y módulos relacionados",
+    related: [
+      ["pos_community_iot", "Impresión POS en Community IoT"],
+      ["pos_compact_receipt", "Ticket POS compacto"]
+    ],
+    steps: [
+      ["Ajustes IoT", "pos_quotation_receipt-ajustes", "Configuración de Cotizaciones POS por IoT",
+       "En Ajustes › Punto de Venta › Dispositivos conectados activa Cotizaciones POS por IoT y asigna una IoT Box, una impresora de tipo Standard Printer y el número de copias.",
+       "Si no se activa o la impresora no está en línea, el POS usará automáticamente la impresión web del navegador."],
+      ["Botón en POS", "pos_quotation_receipt-boton", "Acceso Cotizacion en la barra superior del carrito",
+       "Carga productos al carrito (opcionalmente elige cliente y lista de precios). Aquí Taller Demo Norte activa Precio Mayoreo 10% con total de $ 1,407.60.",
+       "El botón naranja Cotizacion aparece en la barra superior. Si el carrito está vacío muestra el aviso Cotizacion vacia."],
+      ["Hoja Carta", "pos_quotation_receipt-hoja", "Cotización real generada a 192 DPI",
+       "Hoja tamaño Carta (1632×2112 px) extraída directamente de iot_job #1: incluye logo, RFC, cliente, precio público tachado, columna DESC.% (10 %), impuestos «Sin imp.», totales y código Code128 000030010001.",
+       "La leyenda inferior aclara que no es comprobante fiscal ni reserva inventario."],
+      ["Cola IoT", "pos_quotation_receipt-cola-iot", "Trabajo encolado en IoT › IoT Jobs",
+       "Al pulsar Cotizacion con IoT activo se crea el registro POS Quotation - Orden 00003-001-0001 en estado Pending hacia Mostrador Centro / Impresora Carta Oficina.",
+       "El payload JSON incluye document_format: image, render_dpi: 192 y la imagen PNG codificada en base64."]
+    ],
+    help: [
+      ["Error: Faltan pypdfium2 o Pillow para preparar la cotizacion IoT", "Instala el paquete Python pypdfium2 (y Pillow) en el entorno de Odoo y reinicia el servicio antes de usar la salida IoT."],
+      ["La impresora no aparece en el selector Impresora de cotizaciones", "El dominio exige que el dispositivo pertenezca a la IoT Box elegida, esté activo y sea de tipo standard_printer (no ticket_printer)."],
+      ["Aparece «No se pudo imprimir por IoT. Usando impresion web.»", "Ocurre cuando la IoT Box está fuera de línea o la llamada RPC falla; el módulo conserva la operación y cae automáticamente al diálogo de impresión del navegador."],
+      ["¿Un cliente puede usar el código de barras de la cotización para una devolución?", "No. La prueba test_02_unpaid_quotation_barcode_scan_returns_false confirma que escanear el código de una cotización no pagada devuelve False sin afectar devoluciones de tickets cobrados."]
+    ]
   }
 };
 
@@ -638,7 +669,11 @@ const guideTargets = {
   "pos_send_confirm_receipt-ticket":[18,18,32,65],
   "pos_compact_receipt-antes":[12,21,20,74],
   "pos_compact_receipt-despues":[12,21,20,50],
-  "pos_compact_receipt-comparativa":[42,21,20,74]
+  "pos_compact_receipt-comparativa":[42,21,20,74],
+  "pos_quotation_receipt-ajustes":[51,41,30,31],
+  "pos_quotation_receipt-boton":[86,0,11,7],
+  "pos_quotation_receipt-hoja":[4,35,34,31],
+  "pos_quotation_receipt-cola-iot":[2,18,96,6]
 };
 
 function installGuide(mod, release, esc) {
