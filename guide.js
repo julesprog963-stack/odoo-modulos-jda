@@ -808,6 +808,37 @@ const bridgeGuides = {
       ["Error: El cajero origen no pertenece a la compañía", "El campo exige check_company=True. Selecciona un empleado asignado a la misma compañía de la sesión u orden POS."],
       ["¿Qué debo considerar al actualizar pos_abonos_cuenta_cliente?", "Cuando ambos módulos estén instalados en la misma base, actualízalos siempre juntos (-u pos_origin_cashier,pos_abonos_cuenta_cliente)."]
     ]
+  },
+  pos_vales_de_devolucion: {
+    scope: "Emite vales de devolución con folio RV/YY/NNNNN, código criptográfico RV-XXXXXXXXXXXX y código de barras imprimible, permitiendo canjes parciales reutilizables con bloqueo transaccional en servidor.",
+    labTitle: "Entorno de prueba · Odoo 17 · 15/15 pruebas + POS en vivo",
+    lab: "Base limpia con point_of_sale y pos_vales_de_devolucion 17.0.1.0.16 en es_MX. Se configuraron 30 días de vigencia, el producto técnico Descuento vale de devolución y el método Vale de devolución. Se emitieron los vales reales RV/26/00002 ($ 800.00), RV/26/00003 ($ 950.00 con canje parcial previo de $ 350.00 → $ 600.00 disponibles) y RV/26/00004 ($ 520.00) directamente desde la interfaz del POS.",
+    labExtra: "Suite tests/test_refund_voucher_security.py: 15/15 aprobadas (0 fallos, 0 errores; 17 con subpruebas) validando ACLs, aislamiento multi-compañía, códigos en minúsculas, rechazo de totales manipulados, idempotencia de reintentos y canjes parciales con redondeo de centavos.",
+    relatedTitle: "Otros módulos de devolución y crédito en POS",
+    related: [
+      ["pos_ticketless_exchange", "Intercambios sin ticket POS"],
+      ["pos_reemplazos_autorizados", "Reemplazos autorizados POS"]
+    ],
+    steps: [
+      ["Ajustes", "pos_vales_de_devolucion-ajustes", "Vigencia, método de pago y producto de descuento",
+       "En Punto de venta › Configuración › Ajustes se define el periodo de vigencia (30 días) y el producto técnico usado como línea negativa al canjear (Descuento vale de devolución). Además, debe marcarse un único método de pago por compañía como método de vale.",
+       "El producto de descuento debe estar marcado como vendible y disponible en POS."],
+      ["Canje", "pos_vales_de_devolucion-canje", "Validación y vista previa de saldo en POS",
+       "Al pulsar Canjear vale se abre el modal con entrada manual/escáner y teclado numérico. Al validar RV-3CNETWAIAJ81 sobre una compra de $ 520.00, el servidor muestra Saldo disponible $ 800.00, Aplicar a esta compra $ 520.00 y Saldo después del canje $ 280.00 antes de pulsar Aplicar.",
+       "Los cajeros no tienen acceso de lectura directa a la tabla de vales: solo validan códigos conocidos dentro de su compañía."],
+      ["Ticket", "pos_vales_de_devolucion-ticket", "Emisión real con código de barras imprimible",
+       "En una orden de devolución ($ -520.00), al pulsar Generar vale y validar se imprime el bloque VALE DE DEVOLUCIÓN con folio (RV/26/00004), código único (RV-9PJ56JH440B7), código de barras escaneable, monto, fechas y condiciones de uso.",
+       "Cada orden de reembolso solo puede emitir un vale (restricción SQL y bloqueo advisory)."],
+      ["Backend", "pos_vales_de_devolucion-backend", "Trazabilidad de origen y canjes parciales",
+       "En Punto de venta › Órdenes › Vales de devolución el formulario de RV/26/00003 conserva estado Activo, Monto ($ 950.00), Saldo disponible ($ 600.00), Orden POS de origen (Shop/0002 REEMBOLSO), Orden POS de canje (Shop/0003) y la pestaña Canjes.",
+       "Solo un Administrador de Punto de Venta puede usar Cancelar vale y únicamente si no ha sido canjeado."]
+    ],
+    help: [
+      ["No permite guardar más de un método de vale de devolución", "Es una restricción por compañía (_check_single_refund_voucher_method_per_company). Debe existir exactamente un método marcado con is_pos_refund_voucher_method por empresa."],
+      ["El canje falla pidiendo configurar un producto de descuento", "Ve a Punto de venta › Configuración › Ajustes › Producto de descuento para vales y elige un producto vendible y disponible en POS."],
+      ["Un cajero intenta listar todos los vales en el backend", "Por seguridad ACL, los cajeros (group_pos_user) tienen acceso restringido de lectura a credenciales y únicamente pueden validar un código exacto desde el popup de POS."],
+      ["¿Se puede canjear un vale en varias compras?", "Sí. El saldo se guarda en amount_used y available_amount, reutilizando el mismo código hasta llegar a $ 0.00 o vencer."]
+    ]
   }
 };
 
@@ -945,7 +976,11 @@ const guideTargets = {
   "pos_origin_cashier_dashboard-horas":[1,14,98,30],
   "pos_origin_cashier-lista":[67,13,21,32],
   "pos_origin_cashier-orden":[2,35,22,10],
-  "pos_origin_cashier-reporte":[33,6,15,5.5]
+  "pos_origin_cashier-reporte":[33,6,15,5.5],
+  "pos_vales_de_devolucion-ajustes":[18,49,77,38],
+  "pos_vales_de_devolucion-canje":[32,59,36,30],
+  "pos_vales_de_devolucion-ticket":[71.5,40,26.8,42],
+  "pos_vales_de_devolucion-backend":[2,34,74,41]
 };
 
 function installGuide(mod, release, esc) {

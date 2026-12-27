@@ -2947,7 +2947,7 @@
       "category": "pos",
       "featured": false,
       "title": "POS Vales de Devolución",
-      "tagline": "Emisión y canje de vales de devolución con saldo reutilizable y código de barras imprimible.",
+      "tagline": "Emisión y canje parcial reutilizable de vales de devolución en POS (RV/YY/NNNNN, código criptográfico RV-XXXXXXXXXXXX con código de barras), protección transaccional en servidor y trazabilidad completa.",
       "version": "17.0.1.0.16",
       "license": "OPL-1",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -2958,42 +2958,56 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Genera vales de crédito con código de barras único al procesar devoluciones en Punto de Venta. El saldo puede utilizarse en una o varias compras posteriores hasta agotarse.",
-        "Incluye validación en servidor contra reutilización indebida o montos superiores al disponible."
+        "Permite emitir vales de devolución desde órdenes negativas en Punto de Venta usando un único método de pago marcado por compañía (is_pos_refund_voucher_method). Al validar el reembolso genera el folio secuencial RV/YY/NNNNN y un código aleatorio criptográfico de 12 caracteres (secrets.choice, prefijo RV-), imprimiendo el comprobante con código de barras en el ticket POS (RefundVoucherReceipt / OrderReceipt).",
+        "Para canjear, añade el botón Canjear vale (modal VoucherRedeemPopup con teclado en pantalla). El servidor valida compañía, vigencia (default 30 días vía pos_vales_de_devolucion.validity_days) y saldo disponible, muestra la vista previa (Saldo disponible, Aplicar a esta compra y Saldo después del canje) y aplica una línea negativa usando el producto técnico configurado en pos_vales_de_devolucion.discount_product_id.",
+        "Soporta canjes parciales reutilizando el mismo código hasta agotar el saldo (amount, amount_used, available_amount e historial redemption_order_ids). En servidor protege la emisión y el canje con pg_advisory_xact_lock, bloqueo de fila SELECT ... FOR UPDATE, verificación del total de venta antes de descuento contra manipulaciones y restricciones SQL de unicidad y monto positivo. La cancelación manual (action_cancel) está restringida a Administradores POS (group_pos_manager) y solo aplica a vales no canjeados."
       ],
       "highlights": [
-        "Emisión automática de vale con código de barras imprimible en ticket.",
-        "Canje parcial o total en múltiples órdenes POS manteniendo saldo restante.",
-        "Control de vigencia, estado y auditoría de movimientos por vale."
+        "Emisión en un clic desde devoluciones POS (Generar vale) con ticket y código de barras imprimible.",
+        "Código criptográfico único RV-XXXXXXXXXXXX (secrets.choice) y folio RV/YY/NNNNN con vigencia configurable por compañía.",
+        "Canje parcial o total en múltiples compras reutilizando el mismo vale hasta agotar el saldo disponible.",
+        "Línea negativa automática usando producto técnico validado (disponible en POS y vendible).",
+        "Seguridad en servidor: pg_advisory_xact_lock, SELECT ... FOR UPDATE, validación anti-alteración de totales y ACL de solo lectura para cajeros.",
+        "Regla multi-compañía ir.rule, filtros de vencimiento y cancelación auditada (solo group_pos_manager)."
       ],
       "usage_steps": [
-        "Instalar pos_vales_de_devolucion y configurar el método de pago para canje.",
-        "Al emitir una devolución, generar e imprimir el vale con código de barras.",
-        "Escanear el vale en futuras compras para descontar total o parcialmente su saldo."
+        "Instala pos_vales_de_devolucion (solo depende de point_of_sale) y marca exactamente un método de pago por compañía como método de vale de devolución.",
+        "En Punto de venta › Configuración › Ajustes define los días de vigencia (ej. 30) y selecciona el producto de descuento para vales.",
+        "En una devolución POS pulsa Pago › Generar vale y valida para emitir el ticket con código de barras.",
+        "En compras posteriores pulsa Canjear vale, captura o escanea el código, pulsa Validar y confirma con Aplicar.",
+        "Audita saldos, fechas de vencimiento e historial de canjes en Punto de venta › Órdenes › Vales de devolución."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo point_of_sale). Licencia OPL-1. Incluye traducciones completas al español (es.po y es_419.po) y migración 17.0.1.0.16. Suite tests/test_refund_voucher_security.py: 15/15 pruebas aprobadas (17 con subpruebas) cubriendo ACLs, multi-compañía, códigos en minúsculas, rechazo de totales alterados, canjes parciales idempotentes y contratos API.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 3 JS",
+            "id": "cfg",
+            "label": "Ajustes + Método pago",
+            "sub": "vigencia · producto desc.",
             "col": 0,
-            "row": 1,
+            "row": 0,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_vales_de_devolucion",
-            "sub": "pos.refund.voucher",
+            "id": "pos",
+            "label": "POS Emitir / Canjear",
+            "sub": "VoucherRedeemPopup + ticket",
+            "col": 0,
+            "row": 2,
+            "tone": "neutral"
+          },
+          {
+            "id": "srv",
+            "label": "pos.refund.voucher",
+            "sub": "advisory lock + FOR UPDATE",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "aud",
+            "label": "Backend y Trazabilidad",
+            "sub": "saldo, origen y Canjes",
             "col": 2,
             "row": 1,
             "tone": "teal"
@@ -3001,12 +3015,16 @@
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "cfg",
+            "srv"
           ],
           [
-            "mod",
-            "out"
+            "pos",
+            "srv"
+          ],
+          [
+            "srv",
+            "aud"
           ]
         ]
       },
