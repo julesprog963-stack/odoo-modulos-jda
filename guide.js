@@ -659,6 +659,37 @@ const bridgeGuides = {
       ["¿Qué ocurre al cerrar la sesión POS con órdenes guardadas?", "No se pierden: pos.local.order persiste en backend y vuelve a listarse en Órdenes guardadas al abrir la siguiente sesión del mismo punto de venta."],
       ["¿El cron de 30 días borra mis ventas cobradas?", "No. cron_purge_expired() solo elimina los registros auxiliares pos.local.order en estado paid o cancelled; el pos.order nativo se conserva íntegro (ondelete='set null')."]
     ]
+  },
+  pos_ticketless_exchange: {
+    scope: "Permite registrar intercambios de mercancía sin ticket original desde un modal de dos columnas en el POS (entrada negativa vs salida positiva), con cálculo automático de diferencia, resumen en ticket, trazabilidad en pos.order y movimientos de stock en la ubicación del PDV.",
+    labTitle: "Entorno de prueba · Odoo 17 · 2/2 pruebas + cobro real",
+    lab: "Base limpia con point_of_sale, pos_hr, pos_send_confirm_receipt, pos_origin_cashier y pos_ticketless_exchange 17.0.1.1.5 en es_MX. Cajero Carlos Demo; intercambio de Filtro estándar ($ 145.00) por Filtro alto flujo ($ 230.00) con diferencia cobrada de $ 85.00.",
+    labExtra: "Suite tests/test_stock_location.py: 2/2 aprobadas (0 fallos, 0 errores; 4 con subpruebas) comprobando que las entradas/salidas de intercambio usan default_location_src_id del PDV sin alterar ventas normales.",
+    relatedTitle: "Módulos relacionados",
+    related: [
+      ["pos_origin_cashier", "POS Cajero / Vendedor de origen"],
+      ["pos_vales_de_devolucion", "POS Vales de devolución"]
+    ],
+    steps: [
+      ["Botón en POS", "pos_ticketless_exchange-boton", "Acceso Intercambio en la barra de controles",
+       "Con la sesión abierta (cajero Carlos Demo), aparece el botón ⇄ Intercambio junto a Reembolso y Nota para el cliente.",
+       "Mientras exista un intercambio activo en el carrito, la etiqueta cambia automáticamente a Ver intercambio."],
+      ["Modal", "pos_ticketless_exchange-modal", "Asistente de dos columnas con diferencia en vivo",
+       "Captura el Motivo (opcional), agrega en 1 · La tienda recibe el Filtro estándar ($ 145.00) y en 2 · El cliente se lleva el Filtro alto flujo ($ 230.00). El pie muestra El cliente paga la diferencia · $ 85.00.",
+       "El inventario no se mueve hasta validar el cobro; si se abandona la orden, no queda picking."],
+      ["Ticket", "pos_ticketless_exchange-ticket", "Resumen de intercambio impreso en el recibo",
+       "Tras cobrar $ 85.00 en efectivo, el ticket incluye la línea negativa de entrada, la positiva de salida y el bloque Intercambio sin ticket con Entrada, Salida, Diferencia y Motivo.",
+       "Orden 00002-004-0001 lista para entrega o reimpresión."],
+      ["Backend", "pos_ticketless_exchange-backend", "Auditoría completa en Punto de venta › Órdenes",
+       "En la orden Shop/0001 se marca Intercambio sin ticket y en Información adicional se guardan Motivo, Importe entrada ($ 145.00), Importe salida ($ 230.00) y Diferencia ($ 85.00).",
+       "La lista de órdenes incluye el filtro rápido Intercambios sin ticket para supervisión."]
+    ],
+    help: [
+      ["Error: El intercambio sin ticket debe tener producto de entrada y de salida", "Debes agregar al menos una línea en La tienda recibe (cantidad negativa) y otra en El cliente se lleva (cantidad positiva) antes de cobrar."],
+      ["No me deja emitir ni canjear un vale de devolución", "Por diseño del módulo está bloqueado mezclar intercambios sin ticket con vales de devolución tanto en el POS como en el servidor."],
+      ["¿Qué pasa si cancelo el intercambio dentro del modal?", "El botón Cancelar intercambio solicita confirmación (No, conservar / Si, cancelar intercambio) y retira únicamente las líneas del intercambio sin afectar el resto de la operación."],
+      ["¿A qué ubicación de inventario entra la pieza recibida?", "stock.picking._prepare_stock_move_vals enruta tanto la entrada (role = 'in') como la salida (role = 'out') a default_location_src_id del tipo de operación del PDV."]
+    ]
   }
 };
 
@@ -778,7 +809,11 @@ const guideTargets = {
   "pos_local_order_save-botones":[75,0,22,7],
   "pos_local_order_save-popup":[31,36,38,28],
   "pos_local_order_save-bloqueo":[31,37,38,25],
-  "pos_local_order_save-backend":[1,18,97,6]
+  "pos_local_order_save-backend":[1,18,97,6],
+  "pos_ticketless_exchange-boton":[24,66,13,6],
+  "pos_ticketless_exchange-modal":[32,3,36,94],
+  "pos_ticketless_exchange-ticket":[73,65,25,17],
+  "pos_ticketless_exchange-backend":[2,70,42,24]
 };
 
 function installGuide(mod, release, esc) {

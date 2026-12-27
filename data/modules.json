@@ -3721,7 +3721,7 @@
       "category": "pos",
       "featured": false,
       "title": "Intercambios sin Ticket POS",
-      "tagline": "Registro auditable de intercambios de mercancía sin ticket original con trazabilidad de cajero.",
+      "tagline": "Botón Intercambio en el POS con modal de dos columnas (entrada vs salida), cálculo en vivo de diferencia, bloqueo de vales, trazabilidad de cajero y movimientos de inventario en la ubicación exacta del PDV.",
       "version": "17.0.1.1.5",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -3735,54 +3735,72 @@
       ],
       "external_depends": [],
       "overview": [
-        "Estandariza el proceso operativo cuando un cliente solicita un intercambio sin presentar comprobante previo, preservando el cajero de origen y las condiciones aplicadas.",
-        "Evita ajustes manuales fuera de sistema y mantiene visibilidad completa para supervisión."
+        "Añade el botón de control Intercambio (cambia a Ver intercambio mientras la orden está activa) en ProductScreen. Abre el modal TicketlessExchangePopup en dos columnas: 1) La tienda recibe (rol in, cantidad negativa) y 2) El cliente se lleva (rol out, cantidad positiva), con campo opcional de Motivo, buscador integrado por nombre/clave/código de barras, ajuste rápido +/− y balance en vivo (paga diferencia, saldo a favor o sin diferencia).",
+        "Protege la integridad operativa antes y durante el registro: exige al menos una línea de entrada negativa y una de salida positiva (_validate_ticketless_exchange_payload), impide mezclar el intercambio con emisión o canje de vales de devolución (tanto en cliente como en servidor) y mueve el inventario únicamente al cobrar la orden (si se abandona antes de pagar, no genera picking).",
+        "En backend hereda de pos_origin_cashier para conservar origin_cashier_id y agrega en pos.order los campos is_ticketless_exchange, ticketless_exchange_reason, ticketless_exchange_amount_in, ticketless_exchange_amount_out y ticketless_exchange_difference (almacenados y filtrables en la búsqueda Intercambios sin ticket), además de imprimir el resumen en el ticket estándar. En inventario, stock.picking._prepare_stock_move_vals fuerza la entrada y la salida sobre default_location_src_id del PDV sin alterar ventas normales."
       ],
       "highlights": [
-        "Flujo guiado de intercambio sin depender de una orden POS previa.",
-        "Trazabilidad de vendedor/cajero de origen y diferencia de importe.",
-        "Registro consultable desde backend para control de merma y atención."
+        "Botón Intercambio / Ver intercambio en la barra de controles del POS con modal guiado de dos columnas.",
+        "Buscador integrado de productos por lado (entrada negativa vs salida positiva) con motivo opcional y cálculo automático de diferencia.",
+        "Confirmación segura para cancelar el intercambio sin afectar otras ventas y bloqueo de mezcla con vales de devolución.",
+        "Resumen auditable impreso en el ticket POS (Entrada, Salida, Diferencia y Motivo).",
+        "Trazabilidad en pos.order heredando origin_cashier_id, campos calculados almacenados y filtro Intercambios sin ticket.",
+        "Movimientos de stock.picking enrutados a la ubicación origen del PDV únicamente al cobrar la orden."
       ],
       "usage_steps": [
-        "Instalar pos_ticketless_exchange.",
-        "Desde la sesión POS ejecutar el flujo de intercambio registrando producto entrante, saliente y motivo."
+        "Instala pos_ticketless_exchange junto con pos_origin_cashier (requiere point_of_sale y pos_hr).",
+        "En el POS pulsa Intercambio, captura un Motivo (opcional) y agrega productos en La tienda recibe (entrada) y El cliente se lleva (salida).",
+        "Revisa la diferencia calculada en el pie del modal, pulsa Listo, continuar al cobro y valida el pago (el inventario solo se mueve al cobrar).",
+        "Consulta la auditoría completa en Punto de venta › Órdenes (filtro Intercambios sin ticket, pestaña Información adicional)."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Requiere pos_origin_cashier (dependencias internas: point_of_sale, pos_hr y pos_send_confirm_receipt; cero librerías de terceros). Verificado con 2/2 pruebas automatizadas (tests/test_stock_location.py: 0 fallos, 0 errores) y flujo completo cobrado en POS. Nota visual menor: en la cabecera oscura del modal, el título usa color oscuro con contraste bajo.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "btn",
+            "label": "POS · Intercambio",
+            "sub": "TicketlessExchangePopup",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_ticketless_exchange",
-            "sub": "Extensión ORM",
+            "id": "val",
+            "label": "Validación in/out",
+            "sub": "negativo/positivo · sin vales",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "ord",
+            "label": "pos.order + Ticket",
+            "sub": "in / out / diff / motivo",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "stk",
+            "label": "stock.picking PDV",
+            "sub": "default_location_src_id",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "btn",
+            "val"
           ],
           [
-            "mod",
-            "out"
+            "val",
+            "ord"
+          ],
+          [
+            "val",
+            "stk"
           ]
         ]
       },
