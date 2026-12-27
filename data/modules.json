@@ -3526,7 +3526,7 @@
       "category": "pos",
       "featured": false,
       "title": "Reemplazos Autorizados POS",
-      "tagline": "Entrega controlada de productos de reemplazo a precio cero con autorización mediante PIN.",
+      "tagline": "Entrega controlada de productos de reemplazo a $0.00 (sin requerir ticket original) con autorización por PIN hasheado con scrypt, vencimiento de 30 min, compatible con Caja Central y bitácora auditable.",
       "version": "17.0.1.4.2",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -3537,54 +3537,72 @@
       "internal_depends": [],
       "external_depends": [],
       "overview": [
-        "Permite registrar salidas de mercancía en reemplazo a precio cero únicamente cuando un supervisor aprueba la operación con su PIN personal.",
-        "Documenta motivo, autorizador, producto y cliente para mantener control de inventario y auditoría."
+        "Agrega en POS el botón Reemplazo (modal Autorizar reemplazo) para entregar mercancía de reposición a precio $0.00 sin depender de un ticket previo. Solicita producto de reemplazo, cantidad (> 0), nombre de cliente (opcional), motivo (opcional) y PIN de 4 a 8 dígitos de un administrador de Punto de Venta (point_of_sale.group_pos_manager). El icono de ojo (👁) para revelar los dígitos del PIN exige además la contraseña real de un administrador de sistema (base.group_system).",
+        "Los PINes se almacenan en pos.replacement.pin únicamente como hash scrypt (n=2^14, r=8, p=1, sal aleatoria de 16 bytes) y se comparan con hmac.compare_digest. Al crear un registro nuevo se genera un hash temporal aleatorio no revelado para impedir autorizaciones hasta configurar el PIN definitivo mediante el asistente Definir / cambiar PIN (pos.replacement.pin.wizard).",
+        "Cada autorización aprobada crea un folio secuencial en pos.replacement.authorization (ej. REPL/2026/00003) en estado Pendiente de cobro con vencimiento de 30 minutos (liberado por cron si se abandona). Al confirmar el pago —ya sea en la misma caja o enviado como borrador a Caja Central—, confirm_from_pos_order bloquea la fila (SELECT ... FOR UPDATE), valida producto, cantidad exacta, operation_uid y precio $0.00, pasa el estado a Confirmado e imprime el bloque REEMPLAZO AUTORIZADO en el ticket."
       ],
       "highlights": [
-        "Bloqueo de entregas a precio cero sin autorización por PIN.",
-        "Registro del responsable autorizador y motivo de la operación.",
-        "Impacto correcto en inventario y trazabilidad en el historial del POS."
+        "PIN de 4–8 dígitos exclusivo para gerentes POS, guardado con hash scrypt + sal aleatoria y comparación constante (hmac.compare_digest).",
+        "Revelado temporal del PIN en POS protegido con contraseña real de un administrador del sistema (base.group_system).",
+        "Folio secuencial pos.replacement.authorization (REPL/…) con vencimiento automático de 30 min y cron de liberación.",
+        "Validación estricta en servidor al cobrar: producto exacto, cantidad exacta, operation_uid coincidente y precio estrictamente $0.00.",
+        "Compatible con flujo compartido de borrador → cobro en Caja Central y reglas multi-compañía (ir.rule).",
+        "Ticket impreso con folio/autorizador en la línea y bloque pie REEMPLAZO AUTORIZADO, más bitácora auditable de solo lectura."
       ],
       "usage_steps": [
-        "Instalar pos_reemplazos_autorizados y configurar usuarios autorizadores con PIN.",
-        "Seleccionar la acción de reemplazo en POS, ingresar el PIN y confirmar el motivo."
+        "Instala pos_reemplazos_autorizados (solo depende de point_of_sale) y ve a Punto de venta › Reemplazos › Gestión de PINes.",
+        "Crea un registro para el administrador POS (group_pos_manager) y pulsa Definir / cambiar PIN para asignar de 4 a 8 dígitos.",
+        "En el POS pulsa Reemplazo, selecciona el producto, captura cantidad, cliente/motivo (opcionales) y solicita el PIN del administrador para pulsar Autorizar y preparar.",
+        "Valida el cobro a $ 0.00 y audita la operación en Punto de venta › Reemplazos › Bitácora de reemplazos (estado Confirmado)."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Sin dependencias de terceros (solo point_of_sale). Incluye reglas de compañía (ir.rule), secuencia ir.sequence y cron de expiración de pendientes (30 min). Verificado con 6/6 pruebas automatizadas (tests/test_pos_replacement.py: 0 fallos, 0 errores; 10 con subpruebas), incluyendo flujo de borrador hacia Caja Central.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "pin",
+            "label": "Gestión de PINes",
+            "sub": "scrypt · 4–8 dígitos",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_reemplazos_autorizados",
-            "sub": "pos.replacement.authorization",
+            "id": "auth",
+            "label": "Autorizar reemplazo",
+            "sub": "REPL/… · TTL 30 min",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "pos",
+            "label": "Ticket POS $0.00",
+            "sub": "FOR UPDATE · Central OK",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "log",
+            "label": "Bitácora auditable",
+            "sub": "pending → confirmed",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "pin",
+            "auth"
           ],
           [
-            "mod",
-            "out"
+            "auth",
+            "pos"
+          ],
+          [
+            "auth",
+            "log"
           ]
         ]
       },

@@ -690,6 +690,37 @@ const bridgeGuides = {
       ["¿Qué pasa si cancelo el intercambio dentro del modal?", "El botón Cancelar intercambio solicita confirmación (No, conservar / Si, cancelar intercambio) y retira únicamente las líneas del intercambio sin afectar el resto de la operación."],
       ["¿A qué ubicación de inventario entra la pieza recibida?", "stock.picking._prepare_stock_move_vals enruta tanto la entrada (role = 'in') como la salida (role = 'out') a default_location_src_id del tipo de operación del PDV."]
     ]
+  },
+  pos_reemplazos_autorizados: {
+    scope: "Permite entregar productos de reemplazo a $0.00 sin ticket original únicamente con PIN de administrador (scrypt, 4–8 dígitos), folio secuencial con expiración de 30 minutos, validación en servidor al cobrar y bitácora auditable.",
+    labTitle: "Entorno de prueba · Odoo 17 · 6/6 pruebas + cobro real",
+    lab: "Base limpia con point_of_sale y pos_reemplazos_autorizados 17.0.1.4.2 en es_MX. PIN configurado vía set_pin() para Administrator, reemplazo de Filtro de aire estándar (1 unidad) para Taller Demo Norte por pieza defectuosa.",
+    labExtra: "Suite tests/test_pos_replacement.py: 6/6 aprobadas (0 fallos, 0 errores; 10 con subpruebas) cubriendo hash scrypt, validación 4–8 dígitos, hash temporal al crear, cancelación por vencimiento de 30 min y cobro compartido en Caja Central.",
+    relatedTitle: "Otros módulos de control en POS",
+    related: [
+      ["pos_ticketless_exchange", "Intercambios sin ticket POS"],
+      ["pos_garantias_piezas", "POS Garantías de productos"]
+    ],
+    steps: [
+      ["PINes", "pos_reemplazos_autorizados-pines", "Gestión de PINes exclusiva para administradores POS",
+       "En Reemplazos › Gestión de PINes crea el registro para un usuario con permiso de Administrador de Punto de Venta y pulsa Definir / cambiar PIN (4 a 8 dígitos).",
+       "El PIN se guarda como hash scrypt con sal aleatoria; un registro recién creado no puede autorizar hasta definir su PIN."],
+      ["Autorizar", "pos_reemplazos_autorizados-modal", "Modal Autorizar reemplazo con PIN enmascarado",
+       "En el POS pulsa Reemplazo, busca el producto (Filtro de aire estándar), captura cantidad, cliente, motivo y el PIN de 4–8 dígitos. El pie fija el precio en Reemplazo a $0.00.",
+       "El icono de ojo exige la contraseña de un administrador del sistema Odoo antes de mostrar los dígitos."],
+      ["Ticket", "pos_reemplazos_autorizados-ticket", "Comprobante validado a $ 0.00 con folio",
+       "Al cobrar a $ 0.00, el ticket imprime el folio REPL/2026/00003 junto al autorizador en la línea y el bloque inferior REEMPLAZO AUTORIZADO con cliente y precio $0.00.",
+       "Si alguien intenta alterar el precio o la cantidad, el servidor rechaza la confirmación."],
+      ["Bitácora", "pos_reemplazos_autorizados-bitacora", "Auditoría en Reemplazos › Bitácora de reemplazos",
+       "La vista lista registra cada operación (folio, fecha, producto, cantidad, cajero, autorizador y badge verde Confirmado).",
+       "Las autorizaciones pendientes abandonadas más de 30 minutos se cancelan automáticamente mediante cron."]
+    ],
+    help: [
+      ["Error: El PIN solo puede asignarse a un administrador de Punto de Venta", "Verifica que el usuario tenga el grupo point_of_sale.group_pos_manager antes de guardarlo en Gestión de PINes."],
+      ["Error: El producto de reemplazo debe entregarse con precio $0.00", "El servidor exige que tanto price_unit como price_subtotal_incl sean 0.00 para la línea autorizada antes de confirmar el folio."],
+      ["Error: La autorización de reemplazo venció", "Las autorizaciones en estado Pendiente de cobro caducan a los 30 minutos (_PENDING_TIMEOUT_MINUTES). Genera una autorización nueva desde el botón Reemplazo."],
+      ["El icono de ojo para mostrar el PIN pide contraseña", "Es una medida de seguridad intencional: solo la contraseña de un administrador de sistema (base.group_system) permite revelar los dígitos capturados."]
+    ]
   }
 };
 
@@ -813,7 +844,11 @@ const guideTargets = {
   "pos_ticketless_exchange-boton":[24,66,13,6],
   "pos_ticketless_exchange-modal":[32,3,36,94],
   "pos_ticketless_exchange-ticket":[73,65,25,17],
-  "pos_ticketless_exchange-backend":[2,70,42,24]
+  "pos_ticketless_exchange-backend":[2,70,42,24],
+  "pos_reemplazos_autorizados-pines":[1,14,13,6],
+  "pos_reemplazos_autorizados-modal":[32,11,36,78],
+  "pos_reemplazos_autorizados-ticket":[72,41,26,42],
+  "pos_reemplazos_autorizados-bitacora":[1,18,96,6]
 };
 
 function installGuide(mod, release, esc) {
