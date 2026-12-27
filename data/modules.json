@@ -4740,7 +4740,7 @@
       "category": "pos",
       "featured": false,
       "title": "Búsqueda por Múltiples Códigos de Barras en POS",
-      "tagline": "Amplía el buscador y escáner del POS para encontrar productos por códigos de barras adicionales.",
+      "tagline": "Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes.",
       "version": "17.0.1.0.1",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -4761,54 +4761,70 @@
         }
       ],
       "overview": [
-        "Integra los códigos secundarios del producto en el índice de búsqueda del Punto de Venta, permitiendo escanear o escribir cualquier referencia equivalente de proveedor.",
-        "Evita duplicar productos cuando un mismo artículo cambia de código de empaque o proveedor."
+        "Conecta el módulo externo product_multiple_barcodes (VentorTech, LGPL-3) con el Punto de Venta de Odoo 17 sin agregar pantallas, menús ni botones. En backend extiende pos.session._get_pos_ui_product_product ejecutando una sola consulta search_read sobre product.barcode.multi por cada carga de productos para adjuntar la lista plana pos_multi_barcodes (sin RPC adicionales por tecla).",
+        "También extiende pos.session.find_product_by_barcode como respaldo de servidor: cuando el código principal no coincide, busca en product.barcode.multi filtrando únicamente productos con sale_ok = True y available_in_pos = True.",
+        "En frontend parchea PosDB.prototype (static/src/app/pos_multi_barcodes_search.js dentro de point_of_sale._assets_pos): inyecta los códigos adicionales en _product_search_string para la barra de búsqueda nativa, los registra en product_by_barcode al ejecutar add_products (para productos activos) y los limpia correctamente en remove_products."
       ],
       "highlights": [
-        "Soporte en buscador manual y lector de código de barras en POS.",
-        "Compatible con múltiples equivalencias por producto sin duplicar SKUs.",
-        "Mantiene tiempos de respuesta rápidos en sesiones activas."
+        "Carga eficiente en pos.session._get_pos_ui_product_product: un solo search_read en product.barcode.multi (cero RPC por tecla).",
+        "Búsqueda de respaldo en servidor (find_product_by_barcode) limitada a productos vendibles y disponibles en POS.",
+        "Parche OWL/JS sobre PosDB: _product_search_string (búsqueda por texto), add_products (índice de escáner) y remove_products (limpieza).",
+        "Cero vistas o botones nuevos: se integra de forma transparente con el buscador y escáner estándar del POS."
       ],
       "usage_steps": [
-        "Instalar pos_multiple_barcodes_search y cargar los códigos adicionales en el producto.",
-        "Escanear o buscar cualquiera de los códigos en el Punto de Venta."
+        "Instala primero la dependencia externa product_multiple_barcodes (VentorTech, LGPL-3) y después pos_multiple_barcodes_search.",
+        "En la ficha de cada producto (campo Additional Barcodes), captura los códigos de barras alternativos.",
+        "Abre o recarga con Ctrl+Shift+R una sesión del Punto de Venta para cargar pos_multi_barcodes en el índice PosDB.",
+        "Escribe o escanea cualquiera de los códigos alternativos en la barra del POS para localizar y agregar el producto al carrito."
       ],
-      "deploy_notes": "",
+      "deploy_notes": "Requiere el módulo externo product_multiple_barcodes (VentorTech, LGPL-3, no incluido en este repositorio). Tras instalar o actualizar, realiza una recarga forzada (Ctrl+Shift+R) en la caja POS para actualizar point_of_sale._assets_pos. No incluye suite de pruebas automatizadas.",
       "architecture": {
         "nodes": [
           {
-            "id": "in",
-            "label": "Odoo Core",
-            "sub": "OWL / 1 JS",
+            "id": "pmb",
+            "label": "product.barcode.multi",
+            "sub": "VentorTech (externo)",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
-            "id": "mod",
-            "label": "pos_multiple_barcodes_search",
-            "sub": "Extensión ORM",
+            "id": "srv",
+            "label": "pos.session",
+            "sub": "search_read · find_by_barcode",
             "col": 1,
             "row": 1,
             "tone": "primary"
           },
           {
-            "id": "out",
-            "label": "Salida / UI",
-            "sub": "Operación diaria",
+            "id": "idx",
+            "label": "PosDB._product_search_string",
+            "sub": "Búsqueda por texto",
             "col": 2,
-            "row": 1,
+            "row": 0,
+            "tone": "teal"
+          },
+          {
+            "id": "scan",
+            "label": "PosDB.product_by_barcode",
+            "sub": "Escáner / add & remove",
+            "col": 2,
+            "row": 2,
             "tone": "teal"
           }
         ],
         "edges": [
           [
-            "in",
-            "mod"
+            "pmb",
+            "srv"
           ],
           [
-            "mod",
-            "out"
+            "srv",
+            "idx"
+          ],
+          [
+            "srv",
+            "scan"
           ]
         ]
       },

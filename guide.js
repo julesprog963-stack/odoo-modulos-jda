@@ -392,6 +392,34 @@ const bridgeGuides = {
       ["Un anaquel no muestra productos en Ver tienda virtual", "Por diseño, los anaqueles con tareas pendientes, activas o incompletas permanecen ocultos hasta terminar y cerrar su conteo."],
       ["El Encargado de almacén no ve ciertos tipos de incidencia", "En Incidencias de inventario › Tipos de incidencia, solo los tipos con Visible para almacén activo (por defecto los 4 iniciales) aparecen en el dashboard de almacén; Administración ve todos y puede reabrir casos con motivo."]
     ]
+  },
+  pos_multiple_barcodes_search: {
+    scope: "Permite que el buscador de texto, el índice de escáner local y la búsqueda en servidor del Punto de Venta reconozcan códigos de barras adicionales definidos en product_multiple_barcodes (VentorTech, LGPL-3).",
+    labTitle: "Entorno de prueba · Odoo 17 · Datos ficticios",
+    lab: "Base limpia con point_of_sale, product_multiple_barcodes 17.0.1.0.0 y pos_multiple_barcodes_search 17.0.1.0.1 en es_MX. Producto [FIL-001] Filtro de aire estándar con código principal 7501001000011 y 2 alternos: 7501001000999 y ALT-FIL-2026.",
+    labExtra: "Además se validaron por ORM pos.session.find_product_by_barcode (ambos códigos alternos resuelven al producto id=9; código inexistente devuelve {}) y _get_pos_ui_product_product (pos_multi_barcodes). Sin suite de pruebas automatizadas en el addon.",
+    relatedTitle: "Otros módulos de Punto de Venta",
+    related: [
+      ["pos_abonos_cuenta_cliente", "Abonos y préstamos en cuenta"],
+      ["pos_encargos", "POS Encargos de productos"]
+    ],
+    steps: [
+      ["Códigos extra", "pos_multiple_barcodes_search-producto", "Códigos de barras adicionales en la ficha del producto",
+       "En [FIL-001] Filtro de aire estándar se conserva el código principal 7501001000011 y se agregan dos alternos en Additional Barcodes: 7501001000999 y ALT-FIL-2026.",
+       "Estos campos provienen de la dependencia externa product_multiple_barcodes (VentorTech, LGPL-3), que debe instalarse primero."],
+      ["Buscar alterno", "pos_multiple_barcodes_search-busqueda", "Coincidencia inmediata por texto en la caja POS",
+       "Al escribir ALT-FIL-2026 en la barra del Punto de Venta, PosDB._product_search_string filtra al instante y muestra únicamente Filtro de aire estándar ($ 166.75 con impuestos).",
+       "La carga usa un solo search_read al iniciar la sesión POS; no genera peticiones extra por tecla."],
+      ["En carrito", "pos_multiple_barcodes_search-agregado", "Segundo código alterno localizado y agregado al pedido",
+       "Al buscar o escanear el segundo alterno (7501001000999), el producto se agrega limpiamente al ticket (1.00 Unidades × $ 166.75) gracias al registro en PosDB.product_by_barcode.",
+       "Si se descarga o archiva el producto, remove_products limpia sus claves de product_by_barcode."]
+    ],
+    help: [
+      ["El POS no encuentra el código adicional que acabo de guardar", "La sesión POS guarda los códigos en memoria al abrirse. Recarga la caja con Ctrl+Shift+R para que pos.session._get_pos_ui_product_product envíe los nuevos pos_multi_barcodes."],
+      ["Error de dependencia al instalar el módulo", "Asegúrate de descargar e instalar previamente el módulo externo product_multiple_barcodes (VentorTech, LGPL-3); los enlaces están en la caja superior de esta página."],
+      ["El código adicional existe pero no se devuelve en find_product_by_barcode", "La búsqueda en servidor solo devuelve productos activos con Se puede vender (sale_ok) y Disponible en TPV (available_in_pos) marcados."],
+      ["¿Agrega botones o pantallas nuevas en el POS?", "No. Es un complemento silencioso que extiende únicamente el loader de pos.session y el índice PosDB."]
+    ]
   }
 };
 
@@ -479,7 +507,10 @@ const guideTargets = {
   "pos_inventario_inicial-sesiones":[2,60,95,33],
   "pos_inventario_inicial-conteos":[44,15,55,29],
   "pos_inventario_inicial-tienda":[75,16,24,27],
-  "pos_inventario_inicial-incidencias":[1,56,98,42]
+  "pos_inventario_inicial-incidencias":[1,56,98,42],
+  "pos_multiple_barcodes_search-producto":[51,68,46,28],
+  "pos_multiple_barcodes_search-busqueda":[36,6,63,20],
+  "pos_multiple_barcodes_search-agregado":[0,6,99,10]
 };
 
 function installGuide(mod, release, esc) {
