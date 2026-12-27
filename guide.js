@@ -780,6 +780,34 @@ const bridgeGuides = {
       ["Una devolución no se restó al cajero que la cobró", "Es el comportamiento esperado: la deducción se atribuye mediante refunded_orderline_id.order_id.origin_cashier_id al vendedor que originó la venta, nunca a quien procesó el reembolso."],
       ["Al capturar horas obtengo un error de duplicado o rango", "Solo se permite un registro por combinación de empleado, sucursal POS y fecha, con un valor entre 0 y 24 horas."]
     ]
+  },
+  pos_origin_cashier: {
+    scope: "Conserva al empleado que pulsó Enviar en POS (origin_cashier_id) sin sobrescribirlo cuando otro cajero cobra la orden, y añade columnas y agrupación en Órdenes y Análisis de órdenes.",
+    labTitle: "Entorno de prueba · Odoo 17 · 9/10 pruebas + flujo backend",
+    lab: "Base limpia con point_of_sale, pos_hr, pos_send_confirm_receipt y pos_origin_cashier 17.0.1.0.8 en es_MX. Se crearon 5 órdenes ficticias (Shop/0001–Shop/0005, $ 4,420.00) para Taller Demo Norte separando Cajero que cobró (Carlos Demo) de Origin Cashier (Ana Demo y Luis Demo), verificando además el bloqueo de write() sobre órdenes pagadas y _export_for_ui() con referencia numérica real.",
+    labExtra: "Suite tests/test_origin_cashier.py: 9/10 aprobadas y 1 error de fixture en test_export_for_ui_includes_origin_cashier_name (pos_reference sin dígitos en el test choca con el regex nativo de point_of_sale). Incluye 7 pruebas QUnit JS en static/tests/origin_cashier_tests.js.",
+    relatedTitle: "Módulos que dependen de este addon",
+    related: [
+      ["pos_origin_cashier_dashboard", "Dashboard de Productividad POS"],
+      ["pos_send_confirm_receipt", "Botón Enviar con confirmación en POS"]
+    ],
+    steps: [
+      ["Lista", "pos_origin_cashier-lista", "Columnas Empleado y Origin Cashier en Órdenes",
+       "En Punto de venta › Órdenes aparece la columna Origin Cashier (solo lectura, con avatar de empleado) inmediatamente después de Empleado. En Shop/0001–Shop/0003 y Shop/0005 cobró Carlos Demo mientras el origen se conserva en Ana Demo y Luis Demo.",
+       "Las órdenes pagadas no permiten modificar Origin Cashier ni siquiera mediante escritura directa en ORM."],
+      ["Orden", "pos_origin_cashier-orden", "Separación explícita en el formulario de la orden",
+       "Al abrir Shop/0001 se muestran lado a lado Cajero (Carlos Demo) y Origin Cashier (Ana Demo) con tooltip de ayuda («Último empleado que pulsó Enviar en POS antes del cobro»).",
+       "El campo tiene readonly=\"1\" y copy=False para evitar heredar atribuciones al duplicar registros."],
+      ["Reporte", "pos_origin_cashier-reporte", "Agrupación Cashier origen en Análisis de órdenes",
+       "En Punto de venta › Reportes › Órdenes (report.pos.order) el filtro de agrupación Cashier origen separa el volumen vendido entre Ana Demo y Luis Demo aunque otro cajero haya procesado el cobro.",
+       "La vista lista del reporte también incorpora la columna Origin Cashier."]
+    ],
+    help: [
+      ["Al pulsar Enviar sale «Selecciona un cajero antes de enviar la orden.»", "Verifica que el Punto de venta tenga habilitado module_pos_hr (Varias sesiones / empleados) y que el vendedor haya seleccionado su perfil antes de enviar."],
+      ["No puedo cambiar Origin Cashier en una orden pagada", "Es una protección intencional: solo un reenvío explícito (origin_cashier_explicit_send) sobre un borrador abierto puede reemplazar al remitente original."],
+      ["Error: El cajero origen no pertenece a la compañía", "El campo exige check_company=True. Selecciona un empleado asignado a la misma compañía de la sesión u orden POS."],
+      ["¿Qué debo considerar al actualizar pos_abonos_cuenta_cliente?", "Cuando ambos módulos estén instalados en la misma base, actualízalos siempre juntos (-u pos_origin_cashier,pos_abonos_cuenta_cliente)."]
+    ]
   }
 };
 
@@ -914,7 +942,10 @@ const guideTargets = {
   "pos_customer_signature-factura":[2,55,76,36],
   "pos_origin_cashier_dashboard-tablero":[2,30,96,20],
   "pos_origin_cashier_dashboard-tablas":[2,43,96,55],
-  "pos_origin_cashier_dashboard-horas":[1,14,98,30]
+  "pos_origin_cashier_dashboard-horas":[1,14,98,30],
+  "pos_origin_cashier-lista":[67,13,21,32],
+  "pos_origin_cashier-orden":[2,35,22,10],
+  "pos_origin_cashier-reporte":[33,6,15,5.5]
 };
 
 function installGuide(mod, release, esc) {
