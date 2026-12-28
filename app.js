@@ -460,11 +460,20 @@
     });
   }
 
-  function renderSidebarGroups(activeSlug) {
+  function renderSidebarGroups(activeSlug, activeCompanion = "") {
     const q = norm(state.sidebarFilter.trim());
     return CATEGORIES.map((cat) => {
       const items = MODULES.filter(
-        (m) => m.category === cat.id && (!q || norm(m.title + " " + m.slug).includes(q))
+        (m) =>
+          m.category === cat.id &&
+          (!q ||
+            norm(
+              m.title +
+                " " +
+                m.slug +
+                " " +
+                (m.companions || []).map((c) => c.name + " " + c.id).join(" ")
+            ).includes(q))
       );
       if (items.length === 0) return "";
       const containsActive = items.some((m) => m.slug === activeSlug);
@@ -477,10 +486,20 @@
           </summary>
           <ul class="sidebar-list">
             ${items
-              .map(
-                (m) =>
-                  `<li><a class="sidebar-link${m.slug === activeSlug ? " is-active" : ""}" href="#/modulo/${encodeURIComponent(m.slug)}"${m.slug === activeSlug ? ' aria-current="page"' : ""}>${esc(m.title)}</a></li>`
-              )
+              .map((m) => {
+                const comps = m.companions || [];
+                const isParentActive = m.slug === activeSlug && !activeCompanion;
+                const showSubs = comps.length && (m.slug === activeSlug || Boolean(q));
+                const subHtml = showSubs
+                  ? `<ul class="sidebar-sublist">${comps
+                      .map(
+                        (c) =>
+                          `<li><a class="sidebar-sublink${m.slug === activeSlug && activeCompanion === c.id ? " is-active" : ""}" href="#/modulo/${encodeURIComponent(m.slug)}/complemento/${encodeURIComponent(c.id)}"${m.slug === activeSlug && activeCompanion === c.id ? ' aria-current="page"' : ""}>↳ ${esc(c.name)}</a></li>`
+                      )
+                      .join("")}</ul>`
+                  : "";
+                return `<li><a class="sidebar-link${isParentActive ? " is-active" : ""}" href="#/modulo/${encodeURIComponent(m.slug)}"${isParentActive ? ' aria-current="page"' : ""}>${esc(m.title)}${comps.length && !showSubs ? ` <span class="sidebar-badge" title="Incluye complemento">+${comps.length}</span>` : ""}</a>${subHtml}</li>`;
+              })
               .join("")}
           </ul>
         </details>
@@ -723,29 +742,16 @@
             }
             ${
               mod.companions && mod.companions.length
-                ? `<div class="companions-box" role="note" aria-label="Complementos y servicios externos">
-                    <strong>${mod.companions.length > 1 ? "Complementos y servicios vinculados" : "Complemento / servicio vinculado"}</strong>
-                    <div class="companions-list">
-                      ${mod.companions
-                        .map(
-                          (c) => `<div class="companion-item">
-                            <div class="companion-head">
-                              <span class="companion-name">${esc(c.name)}</span>
-                              <span class="companion-kind">${esc(c.kind || "Complemento")}</span>
-                              ${c.stack ? `<code class="companion-stack">${esc(c.stack)}</code>` : ""}
-                            </div>
-                            <p class="companion-summary">${esc(c.summary || "")}</p>
-                            <div class="companion-actions">
-                              ${
-                                c.repo_url
-                                  ? `<a class="companion-link" href="${esc(c.repo_url)}" target="_blank" rel="noopener noreferrer">${ICONS.github || ""} Ver repositorio ↗</a>`
-                                  : `<span class="companion-status">${esc(c.status || "Repositorio por publicar")}</span>`
-                              }
-                            </div>
-                          </div>`
-                        )
-                        .join("")}
-                    </div>
+                ? `<div class="companion-strip" role="navigation" aria-label="Servicios complemento">
+                    ${mod.companions
+                      .map(
+                        (c) => `<a class="companion-pill" href="#/modulo/${encodeURIComponent(mod.slug)}/complemento/${encodeURIComponent(c.id)}">
+                          <span class="companion-pill-kind">${esc(c.kind || "Complemento")}</span>
+                          <strong>${esc(c.name)}</strong>
+                          <span class="companion-pill-cta">Ver portal y arquitectura →</span>
+                        </a>`
+                      )
+                      .join("")}
                   </div>`
                 : ""
             }
@@ -983,11 +989,148 @@
     if (btn) btn.setAttribute("aria-expanded", String(isOpen));
   }
 
+  function renderCompanion(slug, companionId) {
+    cleanupScrollSpy();
+    const mod = MOD_MAP.get(slug);
+    const comp = mod && (mod.companions || []).find((c) => c.id === companionId);
+    if (!mod || !comp) {
+      renderDoc(slug);
+      return;
+    }
+    const cat = CAT_MAP.get(mod.category);
+    document.title = `${comp.name} · ${mod.title} · JDA Solutions`;
+    setMobileMenuVisible(true);
+    updateTopNav(slug);
+
+    const main = document.getElementById("app-main");
+    main.innerHTML = `
+      <div class="docs-layout">
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+        <aside id="doc-sidebar" class="doc-sidebar" aria-label="Navegación de módulos">
+          <div class="sidebar-filter-wrap">
+            ${ICONS.search}
+            <input id="sidebar-filter" class="sidebar-filter" type="search" placeholder="Filtrar módulos…" value="${esc(state.sidebarFilter)}" aria-label="Filtrar lista lateral de módulos" />
+          </div>
+          <div id="sidebar-groups">${renderSidebarGroups(slug, comp.id)}</div>
+        </aside>
+        <div class="doc-article-wrap">
+          <article class="doc-article companion-page">
+            <nav class="breadcrumbs" aria-label="Ruta de navegación">
+              <a href="#/">Catálogo</a>
+              <span aria-hidden="true">/</span>
+              <span>${esc(cat ? cat.name : "")}</span>
+              <span aria-hidden="true">/</span>
+              <a href="#/modulo/${encodeURIComponent(mod.slug)}">${esc(mod.slug)}</a>
+              <span aria-hidden="true">/</span>
+              <span>${esc(comp.id)}</span>
+            </nav>
+
+            <header class="doc-header">
+              <div class="doc-cover">
+                <canvas class="city" aria-hidden="true"></canvas>
+                <h1>${esc(comp.name)}</h1>
+                <code>${esc(comp.stack || comp.id)}</code>
+              </div>
+              <p class="doc-lead">${esc(comp.summary || "")}</p>
+              <p class="repo-bar">
+                ${comp.repo_url ? `<a class="repo-link" href="${esc(comp.repo_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Ver código</span><code>${esc(comp.slug || comp.id)}</code></a>` : ""}
+                ${comp.zip_url ? `<a class="repo-link" href="${esc(comp.zip_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Descargar .zip</span><code>${esc((comp.slug || comp.id) + ".zip")}</code></a>` : ""}
+                <a class="repo-link" href="#/modulo/${encodeURIComponent(mod.slug)}"><span>← Volver a</span><code>${esc(mod.slug)}</code></a>
+              </p>
+              <div class="callout" role="note">
+                ${ICONS.alert}
+                <div><strong>Servicio complemento v${esc(comp.version || "1.0.0")} (${esc(comp.license || "LGPL-3")}):</strong> Se ejecuta junto a <code>${esc(mod.slug)}</code> y admite nombre y logotipo de cualquier empresa vía <code>config.json</code> (<code>companyName</code> y <code>companyLogo</code>).</div>
+              </div>
+            </header>
+
+            ${comp.portal_image ? `<section id="portal" class="doc-section">
+              <h2>Portal web de vinculación QR (marca configurable)</h2>
+              <p>Vista real de <code>dashboard.html</code> con nombre genérico (<code>Tu Empresa Demo</code>). Al definir <code>companyLogo</code> en <code>config.json</code> (URL o archivo local <code>logo.png</code>/<code>svg</code>/<code>webp</code>), tu logotipo reemplaza automáticamente la cabecera.</p>
+              <figure class="companion-figure">
+                <img src="${esc(comp.portal_image)}" alt="Panel web de ${esc(comp.name)}" loading="lazy" />
+              </figure>
+            </section>` : ""}
+
+            ${comp.overview && comp.overview.length ? `<section id="descripcion" class="doc-section">
+              <h2>Qué resuelve</h2>
+              ${comp.overview.map((p) => `<p>${esc(p)}</p>`).join("")}
+            </section>` : ""}
+
+            ${comp.architecture ? `<section id="arquitectura" class="doc-section">
+              <h2>Arquitectura y flujo</h2>
+              ${comp.diagram_image ? `<figure class="companion-figure"><img src="${esc(comp.diagram_image)}" alt="Diagrama de ${esc(comp.name)}" loading="lazy" /></figure>` : ""}
+              ${renderArchitectureSvg(comp.architecture)}
+            </section>` : ""}
+
+            ${comp.endpoints && comp.endpoints.length ? `<section id="endpoints" class="doc-section">
+              <h2>Endpoints HTTP</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Método</th><th>Ruta</th><th>Función</th></tr></thead>
+                  <tbody>
+                    ${comp.endpoints.map(([m, r, d]) => `<tr><td><span class="http-badge http-${esc(m.toLowerCase())}">${esc(m)}</span></td><td><code>${esc(r)}</code></td><td>${esc(d)}</td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </section>` : ""}
+
+            ${comp.menus && comp.menus.length ? `<section id="menus" class="doc-section">
+              <h2>Menús interactivos (<code>MENU_SPECS</code>)</h2>
+              <div class="companion-menus-grid">
+                ${comp.menus.map(([key, title, opts]) => `<div class="companion-menu-card">
+                  <strong><code>${esc(key)}</code> · ${esc(title)}</strong>
+                  <ul>${opts.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+                </div>`).join("")}
+              </div>
+            </section>` : ""}
+
+            ${comp.highlights && comp.highlights.length ? `<section id="funcionalidades" class="doc-section">
+              <h2>Funcionalidades clave</h2>
+              <ul class="highlights-list">${comp.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+            </section>` : ""}
+
+            <section id="instalacion" class="doc-section">
+              <h2>Instalación y marca propia</h2>
+              ${comp.install_cli ? renderCodeBlock("Terminal (Node.js)", comp.install_cli) : ""}
+              ${comp.config_example ? renderCodeBlock("config.json", comp.config_example) : ""}
+            </section>
+          </article>
+        </div>
+      </div>`;
+
+    const cityCanvas = main.querySelector(".city");
+    if (cityCanvas && window.paintCity) window.paintCity(cityCanvas, slug);
+    const sidebarFilter = document.getElementById("sidebar-filter");
+    if (sidebarFilter) {
+      sidebarFilter.addEventListener("input", () => {
+        state.sidebarFilter = sidebarFilter.value;
+        const groups = document.getElementById("sidebar-groups");
+        if (groups) groups.innerHTML = renderSidebarGroups(slug, comp.id);
+      });
+    }
+    const backdrop = document.getElementById("sidebar-backdrop");
+    if (backdrop) backdrop.addEventListener("click", () => toggleDrawer(false));
+    bindDiagram();
+    main.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.getAttribute("data-copy"));
+          const label = btn.querySelector("span");
+          if (label) { label.textContent = "Copiado"; setTimeout(() => (label.textContent = "Copiar"), 1400); }
+        } catch {}
+      });
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function route() {
     const hash = location.hash || "#/";
+    const compMatch = hash.match(/^#\/modulo\/([^/?#]+)\/complemento\/([^/?#]+)/);
     const match = hash.match(/^#\/modulo\/([^/?#]+)/);
     toggleDrawer(false);
-    if (match) {
+    if (compMatch) {
+      renderCompanion(decodeURIComponent(compMatch[1]), decodeURIComponent(compMatch[2]));
+    } else if (match) {
       renderDoc(decodeURIComponent(match[1]), hash.split("/")[3]);
     } else {
       renderCatalog();

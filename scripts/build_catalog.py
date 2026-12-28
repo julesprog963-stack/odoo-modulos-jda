@@ -262,12 +262,54 @@ EDITORIAL: dict[str, dict[str, Any]] = {
         "companions": [
             {
                 "id": "whatsapp-qr-bridge",
-                "name": "Puente WhatsApp QR (whatsapp-qr-bridge)",
-                "kind": "Servicio complementario",
+                "name": "Puente WhatsApp QR",
+                "slug": "whatsapp-qr-bridge",
+                "version": "1.0.0",
+                "license": "LGPL-3",
+                "kind": "Servicio complemento",
                 "stack": "Node.js · @whiskeysockets/baileys v7",
-                "summary": "Servicio local opcional (puerto 8078) con panel QR (dashboard.html), 4 menús interactivos (complete, partial, missing, wrong_item), cooldown anti-spam de 5 min y webhook autenticado con token Bearer hacia POST /pos_encargos/whatsapp/qr_reply.",
-                "repo_url": "",
-                "status": "Repo pendiente de publicar"
+                "summary": "Portal local (puerto 8078) con vinculación QR, marca y logotipo configurables, 4 menús interactivos y webhook Bearer hacia pos_encargos.",
+                "repo_url": "https://github.com/julesprog963-stack/whatsapp-qr-bridge",
+                "zip_url": "https://github.com/julesprog963-stack/whatsapp-qr-bridge/releases/download/v1.0.0/whatsapp-qr-bridge.zip",
+                "portal_image": "assets/guides/17-pos_encargos-bridge-portal.png",
+                "diagram_image": "assets/guides/17-pos_encargos-puente.png",
+                "overview": [
+                    "Servicio Node.js ligero y opcional basado en @whiskeysockets/baileys v7 que enlaza pos_encargos (Odoo 17 Community) con WhatsApp Web mediante código QR, evitando exponer credenciales en el repositorio.",
+                    "A diferencia de la versión interna original, la edición pública elimina cualquier marca fija: permite definir companyName y companyLogo (URL https://... o archivo local logo.png/svg/webp/jpg junto a index.mjs) desde config.json, reflejándolos automáticamente en el encabezado, título del navegador, sesión de WhatsApp y mensajes de prueba.",
+                    "Mantiene la sesión en auth_info/, los menús activos en pending_menus.json y evita reenvíos repetidos con un cooldown anti-spam de 5 minutos (MENU_RESEND_COOLDOWN_MS)."
+                ],
+                "highlights": [
+                    "Marca blanca por config.json: nombre de empresa (companyName) y logotipo (companyLogo) dinámicos sin tocar código.",
+                    "Panel web local (GET /) con estado de conexión en vivo, código QR de vinculación, envío de prueba y tabla de actividad filtrable.",
+                    "Autenticación Bearer compartida entre Odoo y el puente en POST /send y POST /pos_encargos/whatsapp/qr_reply.",
+                    "4 menús interactivos (complete, partial, missing y wrong_item) con enrutamiento directo de la opción 0 al Centro WhatsApp.",
+                    "Credenciales (config.json, auth_info/) y cola (pending_menus.json) excluidas del repo mediante .gitignore."
+                ],
+                "endpoints": [
+                    ["GET", "/", "Panel web de vinculación QR y actividad (dashboard.html)"],
+                    ["GET", "/status", "Estado Baileys, QR base64, logs recientes y datos de empresa"],
+                    ["GET", "/company-logo", "Sirve el logotipo local configurado en companyLogo (si existe)"],
+                    ["POST", "/send", "Envía notificación + menú numerado (requiere Authorization: Bearer)"],
+                    ["POST", "/test-send", "Envía mensaje de prueba desde el panel a un teléfono de 10 dígitos"],
+                    ["POST", "/logout", "Cierra sesión de WhatsApp y genera un nuevo código QR"]
+                ],
+                "menus": [
+                    ["complete", "Pieza recibida completa", ["1 · Enterado, paso por ella (informed)", "0 · Hablar con vendedor (talk_sales)"]],
+                    ["partial", "Llegada parcial (ej. 3 de 5)", ["1 · Reencargar faltante (partial_reorder)", "2 · Cerrar con lo recibido (partial_close)", "3 · Devolución / Vale (partial_refund)", "0 · Hablar con vendedor (talk_sales)"]],
+                    ["missing", "No llegó con el proveedor", ["1 · Volver a encargar (missing_reorder)", "2 · Devolución / Vale (missing_refund)", "0 · Hablar con vendedor (talk_sales)"]],
+                    ["wrong_item", "Pieza recibida incorrecta", ["1 · Reencargar correcta (missing_reorder)", "2 · Devolución / Vale (missing_refund)", "0 · Hablar con vendedor (talk_sales)"]]
+                ],
+                "config_example": "{\n  \"port\": 8078,\n  \"apiToken\": \"REEMPLAZA_CON_UN_TOKEN_SEGURO_IGUAL_AL_DE_ODOO\",\n  \"odooUrl\": \"http://127.0.0.1:8069/pos_encargos/whatsapp/qr_reply\",\n  \"companyName\": \"Mi Empresa\",\n  \"companyLogo\": \"./logo.png\"\n}",
+                "install_cli": "git clone https://github.com/julesprog963-stack/whatsapp-qr-bridge.git\ncd whatsapp-qr-bridge\nnpm install\ncp config.example.json config.json\n# Edita apiToken, odooUrl, companyName y companyLogo\nnpm start",
+                "architecture": {
+                    "nodes": [
+                        {"id": "odoo", "label": "Odoo 17 · pos_encargos", "sub": "webhook_auto · Bearer", "col": 0, "row": 1, "tone": "neutral"},
+                        {"id": "srv", "label": "index.mjs (:8078)", "sub": "REST + pending_menus.json", "col": 1, "row": 1, "tone": "primary"},
+                        {"id": "ui", "label": "Panel QR (dashboard)", "sub": "companyName · logo", "col": 2, "row": 0, "tone": "teal"},
+                        {"id": "wa", "label": "WhatsApp (Baileys v7)", "sub": "4 menús · cooldown 5 min", "col": 2, "row": 2, "tone": "teal"}
+                    ],
+                    "edges": [["odoo", "srv"], ["srv", "ui"], ["srv", "wa"], ["wa", "srv"]]
+                }
             }
         ],
         "architecture": {

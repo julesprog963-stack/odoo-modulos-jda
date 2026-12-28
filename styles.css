@@ -2084,69 +2084,23 @@ body:has(.guide-dialog[open]){overflow:hidden}
  .showcase{align-items:start}
  .showcase .card-tagline{flex:none}
 }
-/* Hilos y servicios complementarios por módulo (ej. puente WhatsApp QR). */
-.companions-box{
-  margin:14px 0 0;
-  padding:14px 16px;
-  border:1px solid var(--border-teal);
-  border-radius:var(--radius-md);
-  background:var(--bg-teal-soft);
-}
-.companions-box>strong{
-  display:block;
-  font-size:0.8125rem;
-  letter-spacing:0.04em;
-  text-transform:uppercase;
-  color:var(--teal);
-  margin-bottom:10px;
-}
-.companions-list{display:grid;gap:10px}
-.companion-item{
-  padding:12px 14px;
-  border-radius:var(--radius-sm);
-  border:1px solid var(--border);
-  background:var(--bg-elevated);
-}
-.companion-head{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:8px;
-  margin-bottom:6px;
-}
-.companion-name{font-weight:700;color:var(--text)}
-.companion-kind{
-  font-size:0.75rem;
-  font-weight:600;
-  padding:2px 8px;
-  border-radius:999px;
-  background:var(--bg-teal-soft);
-  border:1px solid var(--border-teal);
-  color:var(--teal);
-}
-.companion-stack{font-size:0.75rem}
-.companion-summary{margin:0 0 8px;font-size:0.875rem;color:var(--text-secondary)}
-.companion-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.companion-link{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 11px;
-  border-radius:var(--radius-sm);
-  border:1px solid var(--border-accent);
-  background:var(--bg-accent-soft);
-  color:var(--accent);
-  font-size:0.8125rem;
-  font-weight:600;
-}
-.companion-link svg{width:14px;height:14px}
-.companion-status{
-  display:inline-block;
-  font-size:0.75rem;
-  font-weight:600;
-  padding:3px 9px;
-  border-radius:999px;
-  border:1px solid var(--border-warn);
-  background:var(--bg-warn);
-  color:var(--warn-ink);
-}
+/* Hilos desplegables y página propia para complementos / servicios externos. */
+.sidebar-sublist{list-style:none;margin:2px 0 6px 12px;padding:0 0 0 10px;border-left:2px solid var(--border-teal)}
+.sidebar-sublink{display:block;padding:5px 8px;border-radius:var(--radius-sm);font-size:0.8125rem;color:var(--text-secondary);text-decoration:none}
+.sidebar-sublink:hover{background:var(--bg-hover);color:var(--text);text-decoration:none}
+.sidebar-sublink.is-active{background:var(--bg-teal-soft);color:var(--teal);font-weight:600}
+.sidebar-badge{display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:0.6875rem;font-weight:700;background:var(--bg-teal-soft);color:var(--teal);border:1px solid var(--border-teal);vertical-align:middle}
+.companion-strip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.companion-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--border-teal);background:var(--bg-teal-soft);color:var(--text);font-size:0.8125rem;text-decoration:none;transition:transform .12s ease,border-color .12s ease}
+.companion-pill:hover{border-color:var(--teal);text-decoration:none;transform:translateY(-1px)}
+.companion-pill-kind{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal)}
+.companion-pill-cta{color:var(--teal);font-weight:600}
+.companion-figure{margin:14px 0 0;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-subtle)}
+.companion-figure img{display:block;width:100%;height:auto}
+.companion-menus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.companion-menu-card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-subtle)}
+.companion-menu-card strong{display:block;margin-bottom:6px;font-size:0.875rem}
+.companion-menu-card ul{margin:0;padding-left:18px;font-size:0.8125rem;color:var(--text-secondary)}
+.http-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-family:var(--font-mono);font-size:0.72rem;font-weight:700}
+.http-get{background:var(--bg-accent-soft);color:var(--accent)}
+.http-post{background:var(--bg-teal-soft);color:var(--teal)}
