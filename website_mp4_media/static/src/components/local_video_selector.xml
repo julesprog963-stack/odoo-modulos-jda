@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="website_mp4_media.LocalVideoSelector">
+        <div class="o_website_mp4_selector">
+            <div class="d-flex justify-content-center pt-3">
+                <div class="btn-group" role="group" aria-label="Video source">
+                    <button type="button"
+                            class="btn"
+                            t-att-class="localState.mode === 'local' ? 'btn-primary' : 'btn-outline-primary'"
+                            t-on-click="() => this.setMode('local')">
+                        <i class="fa fa-upload me-2"/>
+                        Upload MP4
+                    </button>
+                    <button type="button"
+                            class="btn"
+                            t-att-class="localState.mode === 'external' ? 'btn-primary' : 'btn-outline-primary'"
+                            t-on-click="() => this.setMode('external')">
+                        <i class="fa fa-link me-2"/>
+                        External URL
+                    </button>
+                </div>
+            </div>
+
+            <t t-if="localState.mode === 'external'">
+                <t t-call="web_editor.VideoSelector"/>
+            </t>
+
+            <div t-else="" class="row g-4 py-4">
+                <div class="col-lg-7">
+                    <div class="o_website_mp4_toolbar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                        <div>
+                            <h5 class="mb-1">Your MP4 videos</h5>
+                            <small class="text-muted">Upload an MP4 encoded with H.264 for the best browser compatibility.</small>
+                        </div>
+                        <input type="file"
+                               class="d-none"
+                               accept="video/mp4,.mp4"
+                               t-ref="mp4-input"
+                               t-on-change="onFileInputChange"/>
+                        <button type="button"
+                                class="btn btn-primary text-nowrap"
+                                t-on-click="openFileDialog">
+                            <i class="fa fa-cloud-upload me-2"/>
+                            Upload video
+                        </button>
+                    </div>
+
+                    <div t-if="localState.isLoading" class="o_website_mp4_empty text-center py-5">
+                        <i class="fa fa-circle-o-notch fa-spin fa-2x mb-3"/>
+                        <div>Loading videos…</div>
+                    </div>
+
+                    <div t-elif="!localState.attachments.length" class="o_website_mp4_empty text-center py-5 px-3">
+                        <i class="fa fa-film fa-3x mb-3"/>
+                        <h5>No MP4 videos yet</h5>
+                        <p class="text-muted mb-0">Upload the first video to keep it in your Odoo media library.</p>
+                    </div>
+
+                    <div t-else="" class="o_website_mp4_grid">
+                        <button t-foreach="localState.attachments"
+                                t-as="attachment"
+                                t-key="attachment.id"
+                                type="button"
+                                class="o_website_mp4_card card text-start overflow-hidden"
+                                t-att-class="{ 'is-selected': localState.selectedId === attachment.id }"
+                                t-on-click="() => this.selectLocalVideo(attachment)">
+                            <div class="ratio ratio-16x9 bg-dark">
+                                <video t-att-src="this.previewAttachmentUrl(attachment)"
+                                       muted="muted"
+                                       playsinline="playsinline"
+                                       preload="metadata"/>
+                                <span class="o_website_mp4_play fa fa-play-circle"/>
+                            </div>
+                            <span class="p-2 text-truncate" t-att-title="attachment.name" t-esc="attachment.name"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="o_website_mp4_preview card p-3">
+                        <h6 class="mb-3">Preview</h6>
+                        <div class="ratio ratio-16x9 rounded overflow-hidden bg-dark">
+                            <video t-if="localState.previewSrc"
+                                   t-att-src="localState.previewSrc"
+                                   t-att-autoplay="localState.autoplay"
+                                   t-att-loop="localState.loop"
+                                   t-att-muted="localState.muted"
+                                   t-att-controls="localState.controls"
+                                   muted="muted"
+                                   playsinline="playsinline"
+                                   preload="metadata"/>
+                            <div t-else="" class="d-flex flex-column align-items-center justify-content-center text-white-50">
+                                <i class="fa fa-play-circle fa-3x mb-2"/>
+                                <span>Select a video</span>
+                            </div>
+                        </div>
+
+                        <div t-if="props.isForBgVideo" class="alert alert-info mt-3 mb-0">
+                            Background videos play automatically, muted and in a loop.
+                        </div>
+
+                        <div t-else="" class="mt-3">
+                            <label class="d-flex align-items-center gap-2 mb-2 cursor-pointer">
+                                <input type="checkbox"
+                                       class="form-check-input mt-0"
+                                       t-att-checked="localState.autoplay"
+                                       t-on-change="() => this.toggleOption('autoplay')"/>
+                                <span>Autoplay</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-2 mb-2 cursor-pointer">
+                                <input type="checkbox"
+                                       class="form-check-input mt-0"
+                                       t-att-checked="localState.loop"
+                                       t-on-change="() => this.toggleOption('loop')"/>
+                                <span>Loop</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-2 mb-2 cursor-pointer">
+                                <input type="checkbox"
+                                       class="form-check-input mt-0"
+                                       t-att-checked="localState.muted"
+                                       t-on-change="() => this.toggleOption('muted')"/>
+                                <span>Muted</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-2 cursor-pointer">
+                                <input type="checkbox"
+                                       class="form-check-input mt-0"
+                                       t-att-checked="localState.controls"
+                                       t-on-change="() => this.toggleOption('controls')"/>
+                                <span>Show controls</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
