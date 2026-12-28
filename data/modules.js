@@ -1320,7 +1320,7 @@ window.ODOO_DOCS_CATALOG = {
       "category": "pos",
       "featured": true,
       "title": "Abonos y Préstamos en Cuenta de Cliente",
-      "tagline": "Control de cuentas por cobrar, préstamos y abonos parciales o totales integrados entre Punto de Venta y Nómina.",
+      "tagline": "Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta.",
       "version": "17.0.1.0.12",
       "license": "OPL-1",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -1339,46 +1339,54 @@ window.ODOO_DOCS_CATALOG = {
       "external_depends": [],
       "companions": [],
       "overview": [
-        "Permite administrar saldos pendientes por cliente directamente desde el Punto de Venta y desde el backend, soportando tanto ventas de productos a cuenta como préstamos con cuota sugerida. Cada cuenta mantiene trazabilidad completa de movimientos, origen, empresa y titular.",
-        "En la caja POS los cajeros pueden localizar rápidamente al cliente o préstamo, recibir abonos parciales o liquidar el saldo total y emitir comprobante inmediato. Todas las aplicaciones de pago validan saldo disponible en servidor para impedir sobreabonos incluso ante operaciones simultáneas desde POS y Nómina.",
-        "Incluye vistas filtradas para gestión de cuentas de empleados, facilitando su integración directa con recibos de nómina semanal donde los abonos se precargan y aplican de forma idempotente al confirmar el pago."
+        "Administra dos tipos de deuda sobre el modelo pos.customer.account: cargos de ventas POS (account_type='pos', ligados obligatoriamente a source_order_id y firma de conformidad vía pos_customer_signature) y préstamos personales o adelantos sin ticket de origen (account_type='loan', referencia automática PREST-00001 y cuota sugerida agreed_installment_amount).",
+        "Cada abono registrado en pos.customer.account.payment cumple el SQL constraint payment_origin con tres orígenes mutuamente excluyentes: pago de caja POS (pos_payment_id), aplicación de saldo a favor por devolución (refund_credit_id + refund_request_key) o abono externo/nómina (manual_reference + manual_method_label). Además, report.pos.order excluye las líneas de servicio técnico (is_customer_account_payment_line) para no inflar las métricas de ventas.",
+        "En la caja POS integra dos pantallas OWL: Abonos pendientes (CustomerAccountScreen, con búsqueda, filtro Ver historial y consulta de firma) y Abonar a saldo pendiente (RefundCreditScreen, más botón Saldos a favor en barra superior y comprobante RefundCreditReceipt). Toda operación bloquea registros con SELECT FOR UPDATE y pg_advisory_xact_lock para evitar sobreabonos o duplicados."
       ],
       "highlights": [
-        "Soporte unificado para cuentas por venta a crédito y préstamos con cuota de abono sugerida.",
-        "Búsqueda y registro ágil de abonos parciales o totales desde la interfaz del Punto de Venta.",
-        "Validación transaccional en servidor contra saldos negativos, sobreabonos y concurrencia POS/Nómina.",
-        "Integración nativa con pos_origin_cashier para atribución del cajero o vendedor de origen.",
-        "Vistas dedicadas para cuentas de empleados reutilizadas por el módulo de nómina."
+        "Doble tipo de saldo: ventas a cuenta POS (con firma obligatoria de pos_customer_signature) y préstamos (PREST-xxxxx) con abono acordado editable.",
+        "Trazabilidad estricta mediante CHECK payment_origin: exactamente un origen por abono (POS, saldo a favor por devolución o nómina/externo).",
+        "Saldos a favor por devolución (pos.customer.refund.credit) con bloqueo FOR UPDATE, validación contra el ticket original y entrega controlada del remanente.",
+        "Exclusión automática de líneas de abono en report.pos.order y restricción multiempresa en los tres modelos.",
+        "Un solo método de pago marcado como is_customer_account_method por compañía y acoplamiento directo con pos_origin_cashier y hr_pago_horas."
       ],
       "usage_steps": [
-        "Instalar o actualizar pos_abonos_cuenta_cliente siempre junto con pos_origin_cashier.",
-        "Habilitar el método de pago y permisos correspondientes en la configuración del Punto de Venta.",
-        "Registrar ventas a cuenta o crear préstamos desde el menú de Cuentas de cliente especificando titular y cuota sugerida.",
-        "Recibir abonos desde la caja POS o vincularlos a recibos de nómina semanal.",
-        "Consultar el historial de movimientos y saldo restante en la ficha de la cuenta o en los reportes."
+        "Instalar o actualizar pos_abonos_cuenta_cliente siempre junto con pos_origin_cashier (-u pos_abonos_cuenta_cliente,pos_origin_cashier).",
+        "Configurar un único método de pago tipo pay_later marcado como cuenta de cliente y activar Abonos de cuenta de cliente en Punto de venta › Configuración › Ajustes.",
+        "Consultar o crear préstamos en Punto de venta › Saldos de cuenta de cliente (solo gerentes de POS tienen escritura; usuarios POS leen).",
+        "En caja POS abrir Abonos pendientes para cobrar abonos parciales/totales o revisar historial y firma; usar Abonar a saldo pendiente / Saldos a favor en devoluciones.",
+        "Auditar saldos a favor pendientes y aplicaciones sin efectivo en Punto de venta › Saldos a favor por devolución."
       ],
-      "deploy_notes": "Acoplamiento obligatorio: siempre que se actualice pos_abonos_cuenta_cliente, debe actualizarse en conjunto con pos_origin_cashier (nunca de forma aislada).",
+      "deploy_notes": "Acoplamiento obligatorio: siempre que se actualice pos_abonos_cuenta_cliente debe actualizarse en conjunto con pos_origin_cashier (nunca de forma aislada). Requiere point_of_sale, pos_vales_de_devolucion, pos_customer_signature y pos_origin_cashier (licencia OPL-1, sin terceros). Pruebas: 5/5 Node .mjs (refund_order_cleanup.test.mjs) y 22/24 Python (11/12 en TestPosCustomerAccount por pos_reference vacío en fixture de prueba; 11/12 en TestRefundCredit en clon limpio por fixture de método de entrega de remanente).",
       "architecture": {
         "nodes": [
           {
             "id": "pos",
             "label": "Caja POS",
-            "sub": "Abonos / Crédito",
+            "sub": "Abonos pendientes",
             "col": 0,
             "row": 0,
             "tone": "neutral"
           },
           {
+            "id": "dev",
+            "label": "Devolución",
+            "sub": "refund.credit",
+            "col": 0,
+            "row": 1,
+            "tone": "neutral"
+          },
+          {
             "id": "nom",
-            "label": "Nómina Semanal",
-            "sub": "Descuento nómina",
+            "label": "Nómina / Externo",
+            "sub": "manual_reference",
             "col": 0,
             "row": 2,
             "tone": "neutral"
           },
           {
             "id": "acc",
-            "label": "Cuenta Cliente",
+            "label": "Cuenta / Préstamo",
             "sub": "pos.customer.account",
             "col": 1,
             "row": 1,
@@ -1386,16 +1394,16 @@ window.ODOO_DOCS_CATALOG = {
           },
           {
             "id": "mov",
-            "label": "Movimientos",
-            "sub": "Validación atómica",
+            "label": "Abonos (CHECK)",
+            "sub": "payment_origin + lock",
             "col": 2,
             "row": 1,
             "tone": "teal"
           },
           {
             "id": "rep",
-            "label": "Saldo / Ticket",
-            "sub": "Comprobante",
+            "label": "Ticket / Reporte",
+            "sub": "Sin inflar ventas",
             "col": 3,
             "row": 1,
             "tone": "neutral"
@@ -1407,8 +1415,12 @@ window.ODOO_DOCS_CATALOG = {
             "acc"
           ],
           [
+            "dev",
+            "mov"
+          ],
+          [
             "nom",
-            "acc"
+            "mov"
           ],
           [
             "acc",

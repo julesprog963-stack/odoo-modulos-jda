@@ -958,6 +958,43 @@ const bridgeGuides = {
       ["¿Qué diferencia hay entre webhook_auto y meta_cloud_api?", "webhook_auto usa el puente Node.js QR (Baileys) con menús numerados; meta_cloud_api envía botones nativos directo a Meta Graph API validando firma HMAC X-Hub-Signature-256."],
       ["No aparece el botón Etiquetas ZPL ni los menús en Compras/Inventario", "Verifica que el usuario pertenezca a group_pos_user, purchase.group_purchase_user o stock.group_stock_user según corresponda."]
     ]
+  },
+  pos_abonos_cuenta_cliente: {
+    scope: "Controla cuentas por cobrar del POS (con firma de conformidad), préstamos personales (PREST-xxxxx) con cuota acordada, abonos externos o de nómina y saldos a favor por devolución con protección concurrente en servidor.",
+    labTitle: "Entorno de prueba · Odoo 17 · 22/24 Python + 5/5 Node",
+    lab: "Base aislada ab_lab (Postgres compartido) con point_of_sale, pos_hr, account, pos_send_confirm_receipt, pos_origin_cashier, pos_vales_de_devolucion, pos_customer_signature y pos_abonos_cuenta_cliente 17.0.1.0.12 en es_MX. Se sembraron Efectivo, Cuenta de cliente, Vale de devolución, venta a cuenta Orden 00001-001-0001 ($ 2,400 / $ 900 abonado), préstamo PREST-00027 ($ 1,500 / abono nómina NOM-2026-W51 de $ 250) y saldo a favor por devolución de $ 500.",
+    labExtra: "Node .mjs (tests/refund_order_cleanup.test.mjs): 5/5 aprobadas. Python: 11/12 en TestPosCustomerAccount (1 error de fixture por pos_reference vacío en _export_for_ui) y 11/12 en TestRefundCredit sobre clon limpio ab_rc_test (1 error de fixture en método de entrega de remanente). Se recuerda actualizar siempre junto con pos_origin_cashier.",
+    relatedTitle: "Módulos acoplados e integraciones",
+    related: [
+      ["pos_origin_cashier", "Cajero de origen (acoplamiento obligatorio)"],
+      ["pos_vales_de_devolucion", "Vales de devolución"],
+      ["pos_customer_signature", "Firma de conformidad"],
+      ["hr_pago_horas", "Nómina semanal (descuento de préstamos)"]
+    ],
+    steps: [
+      ["Ajustes", "pos_abonos_cuenta_cliente-ajustes", "Habilitar abonos y método único de cuenta",
+       "En Punto de venta › Configuración › Ajustes activa Abonos de cuenta de cliente en cada caja autorizada y vincula un único método de pago tipo pay_later marcado como is_customer_account_method por compañía (junto con Efectivo y Vale de devolución).",
+       "La pantalla de ajustes muestra los métodos activos y el periodo de vales integrado."],
+      ["Saldos", "pos_abonos_cuenta_cliente-lista", "Lista unificada de ventas POS y préstamos",
+       "En Punto de venta › Saldos de cuenta de cliente (solo group_pos_manager tiene escritura) conviven los dos tipos de saldo: Préstamo (PREST-00027 · Ana Demo, $ 1,500 / cuota $ 250 / pendiente $ 1,250) y Piezas / Venta POS (Orden 00001-001-0001 · Taller Demo Norte, $ 2,400 / abonado $ 900 / pendiente $ 1,500).",
+       "El filtro Pendientes se activa por defecto y permite agrupar por cliente, tipo, caja o compañía."],
+      ["Préstamo", "pos_abonos_cuenta_cliente-cuenta", "Ficha de préstamo e historial de abonos",
+       "Al abrir PREST-00027 se visualizan el concepto, importe cargado, abono acordado editable ($ 250.00) y la pestaña Abonos de solo lectura con la referencia externa NOM-2026-W51 (Nómina semanal, $ 250.00).",
+       "Una vez que existen abonos registrados, los campos titular, tipo, compañía y moneda quedan protegidos contra cambios."],
+      ["Saldos a favor", "pos_abonos_cuenta_cliente-saldos-favor", "Créditos por devolución auditables",
+       "En Punto de venta › Saldos a favor por devolución se registran devoluciones confirmadas (Shop/0003 REEMBOLSO · $ 500.00 disponible) que se aplican a deudas antes de entregar efectivo o vale.",
+       "La vista es de solo lectura (create/edit/delete desactivados) y el remanente se controla con payout_order_id."],
+      ["Caja POS", "pos_abonos_cuenta_cliente-pos", "Pantalla Abonos pendientes y barra Saldos a favor",
+       "Desde el menú superior del POS, el botón Abonos pendientes abre CustomerAccountScreen con tarjetas por cliente, badge Préstamo o Ticket, botón Ver historial, buscador y panel lateral con importe, cuota acordada, botón Registrar abono y pagos registrados. En la derecha de la barra aparece Saldos a favor para recuperar devoluciones.",
+       "Si la venta a cuenta original tiene firma digital, se muestra también en el detalle al abrir la tarjeta."]
+    ],
+    help: [
+      ["Error al actualizar solo pos_abonos_cuenta_cliente", "Acoplamiento obligatorio: actualiza siempre ambos módulos en la misma orden (-u pos_abonos_cuenta_cliente,pos_origin_cashier)."],
+      ["Solo un método de pago puede marcarse como cuenta de cliente", "La validación _check_single_customer_account_method_per_company exige exactamente un método is_customer_account_method (tipo pay_later, sin diario) por compañía."],
+      ["No deja cobrar un cargo a cuenta desde el POS", "Comprueba que la caja tenga activo Abonos de cuenta de cliente, haya un cliente seleccionado, el importe sea positivo y la orden cuente con firma de conformidad (pos_customer_signature)."],
+      ["¿Los abonos inflan el reporte de ventas del POS?", "No. El modelo report.pos.order excluye explícitamente las líneas técnicas marcadas con is_customer_account_payment_line."],
+      ["No aparecen los menús Saldos de cuenta de cliente ni Saldos a favor", "Ambos menús requieren el grupo point_of_sale.group_pos_manager. Los usuarios POS estándar tienen acceso de solo lectura desde la interfaz de caja."]
+    ]
   }
 };
 
@@ -1119,7 +1156,12 @@ const guideTargets = {
   "pos_encargos-folio":[0.5,13,99,7],
   "pos_encargos-compra":[0.5,13,99,58],
   "pos_encargos-whatsapp":[0.5,14,99,21],
-  "pos_encargos-puente":[3,56,94,29]
+  "pos_encargos-puente":[3,56,94,29],
+  "pos_abonos_cuenta_cliente-ajustes":[51,53,44,10],
+  "pos_abonos_cuenta_cliente-lista":[0.5,13,99,17],
+  "pos_abonos_cuenta_cliente-cuenta":[2,72,96,17],
+  "pos_abonos_cuenta_cliente-saldos-favor":[0.5,13,99,11],
+  "pos_abonos_cuenta_cliente-pos":[71.5,14,28,62]
 };
 
 function installGuide(mod, release, esc) {
