@@ -995,6 +995,43 @@ const bridgeGuides = {
       ["¿Los abonos inflan el reporte de ventas del POS?", "No. El modelo report.pos.order excluye explícitamente las líneas técnicas marcadas con is_customer_account_payment_line."],
       ["No aparecen los menús Saldos de cuenta de cliente ni Saldos a favor", "Ambos menús requieren el grupo point_of_sale.group_pos_manager. Los usuarios POS estándar tienen acceso de solo lectura desde la interfaz de caja."]
     ]
+  },
+  hr_zk_adms: {
+    scope: "Integra relojes biométricos ZKTeco por protocolo ADMS Push (7 endpoints /iclock/*) hacia Asistencias de Odoo 17, con idempotencia, antirrebote, cola de comandos remotos, Panel de asistencias OWL en tiempo real y fechas legibles en español.",
+    labTitle: "Entorno de prueba · Odoo 17 · 10/10 pruebas",
+    lab: "Base aislada zk_lab (Postgres compartido) con hr, hr_attendance y hr_zk_adms 17.0.1.0.9 en es_MX. Se sembraron datos ficticios: reloj SN-DEMO-0001 (IP 192.0.2.50, en línea), comandos INFO y DATA QUERY USERINFO, 3 empleados vinculados (Ana Demo, Carlos Méndez Demo, Luis Herrera Demo), 1 usuario pendiente con nombre (Marta Ruiz Demo, PIN 104), 1 PIN sin nombre (105), 17 checadas (procesadas, sin vincular y rebote ignorado) y 8 asistencias.",
+    labExtra: "Suite tests/test_zk_adms.py: 10/10 aprobadas (0 fallos, 0 errores; 12 con subpruebas) validando ADMS, idempotencia, antirrebote, comida preservada sin descontar, seguridad (IP spoof, CRLF en SN, comandos multilínea), selector RR. HH. y tarjetas del panel.",
+    relatedTitle: "Módulos integrados en RR. HH.",
+    related: [
+      ["hr_pago_horas", "Nómina semanal por horas y retardos"]
+    ],
+    steps: [
+      ["Panel OWL", "hr_zk_adms-panel", "Panel de asistencias en tiempo real",
+       "En Asistencias › Panel de asistencias (acción cliente zk_attendance_dashboard) se muestran tarjetas por empleado/día con horas trabajadas grandes (05:58 hrs, 05:30 hrs), estado En turno / Completo, filtros Esta semana / Semana pasada / Todo y botón Tabla clásica.",
+       "Se actualiza en vivo vía bus_service (canal hr_zk_adms.attendance) con sondeo de respaldo cada 15 segundos."],
+      ["Checador", "hr_zk_adms-checador", "Ficha del dispositivo y comandos ADMS",
+       "En Asistencias › ZKTeco Biométrico › Checadores se supervisa el SN (SN-DEMO-0001), IP permitida (192.0.2.50), zona horaria, heartbeat (15 s), umbral de desconexión y antirrebote (60 s). Arriba están los botones Reprocesar pendientes, Solicitar CHECK, Solicitar INFO, Descargar Usuarios y Resincronizar todo (Stamp=0).",
+       "La pestaña Comandos ADMS registra el estado de cada orden (Enviado, Confirmado) y Diagnóstico ADMS conserva la última traza HTTP."],
+      ["Usuarios", "hr_zk_adms-usuarios", "Directorio Usuarios en Reloj",
+       "En Usuarios en Reloj aparecen los 5 PIN recibidos del equipo: 3 vinculados (101 Ana, 102 Carlos, 103 Luis) con acción Reprocesar, 1 pendiente con nombre (104 Marta Ruiz Demo) y 1 pendiente sin nombre (105).",
+       "hr.group_hr_user tiene permiso de solo lectura sobre este modelo para vincular empleados sin administrar los checadores."],
+      ["Empleado", "hr_zk_adms-empleado", "Vinculación filtrada en la ficha de empleado",
+       "Dentro de Ajustes de RR. HH. › Asistencia/Punto de venta se muestra el campo Usuario en Checador (101 - Ana Demo) y el botón inteligente Checadas ZK (7) en la parte superior.",
+       "El dominio del desplegable solo muestra usuarios pendientes de asignar con nombre no vacío, ocultando el PIN 105."],
+      ["Checadas", "hr_zk_adms-checadas", "Bitácora auditable de eventos biométricos",
+       "Checadas Biométricas muestra cada marcaje con hora local, método (Rostro / Huella), acción (Entrada, Salida, Sin acción), asistencia ligada y badge de estado: Procesado (verde), Empleado sin vincular (ámbar para PIN 104) y Rebote ignorado (gris para duplicados dentro del antirrebote).",
+       "Permite reprocesar registros seleccionados desde el menú Acción."],
+      ["Asistencias", "hr_zk_adms-asistencias", "Widget OWL de fecha y hora legible en español",
+       "La tabla clásica de Asistencias aplica el widget zk_readable_datetime en Entrada y Salida (ej. Lunes 28 dic 2026, 8:02 am · 2:00 pm) y resalta en verde las jornadas abiertas en curso.",
+       "No descuenta horas de comida automáticamente y conserva la duración real de la checada."]
+    ],
+    help: [
+      ["El checador no aparece en Checadores", "Verifica que la ruta /iclock/cdata sea accesible desde la red del reloj, que el SN cumpla [A-Za-z0-9_.-]{1,64} y que hr_zk_adms.allow_auto_register no esté en '0'."],
+      ["El reloj recibe respuesta 403 IP NOT ALLOWED", "Revisa el campo IP Permitida (allowed_ip) del checador; si se define, solo aceptará peticiones exactamente desde esas direcciones separadas por coma."],
+      ["Un PIN no aparece en el desplegable del empleado", "Solo se listan usuarios sin empleado vinculado y cuyo nombre en el reloj no esté vacío. Asigna un nombre al PIN en el checador y ejecuta Descargar Usuarios."],
+      ["¿Se duplican asistencias si pulso Resincronizar todo (Stamp=0)?", "No. La sincronización hacia hr.attendance es idempotente y el antirrebote (debounce_seconds) marca repeticiones cercanas como Rebote ignorado."],
+      ["¿Qué endpoints expone el controlador ADMS?", "Expone 7 rutas: /iclock/cdata, /iclock/getrequest, /iclock/devicecmd, /iclock/registry, /iclock/push, /iclock/ping y /iclock/querydata (límite de 2 MB por petición)."]
+    ]
   }
 };
 
@@ -1161,7 +1198,13 @@ const guideTargets = {
   "pos_abonos_cuenta_cliente-lista":[0.5,13,99,17],
   "pos_abonos_cuenta_cliente-cuenta":[2,72,96,17],
   "pos_abonos_cuenta_cliente-saldos-favor":[0.5,13,99,11],
-  "pos_abonos_cuenta_cliente-pos":[71.5,14,28,62]
+  "pos_abonos_cuenta_cliente-pos":[71.5,14,28,62],
+  "hr_zk_adms-panel":[1.5,41,97,39],
+  "hr_zk_adms-checador":[0.5,13.5,99,6.5],
+  "hr_zk_adms-usuarios":[0.5,13,99,32],
+  "hr_zk_adms-empleado":[50,84,48,7],
+  "hr_zk_adms-checadas":[0.5,13,99,31],
+  "hr_zk_adms-asistencias":[22,13,52,49]
 };
 
 function installGuide(mod, release, esc) {

@@ -927,7 +927,7 @@
       "category": "rrhh",
       "featured": true,
       "title": "ZKTeco ADMS Asistencia Biométrica",
-      "tagline": "Recepción en tiempo real de checadas biométricas ZKTeco por protocolo ADMS Push y vistas legibles de Asistencias.",
+      "tagline": "Recepción en tiempo real de checadas ZKTeco vía ADMS Push (7 endpoints /iclock/*), Panel de asistencias OWL y widget legible en español.",
       "version": "17.0.1.0.9",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -940,26 +940,26 @@
       "external_depends": [],
       "companions": [],
       "overview": [
-        "Integra relojes checadores ZKTeco compatibles con protocolo ADMS Push directamente contra Odoo 17 sin agentes intermedios ni descargas manuales por USB. Expone los endpoints HTTP /iclock/cdata, /iclock/getrequest, /iclock/devicecmd y /iclock/ping para recibir marcajes, entregar comandos en cola y monitorear telemetría.",
-        "Procesa los eventos de forma idempotente hacia hr.attendance, evitando registros duplicados incluso ante reenvíos de red o reconexiones del dispositivo. Calcula la duración total de la jornada sin descontar automáticamente horas de comida y protege la actualización concurrente de telemetría del reloj mediante bloqueo no bloqueante en PostgreSQL.",
-        "Mejora la experiencia operativa de Recursos Humanos con un selector de empleado filtrado a usuarios pendientes por vincular (excluyendo PIN vacíos), formato de fecha/hora legible mediante un widget OWL y un tablero Kanban de asistencias con horas del día y filtro de semana actual."
+        "Conecta relojes biométricos ZKTeco compatibles con ADMS Push directamente a Odoo 17 sin agentes externos ni descargas USB. Expone 7 endpoints HTTP en controllers/iclock.py (/iclock/cdata, /iclock/getrequest, /iclock/devicecmd, /iclock/registry, /iclock/push, /iclock/ping y /iclock/querydata) con validación estricta de número de serie (_SN_PATTERN), límite de payload de 2 MB y lista blanca opcional de IP (allowed_ip).",
+        "Procesa marcajes de forma idempotente hacia hr.attendance sin descontar automáticamente horas de comida, aplica antirrebote configurable (debounce_seconds = 60 s por defecto, marcando duplicados como Rebote ignorado) y protege la telemetría concurrente con bloqueo PostgreSQL no bloqueante (FOR UPDATE SKIP LOCKED). Soporta registro automático opcional (hr_zk_adms.allow_auto_register), cola de comandos remotos (CHECK, INFO, DATA QUERY USERINFO) y reinicio de stamps sin duplicar historial.",
+        "Incluye dos mejoras de interfaz en OWL: el cliente Panel de asistencias (zk_attendance_dashboard) con tarjetas por día, horas destacadas, filtros Esta semana / Semana pasada / Todo y refresco en tiempo real vía bus_service (canal hr_zk_adms.attendance + sondeo cada 15 s); y el widget zk_readable_datetime para leer fechas en español (ej. Lunes 28 dic 2026, 8:02 am). Además, el selector Usuario en Checador en la ficha del empleado solo ofrece usuarios libres con nombre no vacío."
       ],
       "highlights": [
-        "Endpoints ADMS Push nativos en Odoo (/iclock/cdata, getrequest, devicecmd, ping).",
-        "Sincronización idempotente de checadas hacia hr.attendance con tolerancia a reintentos.",
-        "Bitácora auditable de eventos (zk.attendance.log), catálogo de dispositivos y cola de comandos remotos.",
-        "Mapeo de empleados filtrado a usuarios libres e identificados del checador.",
-        "Widget OWL readable_datetime_field y tablero Kanban con horas del día y filtro semanal.",
-        "Actualización segura de telemetría bajo concurrencia (FOR UPDATE SKIP LOCKED)."
+        "7 endpoints ADMS Push nativos (/iclock/cdata, getrequest, devicecmd, registry, push, ping, querydata) con control de SN, IP y 2 MB.",
+        "Sincronización idempotente hacia hr.attendance sin restar comida, antirrebote configurable y recuperación de salidas pendientes.",
+        "Panel de asistencias OWL en tiempo real (bus_service + polling 15 s) con horas diarias grandes y filtro semanal.",
+        "Widget OWL zk_readable_datetime en español para listas de Asistencias y resaltado de salidas pendientes (zk_incomplete_checkout).",
+        "Cola de comandos remotos (CHECK, INFO, DATA QUERY USERINFO, Stamp=0) y telemetría concurrente con FOR UPDATE SKIP LOCKED.",
+        "ACLs mínimas: hr.group_hr_user tiene solo lectura sobre zk.device.user para vincular empleados sin administrar checadores."
       ],
       "usage_steps": [
-        "Instalar hr_zk_adms y configurar la URL de servidor ADMS en el reloj biométrico apuntando a la instancia Odoo (puerto y ruta /iclock/cdata).",
-        "Verificar que el dispositivo aparezca en Asistencias › Dispositivos ZKTeco con estado activo y última conexión actualizada.",
-        "Sincronizar o recibir el listado de usuarios del checador en zk.device.user.",
-        "Asignar cada empleado en su ficha seleccionando únicamente el usuario pendiente correspondiente.",
-        "Supervisar marcajes entrantes en la bitácora y revisar jornadas desde el tablero Kanban de Asistencias."
+        "Instalar hr_zk_adms (requiere hr y hr_attendance; licencia LGPL-3) y apuntar el servidor ADMS del reloj biométrico a /iclock/cdata.",
+        "Verificar el equipo en Asistencias › ZKTeco Biométrico › Checadores (estado En línea, zona horaria, IP permitida y antirrebote).",
+        "Encolar Descargar Usuarios (DATA QUERY USERINFO) y revisar los PIN en Usuarios en Reloj.",
+        "Vincular cada empleado desde Ajustes de RR. HH. › Usuario en Checador (el desplegable excluye asignados y nombres vacíos).",
+        "Supervisar marcajes en Checadas Biométricas y revisar jornadas en Panel de asistencias o Asistencias."
       ],
-      "deploy_notes": "Los endpoints /iclock/* deben ser accesibles desde la red donde opera el reloj biométrico. Configure los permisos de lectura mínimos para RR. HH. si vincula empleados sin administrar dispositivos.",
+      "deploy_notes": "Sin dependencias de terceros (requiere hr y hr_attendance, licencia LGPL-3). Los endpoints /iclock/* deben ser accesibles desde la red del reloj; para restringir el alta automática usa el parámetro hr_zk_adms.allow_auto_register = 0 y el campo allowed_ip. Suite tests/test_zk_adms.py: 10/10 pruebas aprobadas (0 fallos, 0 errores; 12 con subpruebas) cubriendo ADMS, idempotencia, antirrebote, comida preservada, seguridad (IP spoof, CRLF en SN, comandos multilínea), selector RR. HH. y tarjetas del panel.",
       "architecture": {
         "nodes": [
           {
@@ -972,8 +972,8 @@
           },
           {
             "id": "ctrl",
-            "label": "Controlador ADMS",
-            "sub": "/iclock/cdata",
+            "label": "7 Endpoints",
+            "sub": "/iclock/*",
             "col": 1,
             "row": 1,
             "tone": "primary"
@@ -988,8 +988,8 @@
           },
           {
             "id": "map",
-            "label": "Mapeo PIN",
-            "sub": "zk.device.user",
+            "label": "Mapeo / Cmds",
+            "sub": "zk.device.user/cmd",
             "col": 2,
             "row": 2,
             "tone": "neutral"
@@ -1004,8 +1004,8 @@
           },
           {
             "id": "ui",
-            "label": "Kanban OWL",
-            "sub": "Semana / Horas",
+            "label": "Panel OWL + Bus",
+            "sub": "zk_readable_datetime",
             "col": 3,
             "row": 2,
             "tone": "neutral"
