@@ -45,4 +45,5 @@ period for the replacement product when warranty coverage is configured.
     "installable": True,
     "application": False,
     "auto_install": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_garantias_piezas",
 }

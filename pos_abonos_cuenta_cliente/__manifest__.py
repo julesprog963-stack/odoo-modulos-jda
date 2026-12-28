@@ -5,7 +5,7 @@
     "summary": "Registra saldos y abonos de clientes desde Punto de Venta",
     "category": "Ventas/Punto de Venta",
     "author": "JDA SOLUTIONS",
-    "license": "OPL-1",
+    "license": "LGPL-3",
     "depends": [
         "point_of_sale",
         "pos_vales_de_devolucion",
@@ -36,4 +36,13 @@
     },
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_abonos_cuenta_cliente",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+        "static/description/screenshot_05.png",
+    ],
 }

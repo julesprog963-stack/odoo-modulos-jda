@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Intercambios sin Ticket POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Botón Intercambio en el POS con modal de dos columnas (entrada vs salida), cálculo en vivo de diferencia, bloqueo de vales, trazabilidad de cajero y movimientos de inventario en la ubicación exacta del PDV.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Intercambios sin Ticket POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Añade el botón de control Intercambio (cambia a Ver intercambio mientras la orden está activa) en ProductScreen. Abre el modal TicketlessExchangePopup en dos columnas: 1) La tienda recibe (rol in, cantidad negativa) y 2) El cliente se lleva (rol out, cantidad positiva), con campo opcional de Motivo, buscador integrado por nombre/clave/código de barras, ajuste rápido +/− y balance en vivo (paga diferencia, saldo a favor o sin diferencia).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Protege la integridad operativa antes y durante el registro: exige al menos una línea de entrada negativa y una de salida positiva (_validate_ticketless_exchange_payload), impide mezclar el intercambio con emisión o canje de vales de devolución (tanto en cliente como en servidor) y mueve el inventario únicamente al cobrar la orden (si se abandona antes de pagar, no genera picking).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En backend hereda de pos_origin_cashier para conservar origin_cashier_id y agrega en pos.order los campos is_ticketless_exchange, ticketless_exchange_reason, ticketless_exchange_amount_in, ticketless_exchange_amount_out y ticketless_exchange_difference (almacenados y filtrables en la búsqueda Intercambios sin ticket), además de imprimir el resumen en el ticket estándar. En inventario, stock.picking._prepare_stock_move_vals fuerza la entrada y la salida sobre default_location_src_id del PDV sin alterar ventas normales.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Requiere pos_origin_cashier (dependencias internas: point_of_sale, pos_hr y pos_send_confirm_receipt; cero librerías de terceros). Verificado con 2/2 pruebas automatizadas (tests/test_stock_location.py: 0 fallos, 0 errores) y flujo completo cobrado en POS. Nota visual menor: en la cabecera oscura del modal, el título usa color oscuro con contraste bajo.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botón Intercambio / Ver intercambio en la barra de controles del POS con modal guiado de dos columnas.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Buscador integrado de productos por lado (entrada negativa vs salida positiva) con motivo opcional y cálculo automático de diferencia.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Confirmación segura para cancelar el intercambio sin afectar otras ventas y bloqueo de mezcla con vales de devolución.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Resumen auditable impreso en el ticket POS (Entrada, Salida, Diferencia y Motivo).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Trazabilidad en pos.order heredando origin_cashier_id, campos calculados almacenados y filtro Intercambios sin ticket.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Movimientos de stock.picking enrutados a la ubicación origen del PDV únicamente al cobrar la orden.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_ticketless_exchange junto con pos_origin_cashier (requiere point_of_sale y pos_hr).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En el POS pulsa Intercambio, captura un Motivo (opcional) y agrega productos en La tienda recibe (entrada) y El cliente se lleva (salida).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Revisa la diferencia calculada en el pie del modal, pulsa Listo, continuar al cobro y valida el pago (el inventario solo se mueve al cobrar).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Consulta la auditoría completa en Punto de venta › Órdenes (filtro Intercambios sin ticket, pestaña Información adicional).</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Modal</div><img src="screenshot_01.png" alt="Modal" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Backend</div><img src="screenshot_02.png" alt="Backend" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Boton</div><img src="screenshot_03.png" alt="Boton" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Ticket</div><img src="screenshot_04.png" alt="Ticket" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_ticketless_exchange</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.5</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_origin_cashier</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_ticketless_exchange" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_ticketless_exchange</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

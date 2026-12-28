@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Inventario y Compras</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Unidad de Medida de Compra por Proveedor</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Define unidades de compra y múltiplos de empaque por proveedor en product.supplierinfo, conservando trazabilidad en OC, recepción y factura.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Unidad de Medida de Compra por Proveedor" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende product.supplierinfo con vendor_purchase_uom_id (reemplazando visualmente product_uom), vendor_pack_qty, vendor_uom_equivalence (ej. «1 Paquete x5 = 5 Unidades») y round_to_vendor_pack (Pack Only). Valida en servidor que la UdM del proveedor pertenezca a la misma categoría que la UdM base del producto y que el tamaño de empaque sea mayor que cero.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En órdenes de compra (purchase.order y purchase.order.line), selecciona automáticamente la UdM, equivalencia y precio del proveedor activo —incluyendo la sincronización de UdM, cantidad y precio al cambiar de proveedor en borrador— y evalúa min_qty en la unidad de compra del proveedor. Cuando round_to_vendor_pack está activo, alerta en onchange y bloquea con ValidationError cualquier cantidad que no sea múltiplo exacto del empaque.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Guarda una instantánea de trazabilidad (supplier_uom_trace_*) cuando existe una UdM explícita en product.supplierinfo y la propaga automáticamente al confirmar la OC hacia los movimientos de almacén (stock.move, que convierten la cantidad de vuelta a la UdM base) y hacia las líneas de factura de proveedor (account.move.line). No crea modelos nuevos ni reglas ACL adicionales.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo purchase_stock). La trazabilidad supplier_uom_trace_* solo se almacena cuando el proveedor tiene configurado explícitamente vendor_purchase_uom_id. La cantidad mínima (min_qty) del proveedor se compara convertida a su UdM de compra. No incluye suite de pruebas automatizadas.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; UdM de compra específica por proveedor (vendor_purchase_uom_id) con equivalencia automática (1 Paquete x5 = 5 Unidades).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Validación opcional de múltiplos de empaque (round_to_vendor_pack / Pack Only) en onchange y servidor.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Sincronización automática de UdM, cantidad y precio al cambiar de proveedor en una solicitud de cotización.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Trazabilidad propagada en purchase.order.line, stock.move y account.move.line (equivalencia, precio por empaque y costo por unidad base).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Conversión automática a la UdM base en recepciones de almacén manteniendo el snapshot de compra.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala purchase_supplier_uom (depende únicamente de purchase_stock) y habilita Unidades de medida (uom.group_uom) en tu usuario.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Crea o usa una UdM compatible con la unidad base del producto (p. ej. Paquete x5 con factor 5 en la categoría Unidades).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En la pestaña Compras del producto agrega una línea por proveedor eligiendo Purchase UoM, precio por empaque y, si aplica, marca Pack Only.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Crea una orden de compra para ese proveedor y verifica las columnas Equivalence, Pack Only y Trace; al confirmar, revisa la recepción (convertida a unidad base) y la factura de proveedor con Purchase Trace.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Recepcion</div><img src="screenshot_01.png" alt="Recepcion" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Compra</div><img src="screenshot_02.png" alt="Compra" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Factura</div><img src="screenshot_03.png" alt="Factura" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Producto</div><img src="screenshot_04.png" alt="Producto" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>purchase_supplier_uom</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">purchase_stock</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/purchase_supplier_uom" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/purchase_supplier_uom</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

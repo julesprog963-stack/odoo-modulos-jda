@@ -17,4 +17,12 @@
     },
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/product_pricelist_brand_rule",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+    ],
 }

@@ -5,8 +5,6 @@
     "version": "17.0.1.0.0",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",
-    "price": 1.00,
-    "currency": "USD",
     "license": "LGPL-3",
     "depends": ["product", "point_of_sale"],
     "data": [
@@ -20,4 +18,11 @@
     },
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_associated_product",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+    ],
 }

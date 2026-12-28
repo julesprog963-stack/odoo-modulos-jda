@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Ventas y Facturación</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Recibo de Pago Tipo Ticket POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Imprime un ticket térmico de 80 mm al registrar pagos desde Facturación y añade reimpresión desde el pago publicado.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Recibo de Pago Tipo Ticket POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende el asistente account.payment.register para que, al confirmar Crear pago desde una factura, nota de crédito o recibo, renderice el ticket HTML de 80 mm y lance la acción de cliente account_payment_pos_ticket.print (window.print() en navegador, cerrando el asistente al terminar). Los pagos registrados desde asientos contables que no son facturas conservan el flujo estándar de Odoo.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En el formulario de account.payment agrega el botón Imprimir ticket (atajo Shift+P), visible únicamente cuando el pago está publicado (state = posted). Además registra el reporte PDF qweb-pdf Ticket de pago con formato personalizado de 80 × 150 mm (margins 3/3/4/4, dpi 96, --encoding utf-8).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">El comprobante incluye logotipo y datos fiscales de la empresa, título RECIBO DE PAGO (Comprobante interno), Folio, Fecha, Cliente, RFC, TOTAL, Método, Diario, Referencia y lista de DOCUMENTOS APLICADOS. No requiere dependencias de terceros (únicamente account).</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">La impresión automática usa window.print() en el navegador (no descarga un PDF). En impresoras térmicas de 80 mm conviene configurar el tamaño de papel del navegador. En el reporte PDF opcional de 80 × 150 mm, si el pago incluye logo y varios datos puede dividirse en 2 páginas por el alto fijo de 150 mm.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Impresión automática vía navegador (window.print() sobre HTML de 80 mm) al registrar pagos desde facturas, notas de crédito o recibos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botón Imprimir ticket (atajo Shift+P) en account.payment publicado para reimpresiones en un clic.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Muestra empresa, folio, fecha, cliente, RFC, total, método, diario, referencia y documentos aplicados.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Respeta el flujo estándar de Odoo en pagos creados desde asientos contables no facturados.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Incluye 2 pruebas automatizadas en tests/test_payment_ticket.py (0 failed, 0 errors).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala account_payment_pos_ticket (solo depende del módulo nativo account).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre una factura publicada y pulsa Registrar pago; revisa diario, método, importe y memo antes de confirmar.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Al pulsar Crear pago, el módulo registra el pago y abre el diálogo de impresión del navegador con el ticket HTML de 80 mm (cierra el asistente automáticamente al terminar).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Para reimprimir, abre el pago publicado en Facturación → Pagos y pulsa Imprimir ticket (o presiona Shift+P), o usa Imprimir → Ticket de pago (PDF 80 × 150 mm).</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Asistente</div><img src="screenshot_01.png" alt="Asistente" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Pago</div><img src="screenshot_02.png" alt="Pago" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Ticket</div><img src="screenshot_03.png" alt="Ticket" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>account_payment_pos_ticket</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">account</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/account_payment_pos_ticket" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/account_payment_pos_ticket</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

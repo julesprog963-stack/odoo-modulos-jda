@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Ticket POS Compacto</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Compacta tipografía, interlineado, márgenes y código QR del recibo POS para reducir la altura del papel térmico (−32.7 % medido en orden real).</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Ticket POS Compacto" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende la plantilla QWeb point_of_sale.OrderReceipt mediante herencia XML mínima (pos_compact_receipt/static/src/xml/order_receipt_compact.xml) agregando la clase pos-compact-receipt al contenedor .pos-receipt, sin modificar modelos Python, tablas ni lógica de cálculo.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En pantalla aplica tipografía de 11 px, line-height: 1.15, relleno de 8×10 px, logo limitado al 40 %, folio h1.tracking-number de 42 px, líneas de producto con relleno de 2 px y separador punteado #e8e8e8, pagos en 10.5 px, tabla de impuestos al 90 %, pie de orden al 80 %, código QR de hasta 100 px y menor espacio vertical en etiquetas &lt;br&gt;.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Incluye además reglas dedicadas para los dos modos de salida: renderizado offscreen de impresora térmica (.pos-receipt-print.pos-compact-receipt a 512 px de ancho y 19 px de tipografía) y diálogo de impresión del navegador (@media print a 266 px, 11 px y relleno de 4 px). En una orden real de prueba de 5 productos ($ 1,210.95), la altura del ticket baja de 334 × 749 px a 334 × 504 px (−245 px, −32.7 %).</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros ni archivos de datos (data: []). Verificado con la suite de 2 pruebas automatizadas del addon (test_module_installed y test_module_manifest_assets: 0 fallos, 0 errores) y medición real en DOM de Odoo 17 (749 px → 504 px, −32.7 %).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Reducción real verificada de 749 px a 504 px (−245 px, −32.7 %) en el mismo ticket de 5 productos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Solo extiende XML + SCSS en point_of_sale._assets_pos: cero modelos nuevos, cero ACL y cero impacto en cálculos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Separadores punteados sutiles (#e8e8e8), logo máx. 40 %, folio de 42 px y código QR máx. 100 px.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Reglas calibradas para pantalla (11 px), canvas térmico offscreen (512 px / 19 px) y @media print (266 px / 11 px).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Mantiene íntegros precios, cantidades, método de pago, cambio, impuestos, QR y metadatos de la orden.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_compact_receipt (depende únicamente de point_of_sale) y recarga el Punto de Venta con Ctrl+Shift+R para actualizar point_of_sale._assets_pos.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Completa una venta normal en el POS para revisar la nueva maquetación compacta directamente en la pantalla de recibo.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Imprime un ticket de prueba en tu impresora térmica (58/80 mm) o por navegador (@media print) para validar márgenes y legibilidad de logo y QR.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Comparativa</div><img src="screenshot_01.png" alt="Comparativa" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Antes</div><img src="screenshot_02.png" alt="Antes" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Despues</div><img src="screenshot_03.png" alt="Despues" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_compact_receipt</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_compact_receipt" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_compact_receipt</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

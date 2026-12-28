@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">RR. HH. y Nómina</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">ZKTeco ADMS Asistencia Biométrica</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Recepción en tiempo real de checadas ZKTeco vía ADMS Push (7 endpoints /iclock/*), Panel de asistencias OWL y widget legible en español.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="ZKTeco ADMS Asistencia Biométrica" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Conecta relojes biométricos ZKTeco compatibles con ADMS Push directamente a Odoo 17 sin agentes externos ni descargas USB. Expone 7 endpoints HTTP en controllers/iclock.py (/iclock/cdata, /iclock/getrequest, /iclock/devicecmd, /iclock/registry, /iclock/push, /iclock/ping y /iclock/querydata) con validación estricta de número de serie (_SN_PATTERN), límite de payload de 2 MB y lista blanca opcional de IP (allowed_ip).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Procesa marcajes de forma idempotente hacia hr.attendance sin descontar automáticamente horas de comida, aplica antirrebote configurable (debounce_seconds = 60 s por defecto, marcando duplicados como Rebote ignorado) y protege la telemetría concurrente con bloqueo PostgreSQL no bloqueante (FOR UPDATE SKIP LOCKED). Soporta registro automático opcional (hr_zk_adms.allow_auto_register), cola de comandos remotos (CHECK, INFO, DATA QUERY USERINFO) y reinicio de stamps sin duplicar historial.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Incluye dos mejoras de interfaz en OWL: el cliente Panel de asistencias (zk_attendance_dashboard) con tarjetas por día, horas destacadas, filtros Esta semana / Semana pasada / Todo y refresco en tiempo real vía bus_service (canal hr_zk_adms.attendance + sondeo cada 15 s); y el widget zk_readable_datetime para leer fechas en español (ej. Lunes 28 dic 2026, 8:02 am). Además, el selector Usuario en Checador en la ficha del empleado solo ofrece usuarios libres con nombre no vacío.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (requiere hr y hr_attendance, licencia LGPL-3). Los endpoints /iclock/* deben ser accesibles desde la red del reloj; para restringir el alta automática usa el parámetro hr_zk_adms.allow_auto_register = 0 y el campo allowed_ip. Suite tests/test_zk_adms.py: 10/10 pruebas aprobadas (0 fallos, 0 errores; 12 con subpruebas) cubriendo ADMS, idempotencia, antirrebote, comida preservada, seguridad (IP spoof, CRLF en SN, comandos multilínea), selector RR. HH. y tarjetas del panel.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; 7 endpoints ADMS Push nativos (/iclock/cdata, getrequest, devicecmd, registry, push, ping, querydata) con control de SN, IP y 2 MB.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Sincronización idempotente hacia hr.attendance sin restar comida, antirrebote configurable y recuperación de salidas pendientes.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Panel de asistencias OWL en tiempo real (bus_service + polling 15 s) con horas diarias grandes y filtro semanal.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Widget OWL zk_readable_datetime en español para listas de Asistencias y resaltado de salidas pendientes (zk_incomplete_checkout).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Cola de comandos remotos (CHECK, INFO, DATA QUERY USERINFO, Stamp=0) y telemetría concurrente con FOR UPDATE SKIP LOCKED.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; ACLs mínimas: hr.group_hr_user tiene solo lectura sobre zk.device.user para vincular empleados sin administrar checadores.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instalar hr_zk_adms (requiere hr y hr_attendance; licencia LGPL-3) y apuntar el servidor ADMS del reloj biométrico a /iclock/cdata.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Verificar el equipo en Asistencias › ZKTeco Biométrico › Checadores (estado En línea, zona horaria, IP permitida y antirrebote).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Encolar Descargar Usuarios (DATA QUERY USERINFO) y revisar los PIN en Usuarios en Reloj.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Vincular cada empleado desde Ajustes de RR. HH. › Usuario en Checador (el desplegable excluye asignados y nombres vacíos).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Supervisar marcajes en Checadas Biométricas y revisar jornadas en Panel de asistencias o Asistencias.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Panel</div><img src="screenshot_01.png" alt="Panel" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Asistencias</div><img src="screenshot_02.png" alt="Asistencias" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Checadas</div><img src="screenshot_03.png" alt="Checadas" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Checador</div><img src="screenshot_04.png" alt="Checador" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Empleado</div><img src="screenshot_05.png" alt="Empleado" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Usuarios</div><img src="screenshot_06.png" alt="Usuarios" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>hr_zk_adms</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.9</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">hr</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">hr_attendance</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/hr_zk_adms" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/hr_zk_adms</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

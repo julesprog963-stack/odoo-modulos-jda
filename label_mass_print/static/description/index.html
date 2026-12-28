@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Inventario y Compras</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Impresión Masiva de Etiquetas</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Menú dedicado en Inventario para seleccionar variantes (inline o desde el Catálogo) y generar etiquetas QWeb/ZPL con cantidades individuales.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Impresión Masiva de Etiquetas" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Agrega el menú Inventario › Productos › Impresión Masiva de Etiquetas (restringido a stock.group_stock_user) respaldado por el asistente transitorio label.mass.print y sus líneas label.mass.print.line. A diferencia del asistente estándar de Odoo —que aplica la misma cantidad a todos los productos— permite definir una cantidad entera independiente (&gt;= 1) por cada variante y acumula duplicados automáticamente.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Hereda product.catalog.mixin para ofrecer el botón Catálogo de productos con la vista Kanban estándar de Odoo, mostrando precios unitarios reales (según la lista de precios elegida o lst_price del producto) y controles + / - para ajustar copias en vivo. Rechaza cantidades fraccionarias desde el catálogo y valida que no existan productos archivados antes de imprimir.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Soporta los 7 formatos estándar de Odoo (dymo, 2x7xprice, 4x7xprice, 4x12, 4x12xprice, zpl y zplxprice) y habilita el campo HTML Contenido adicional en 2x7xprice. Para evitar sobrescribir cantidades, instancia un product.label.layout temporal únicamente para invocar _prepare_report_data(), sustituye data[&#x27;quantity_by_product&#x27;] con claves en cadena {str(product_id): cantidad} y dispara report_action() directamente sin llamar a layout.process().</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo product y stock). Si se elige un formato con lista de precios, asegúrate de tener activas las listas de precios en el usuario (product.group_product_pricelist). El campo Contenido adicional se muestra únicamente cuando el formato es 2x7xprice. Incluye 20 pruebas automatizadas con renderizado QWeb y ZPL (0 failed, 0 errors).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Menú dedicado Inventario › Productos › Impresión Masiva de Etiquetas para usuarios de Inventario (stock.group_stock_user).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Cantidades individuales enteras por variante (&gt;= 1) con acumulación automática de líneas repetidas.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botón Catálogo de productos (product.catalog.mixin) con precios de la lista seleccionada o precio de venta (lst_price).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Reutiliza los 7 formatos estándar QWeb y ZPL de Odoo (incluye Contenido adicional HTML en 2 × 7 con precio).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Validaciones en servidor y 20 pruebas automatizadas en tests/test_label_mass_print.py (0 failed, 0 errors).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala label_mass_print (solo depende de los módulos nativos product y stock).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre Inventario › Productos › Impresión Masiva de Etiquetas, elige el formato deseado (p. ej. 2 x 7 con precio) y, si aplica, la lista de precios y el Contenido adicional.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Agrega variantes desde la tabla editable o pulsando Catálogo de productos y define cuántas etiquetas deseas imprimir de cada una.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Pulsa Imprimir Etiquetas para generar el PDF QWeb o el archivo ZPL respetando las cantidades exactas por producto.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Asistente</div><img src="screenshot_01.png" alt="Asistente" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Catalogo</div><img src="screenshot_02.png" alt="Catalogo" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Etiquetas</div><img src="screenshot_03.png" alt="Etiquetas" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>label_mass_print</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">product</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">stock</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/label_mass_print" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/label_mass_print</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

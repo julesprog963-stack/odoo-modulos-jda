@@ -1,13 +1,55 @@
-<section style="max-width: 900px; margin: 0 auto; padding: 24px; font-family: Arial, sans-serif;">
-    <div style="text-align: center;">
-        <img src="icon.png" alt="POS Associated Product" style="width: 220px; max-width: 100%; height: auto; border-radius: 18px;"/>
-        <h1 style="margin: 18px 0 8px; font-size: 34px;">POS Associated Product</h1>
-        <p style="margin: 0; font-size: 18px; color: #4b5563;">
-            Asocia productos automaticamente en tu Punto de Venta.
-        </p>
-    </div>
-    <div style="margin-top: 28px; font-size: 16px; color: #111827; line-height: 1.6;">
-        <p>Este modulo permite definir un producto asociado en la ficha del producto principal.</p>
-        <p>En POS, al agregar el producto principal, se muestra un popup para confirmar cantidad e incluir el producto asociado en la misma operacion.</p>
-    </div>
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Productos Asociados en POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Vincula un producto físico complementario en la pestaña Ventas y abre un popup OWL en POS para confirmar cantidad e inclusión en el pedido.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Productos Asociados en POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende product.template (y expone campos relacionados en product.product) con x_has_associated_product («Tiene producto asociado») y x_associated_product_id («Producto asociado», con dominio (&#x27;type&#x27;, &#x27;!=&#x27;, &#x27;service&#x27;) y (&#x27;product_tmpl_id&#x27;, &#x27;!=&#x27;, id)). Limpia automáticamente el producto asociado al desmarcar la casilla tanto en onchange como en create/write, e impide en servidor vincular servicios o referenciar el mismo producto.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En backend hereda pos.session._loader_params_product_product para incluir ambos campos en el payload inicial del Punto de Venta. En frontend parchea PosStore.prototype.addProductToCurrentOrder (static/src/js/pos_associated_product.js): cuando el producto tiene un complemento asociado cargado en la sesión, abre el modal OWL AssociatedProductPopup («Configurar producto asociado»).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">El popup solicita la cantidad entera y ofrece la casilla «Incluir producto». Al confirmar inserta primero la cantidad del producto principal y, si se marcó incluir, añade el complemento como línea independiente con la misma cantidad; al cancelar no agrega ninguna línea.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo product y point_of_sale). El producto asociado debe estar disponible en POS para que aparezca el popup. Incluye 5 pruebas automatizadas (7 con subtests, 0 failed, 0 errors).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Grupo Producto asociado para POS en la pestaña Ventas (excluye servicios y autorreferencias).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Limpieza automática en onchange, create y write al desmarcar Tiene producto asociado, más validaciones @api.constrains en servidor.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Popup OWL Configurar producto asociado en caja POS (cantidad entera + casilla Incluir producto).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Inserta producto principal y complemento como líneas independientes; incluye 5 pruebas automatizadas en tests/test_pos_associated_product.py (0 failed, 0 errors).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_associated_product (solo depende de los módulos nativos product y point_of_sale).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Asegúrate de que el producto complementario no sea de tipo Servicio y tenga marcado Disponible en PdV (available_in_pos).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En la pestaña Ventas del producto principal, marca Tiene producto asociado y selecciona el complemento.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre o recarga (Ctrl+Shift+R) el POS, pulsa el producto, elige cantidad e inclusión en el popup y confirma.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Popup</div><img src="screenshot_01.png" alt="Popup" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Carrito</div><img src="screenshot_02.png" alt="Carrito" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Producto</div><img src="screenshot_03.png" alt="Producto" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_associated_product</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">product</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_associated_product" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_associated_product</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
 </section>

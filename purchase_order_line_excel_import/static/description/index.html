@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Inventario y Compras</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Importación de Líneas de Compra desde Excel</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Asistente en purchase.order para cargar líneas desde archivos .xlsx por código de barras con validación todo-o-nada y consolidación de cantidades.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Importación de Líneas de Compra desde Excel" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Agrega el botón Importar líneas desde Excel en la cabecera de purchase.order (visible para purchase.group_purchase_user cuando el pedido no está en estado done ni cancel). Abre el asistente modal purchase.order.import.wizard con instrucciones del formato esperado (columnas obligatorias barcode y quantity en .xlsx) y un resumen visual de resultados con tarjetas de métricas.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Valida de forma estricta todo el archivo antes de escribir: exige extensión .xlsx, rechaza encabezados faltantes, filas con código vacío o cantidades cero/negativas/no numéricas, códigos duplicados en Odoo y productos con purchase_ok = False. Si al menos un código de barras no existe, aplica una regla todo-o-nada: detiene la importación sin modificar ninguna línea y muestra la lista de códigos faltantes para darlos de alta y reimportar el mismo archivo sin duplicar cantidades.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Cuando todos los códigos son válidos, consolida filas repetidas dentro del mismo Excel (usando Decimal) y suma las cantidades a las líneas existentes del pedido sin borrar otras partidas. Detecta automáticamente integraciones opcionales: product_multiple_barcodes (product.barcode.multi) para códigos alternos y purchase_supplier_uom para convertir la cantidad a la UdM de la línea antes de sumarla.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Requiere la librería Python openpyxl en el entorno de Odoo (si no está instalada, el asistente muestra un UserError claro indicando cómo instalarla). La compatibilidad con product_multiple_barcodes (códigos alternos) y purchase_supplier_uom (conversión de UdM por proveedor) es opcional y automática. No incluye suite de pruebas automatizadas.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botón Importar líneas desde Excel y asistente modal con tabla de ejemplo y tarjetas de conteo (Líneas leídas, Encontrados, No encontrados).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Protección todo-o-nada: si falta un código de barras no importa ninguna línea y muestra los faltantes para reintentar sin duplicados.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Consolida códigos repetidos en el archivo y suma cantidades sobre líneas existentes del pedido usando precisión Decimal.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Validaciones en servidor: solo .xlsx, cantidad &gt; 0, códigos únicos y productos habilitados para compra (purchase_ok).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Integración opcional automática con product_multiple_barcodes y purchase_supplier_uom.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala openpyxl en el entorno Python de Odoo y luego instala purchase_order_line_excel_import (depende de purchase y product).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Prepara un archivo .xlsx con las columnas barcode (como texto para conservar ceros iniciales) y quantity (&gt; 0).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre una orden de compra editable y pulsa Importar líneas desde Excel en la barra superior.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Sube el archivo .xlsx y pulsa Importar; revisa si el resultado muestra Importación completada o la lista de códigos faltantes en Importación detenida.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Asistente</div><img src="screenshot_01.png" alt="Asistente" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Completado</div><img src="screenshot_02.png" alt="Completado" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Faltante</div><img src="screenshot_03.png" alt="Faltante" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Pedido</div><img src="screenshot_04.png" alt="Pedido" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>purchase_order_line_excel_import</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">purchase</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">product</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/purchase_order_line_excel_import" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/purchase_order_line_excel_import</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

@@ -1,27 +1,55 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>POS Multiple Barcodes Search</title>
-  </head>
-  <body>
-    <h1>POS Multiple Barcodes Search</h1>
-    <p>
-      Enables POS text search to find products by additional barcodes defined in
-      <strong>product_multiple_barcodes</strong>. No new screens or buttons.
-    </p>
-    <h2>Key Features</h2>
-    <ul>
-      <li>Search by any additional barcode in the POS search bar.</li>
-      <li>Works after reloads and in new sessions.</li>
-      <li>Lightweight payload: only barcode strings are sent to the POS.</li>
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Búsqueda por Múltiples Códigos de Barras en POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Búsqueda por Múltiples Códigos de Barras en POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Conecta el módulo externo product_multiple_barcodes (VentorTech, LGPL-3) con el Punto de Venta de Odoo 17 sin agregar pantallas, menús ni botones. En backend extiende pos.session._get_pos_ui_product_product ejecutando una sola consulta search_read sobre product.barcode.multi por cada carga de productos para adjuntar la lista plana pos_multi_barcodes (sin RPC adicionales por tecla).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">También extiende pos.session.find_product_by_barcode como respaldo de servidor: cuando el código principal no coincide, busca en product.barcode.multi filtrando únicamente productos con sale_ok = True y available_in_pos = True.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En frontend parchea PosDB.prototype (static/src/app/pos_multi_barcodes_search.js dentro de point_of_sale._assets_pos): inyecta los códigos adicionales en _product_search_string para la barra de búsqueda nativa, los registra en product_by_barcode al ejecutar add_products (para productos activos) y los limpia correctamente en remove_products.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Requiere el módulo externo product_multiple_barcodes (VentorTech, LGPL-3, no incluido en este repositorio). Tras instalar o actualizar, realiza una recarga forzada (Ctrl+Shift+R) en la caja POS para actualizar point_of_sale._assets_pos. No incluye suite de pruebas automatizadas.</p><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Dependencia externa requerida: product_multiple_barcodes (VentorTech).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Carga eficiente en pos.session._get_pos_ui_product_product: un solo search_read en product.barcode.multi (cero RPC por tecla).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Búsqueda de respaldo en servidor (find_product_by_barcode) limitada a productos vendibles y disponibles en POS.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Parche OWL/JS sobre PosDB: _product_search_string (búsqueda por texto), add_products (índice de escáner) y remove_products (limpieza).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Cero vistas o botones nuevos: se integra de forma transparente con el buscador y escáner estándar del POS.</li>
     </ul>
-    <h2>How to Test</h2>
-    <ol>
-      <li>Assign additional barcodes to a product.</li>
-      <li>Open a POS session and hard refresh.</li>
-      <li>Type the additional barcode in the search bar.</li>
-      <li>The product should appear in results.</li>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala primero la dependencia externa product_multiple_barcodes (VentorTech, LGPL-3) y después pos_multiple_barcodes_search.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En la ficha de cada producto (campo Additional Barcodes), captura los códigos de barras alternativos.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre o recarga con Ctrl+Shift+R una sesión del Punto de Venta para cargar pos_multi_barcodes en el índice PosDB.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Escribe o escanea cualquiera de los códigos alternativos en la barra del POS para localizar y agregar el producto al carrito.</li>
     </ol>
-  </body>
-</html>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Busqueda</div><img src="screenshot_01.png" alt="Busqueda" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Agregado</div><img src="screenshot_02.png" alt="Agregado" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Producto</div><img src="screenshot_03.png" alt="Producto" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_multiple_barcodes_search</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.1</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">product_multiple_barcodes</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_multiple_barcodes_search" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_multiple_barcodes_search</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

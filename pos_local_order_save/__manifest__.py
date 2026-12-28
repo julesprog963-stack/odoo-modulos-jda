@@ -28,4 +28,12 @@ en un borrador compartido únicamente al pulsar Enviar. El cobro se realiza en C
     },
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_local_order_save",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+    ],
 }

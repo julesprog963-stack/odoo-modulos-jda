@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Inventario y Compras</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Revisión Visual de Recepciones</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Agrega control visual de revisado, código de barras y filtros instantáneos en recepciones entrantes y órdenes de compra.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Revisión Visual de Recepciones" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende la pestaña Operaciones de recepciones entrantes (stock.picking con picking_type_code = &#x27;incoming&#x27;) añadiendo el campo de filtro Buscar código de barras (widget OWL stock_receipt_barcode_search), la columna persistente Revisado (reception_reviewed, copy=False) y la columna de solo lectura Código de barras (reception_product_barcode). La casilla Revisado es estrictamente visual: no modifica cantidades, reservas, movimientos ni el flujo de validación.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende también el formulario de órdenes de compra (purchase.order) con el filtro Buscar producto en esta orden (widget OWL purchase_receipt_product_search). Admite búsqueda multipalabra insensible a acentos y mayúsculas sobre nombre, descripción de línea, referencia interna, código de barras y códigos o nombres del proveedor en seller_ids (limitados al proveedor comercial de la orden, la variante y la compañía).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Ambos campos de búsqueda son transitorios (no se almacenan en base de datos ni ensucian la orden al guardar) y se integran de forma opcional con product_multiple_barcodes: si el campo barcode_ids existe en el producto, todos los códigos adicionales también se incluyen automáticamente en la búsqueda. No crea modelos nuevos, menús ni reglas de seguridad.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias obligatorias de terceros: la compatibilidad con product_multiple_barcodes se detecta dinámicamente si existe barcode_ids en el producto. Tras instalar o actualizar, recarga el navegador con Ctrl+Shift+R para actualizar los recursos OWL/JS. Incluye tests Python en tests/test_stock_receipt_review.py y tests/test_purchase_product_search.py (6 pruebas, 0 fallos).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Columna Revisado (checkbox persistente, copy=False) y columna Código de barras en recepciones entrantes (stock.picking).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Filtro instantáneo por código de barras en recepciones (stock_receipt_barcode_search) compatible con lector y coincidencias parciales.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Filtro instantáneo en órdenes de compra (purchase_receipt_product_search) multipalabra, sin distinción de acentos ni mayúsculas.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Soporte opcional automático para códigos adicionales si está instalado product_multiple_barcodes (barcode_ids).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Sin impacto en inventario, reservas ni validación; incluye 6 pruebas automatizadas (0 failed, 0 errors).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala stock_receipt_review (requiere únicamente los módulos nativos stock y purchase; product_multiple_barcodes es opcional).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre una orden de compra con varias partidas y escribe en Buscar producto en esta orden nombre, referencia, código de barras o clave de proveedor (p. ej. &quot;bujia&quot;).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre la recepción entrante vinculada (WH/IN/...), revisa las columnas Revisado y Código de barras y marca cada partida verificada físicamente.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Escanea o escribe un código parcial en Buscar código de barras para aislar la línea deseada; borra el texto para volver a ver todas las líneas.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Recepcion</div><img src="screenshot_01.png" alt="Recepcion" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Compra filtro</div><img src="screenshot_02.png" alt="Compra filtro" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Compra</div><img src="screenshot_03.png" alt="Compra" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Recepcion filtro</div><img src="screenshot_04.png" alt="Recepcion filtro" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>stock_receipt_review</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.3.1</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">stock</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">purchase</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/stock_receipt_review" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/stock_receipt_review</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

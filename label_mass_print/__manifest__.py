@@ -18,5 +18,12 @@
     ],
     'installable': True,
     'application': False,
-    'license': 'LGPL-3',
+    'license': "LGPL-3",
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/label_mass_print",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+    ],
 }

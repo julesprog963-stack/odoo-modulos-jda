@@ -20,4 +20,12 @@
     },
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/stock_receipt_review",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+    ],
 }

@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Ventas y Facturación</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Monto Mínimo para Lista de Precios</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Condiciona tarifas preferenciales en Punto de Venta a un monto mínimo base y valida el pedido también en servidor.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Monto Mínimo para Lista de Precios" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende product.pricelist con el grupo Compra minima POS (minimum_rule_active, minimum_rule_amount y minimum_rule_message con marcador %(amount)s). Cuando un cliente tiene asignada una tarifa especial en POS, el módulo evalúa el subtotal del carrito calculado con la tarifa pública base.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Mientras no se alcance el mínimo configurado, mantiene automáticamente la tarifa pública y muestra un aviso informativo bajo el resumen del pedido (OrderWidget) indicando el monto mínimo y cuánto falta para activar la tarifa especial. Al alcanzar o superar el umbral, aplica la tarifa preferencial y actualiza todos los precios en vivo.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Además del control visual en OWL/JS, valida los importes en servidor antes de sincronizar o cobrar mediante pos.order.check_pos_minimum_prices (invocado en _process_order y desde PaymentScreen._isOrderValid). Excluye devoluciones y vales de reembolso del subtotal mínimo, conserva el origen del precio en pos.order.line.price_type y guarda la tarifa solicitada en pos.order.minimum_candidate_id.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo point_of_sale y product). La validación check_pos_minimum_prices rechaza ventas si el cliente envía una tarifa distinta a la esperada o precios alterados.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Configuración directa en product.pricelist (Activar compra minima, Compra minima requerida y Mensaje informativo).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Aviso dinámico en POS debajo del total indicando el mínimo y el importe faltante.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Cambio automático entre tarifa pública y tarifa especial al agregar, quitar o ajustar cantidades.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Doble validación frontend OWL y backend (check_pos_minimum_prices) excluyendo devoluciones y vales de reembolso.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Incluye 3 pruebas automatizadas en tests/test_minimum_prices.py (umbral, canasta mixta, líneas manuales y devoluciones).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala minimum_pricelist_rule (solo requiere módulos nativos point_of_sale y product) y habilita listas de precios en la configuración del POS.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre la tarifa preferencial (p. ej. Mayoreo), activa Activar compra minima, indica Compra minima requerida (&gt; 0) y ajusta el Mensaje informativo usando %(amount)s.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Asigna esa tarifa al cliente e incluye tanto la tarifa pública como la tarifa especial en las listas disponibles del Punto de Venta.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En la caja POS selecciona al cliente y agrega productos por debajo del mínimo: verás que mantiene la tarifa pública y muestra cuánto falta.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Aumenta la cantidad hasta igualar o superar el mínimo base para confirmar que el aviso desaparece y la tarifa especial se aplica automáticamente.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Config</div><img src="screenshot_01.png" alt="Config" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Aplicado</div><img src="screenshot_02.png" alt="Aplicado" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Bloqueado</div><img src="screenshot_03.png" alt="Bloqueado" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>minimum_pricelist_rule</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.4</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">product</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/minimum_pricelist_rule" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/minimum_pricelist_rule</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

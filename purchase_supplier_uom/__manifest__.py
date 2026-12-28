@@ -4,7 +4,7 @@
     'summary': 'Vendor-specific purchase UoM per product',
     'category': 'Purchases',
     'author': "JDA SOLUTIONS",
-    'license': 'LGPL-3',
+    'license': "LGPL-3",
     'depends': ['purchase_stock'],
     'data': [
         'security/ir.model.access.csv',
@@ -15,4 +15,12 @@
     ],
     'installable': True,
     'application': False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/purchase_supplier_uom",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+    ],
 }

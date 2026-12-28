@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Guardado Local de Órdenes POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Estaciona órdenes pendientes en backend por PDV (pos.local.order) para que sobrevivan al cierre de sesión, impidiendo cobro o sincronización automática hasta que el cajero pulse explícitamente ↑ Enviar.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Guardado Local de Órdenes POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Añade los botones Salvar orden y Órdenes guardadas en la barra superior del POS (Navbar) respaldados por el modelo de backend pos.local.order (con aislamiento por compañía vía ir.rule y índice único (config_id, source_uid)). A diferencia de los borradores efímeros en navegador, las órdenes guardadas sobreviven al cierre de la sesión y al recargar la caja, y nunca aceptan pagos capturados antes del envío.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Intercepta _onReactiveOrderUpdated, sendDraftToServer y _save_to_server para que una orden local jamás se sincronice automáticamente con Caja Central: el permiso de sincronización (local_explicit_send) solo se concede durante una pulsación explícita de ↑ Enviar (pos_send_confirm_receipt). Además bloquea el cobro directo en el PDV de origen (Cobro en Caja Central) y usa bloqueo SELECT ... FOR UPDATE junto con local_draft_revision para evitar cobros de copias obsoletas o envíos duplicados.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En backend (Punto de venta › Órdenes locales, solo gerentes POS) ofrece vistas de lista, formulario y búsqueda de solo lectura con acción Cancelar para órdenes en estado Guardada. Un cron diario (ir_cron_purge_expired_pos_local_orders) purga únicamente los registros auxiliares en estado paid o cancelled con más de 30 días sin tocar pos.order nativo (ondelete=&#x27;set null&#x27;).</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Requiere pos_send_confirm_receipt (ambos dependen únicamente de point_of_sale, sin librerías de terceros). Incluye regla de compañía (ir.rule), cron diario de purga (30 días) y suite doble verificada: 7/7 pruebas Python (tests/test_pos_local_order.py, 0 fallos, 0 saltos) + 10/10 pruebas de regresión Node .mjs (local_order_save_regressions.test.mjs).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Persistencia real por PDV en pos.local.order (sobrevive al cierre de sesión, recargas y cambios de pestaña).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botones Salvar orden y Órdenes guardadas con buscador por folio/cliente; rechaza carritos vacíos o con pagos capturados.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Envío explícito obligatorio: bloquea sincronización automática y cobro en el PDV de origen hasta pulsar ↑ Enviar.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Control de concurrencia optimista (local_draft_revision) y SELECT ... FOR UPDATE para impedir reenvíos o cobros obsoletos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Idempotencia garantizada: UNIQUE(config_id, source_uid) y UNIQUE(local_saved_order_id) en pos.order.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Cron diario de retención de 30 días para estados terminales sin eliminar el historial nativo de pos.order.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_local_order_save junto con pos_send_confirm_receipt (y configura trusted_config_ids entre Mostrador Ventas y Caja Central).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En el POS arma el carrito (con o sin cliente), pulsa Salvar orden en la barra superior y confirma para estacionar el pedido en backend.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Para retomarlo, pulsa Órdenes guardadas, filtra por folio o cliente y haz clic en Cargar.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Cuando el cliente esté listo para pagar, usa ↑ Enviar (no Pago en el PDV de origen) para crear el borrador compartido y cobrarlo en Caja Central.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Popup</div><img src="screenshot_01.png" alt="Popup" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Backend</div><img src="screenshot_02.png" alt="Backend" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Bloqueo</div><img src="screenshot_03.png" alt="Bloqueo" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Botones</div><img src="screenshot_04.png" alt="Botones" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_local_order_save</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.6.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_send_confirm_receipt</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_local_order_save" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_local_order_save</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

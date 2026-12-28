@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Abonos y Préstamos en Cuenta de Cliente</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Abonos y Préstamos en Cuenta de Cliente" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Administra dos tipos de deuda sobre el modelo pos.customer.account: cargos de ventas POS (account_type=&#x27;pos&#x27;, ligados obligatoriamente a source_order_id y firma de conformidad vía pos_customer_signature) y préstamos personales o adelantos sin ticket de origen (account_type=&#x27;loan&#x27;, referencia automática PREST-00001 y cuota sugerida agreed_installment_amount).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Cada abono registrado en pos.customer.account.payment cumple el SQL constraint payment_origin con tres orígenes mutuamente excluyentes: pago de caja POS (pos_payment_id), aplicación de saldo a favor por devolución (refund_credit_id + refund_request_key) o abono externo/nómina (manual_reference + manual_method_label). Además, report.pos.order excluye las líneas de servicio técnico (is_customer_account_payment_line) para no inflar las métricas de ventas.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En la caja POS integra dos pantallas OWL: Abonos pendientes (CustomerAccountScreen, con búsqueda, filtro Ver historial y consulta de firma) y Abonar a saldo pendiente (RefundCreditScreen, más botón Saldos a favor en barra superior y comprobante RefundCreditReceipt). Toda operación bloquea registros con SELECT FOR UPDATE y pg_advisory_xact_lock para evitar sobreabonos o duplicados.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Acoplamiento obligatorio: siempre que se actualice pos_abonos_cuenta_cliente debe actualizarse en conjunto con pos_origin_cashier (nunca de forma aislada). Requiere point_of_sale, pos_vales_de_devolucion, pos_customer_signature y pos_origin_cashier (licencia LGPL-3, sin terceros). Pruebas: 5/5 Node .mjs (refund_order_cleanup.test.mjs) y 22/24 Python (11/12 en TestPosCustomerAccount por pos_reference vacío en fixture de prueba; 11/12 en TestRefundCredit en clon limpio por fixture de método de entrega de remanente).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Doble tipo de saldo: ventas a cuenta POS (con firma obligatoria de pos_customer_signature) y préstamos (PREST-xxxxx) con abono acordado editable.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Trazabilidad estricta mediante CHECK payment_origin: exactamente un origen por abono (POS, saldo a favor por devolución o nómina/externo).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Saldos a favor por devolución (pos.customer.refund.credit) con bloqueo FOR UPDATE, validación contra el ticket original y entrega controlada del remanente.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Exclusión automática de líneas de abono en report.pos.order y restricción multiempresa en los tres modelos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Un solo método de pago marcado como is_customer_account_method por compañía y acoplamiento directo con pos_origin_cashier y hr_pago_horas.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instalar o actualizar pos_abonos_cuenta_cliente siempre junto con pos_origin_cashier (-u pos_abonos_cuenta_cliente,pos_origin_cashier).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Configurar un único método de pago tipo pay_later marcado como cuenta de cliente y activar Abonos de cuenta de cliente en Punto de venta › Configuración › Ajustes.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Consultar o crear préstamos en Punto de venta › Saldos de cuenta de cliente (solo gerentes de POS tienen escritura; usuarios POS leen).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En caja POS abrir Abonos pendientes para cobrar abonos parciales/totales o revisar historial y firma; usar Abonar a saldo pendiente / Saldos a favor en devoluciones.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Auditar saldos a favor pendientes y aplicaciones sin efectivo en Punto de venta › Saldos a favor por devolución.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Pos</div><img src="screenshot_01.png" alt="Pos" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Ajustes</div><img src="screenshot_02.png" alt="Ajustes" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Cuenta</div><img src="screenshot_03.png" alt="Cuenta" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Lista</div><img src="screenshot_04.png" alt="Lista" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Saldos favor</div><img src="screenshot_05.png" alt="Saldos favor" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_abonos_cuenta_cliente</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.12</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_vales_de_devolucion</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_customer_signature</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_origin_cashier</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_abonos_cuenta_cliente" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_abonos_cuenta_cliente</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

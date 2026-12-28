@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Firma de Cliente en POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Captura digital de firma de conformidad en canvas táctil/mouse al cobrar con métodos pay_later o «Cuenta de cliente», propagándola al ticket POS, la orden backend, la factura y su PDF.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Firma de Cliente en POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Intercepta automáticamente PaymentScreen._isOrderValid() cuando alguna línea de pago corresponde a un método de tipo pay_later (sin diario asignado) o cuyo nombre contiene «cuenta de cliente» —no requiere casillas de activación manual—. Si la orden aún no tiene firma, abre el modal CustomerSignaturePopup con campo de nombre precargado del cliente y un lienzo HTML5 (&lt;canvas&gt; sensible a devicePixelRatio, soporte mouse y táctil, trazo #111827 de 3 px).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">El botón Insertar firma permanece deshabilitado hasta trazar al menos una línea, y el modal incluye Reintentar (limpiar) y Cancelar. Si el cajero cancela sin firmar, la validación se bloquea con el aviso Firma requerida. Al retirar el método de crédito de la orden, la firma temporal se limpia automáticamente.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Al confirmar, almacena la imagen PNG (pos_customer_signature, máx. 1024×512), la fecha (pos_customer_signature_date) y el nombre de firmante (pos_customer_signature_name) en pos.order (nueva pestaña Firma), los imprime en el recibo del POS y los copia vía _prepare_invoice_vals() a la factura account.move (visible en las pestañas Líneas de factura y Otra información, así como en el PDF account.report_invoice_document).</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo point_of_sale y account). No añade casillas de configuración en el método de pago: el disparador evalúa type === &#x27;pay_later&#x27; o coincidencia con &#x27;cuenta de cliente&#x27; en el nombre. Este addon no incluye suite de pruebas automatizadas.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Activación automática en cualquier pago de tipo pay_later o que incluya «cuenta de cliente» en el nombre (cero configuración extra).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Pad de firma HTML5 &lt;canvas&gt; de alta resolución (mouse y pantalla táctil) con nombre de firmante precargado y botón Reintentar.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Bloqueo estricto de validación si se cancela sin firmar; limpieza automática si se retira el método de crédito.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Impresión directa de la firma y nombre de firmante en el ticket del Punto de Venta (OrderReceipt).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Persistencia en pos.order (pestaña Firma) y copia automática hacia account.move y el reporte PDF de factura.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Campos en solo lectura en backend para preservar la evidencia de conformidad.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_customer_signature (depende de point_of_sale y account) y recarga la sesión POS.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En el POS selecciona el cliente, agrega los productos, elige un método de tipo pay_later (ej. Cuenta de cliente) y pulsa Validar.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Solicita al cliente confirmar su nombre, firmar sobre el recuadro punteado y presionar Insertar firma para completar el cobro.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Consulta la evidencia en el ticket impreso, en la pestaña Firma de la orden POS y en la factura vinculada (y su PDF).</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Pad</div><img src="screenshot_01.png" alt="Pad" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Factura</div><img src="screenshot_02.png" alt="Factura" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Orden</div><img src="screenshot_03.png" alt="Orden" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Ticket</div><img src="screenshot_04.png" alt="Ticket" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_customer_signature</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.1</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">account</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_customer_signature" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_customer_signature</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

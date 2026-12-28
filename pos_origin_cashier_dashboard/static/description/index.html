@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Dashboard de Productividad POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Tablero OWL de ventas, tickets y productividad por vendedor de origen en Punto de Venta, con horas declaradas opcionales, estimación automática por bloques de actividad POS y deducción de devoluciones al vendedor original.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Dashboard de Productividad POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Explota la atribución registrada por pos_origin_cashier mediante la acción cliente OWL pos_origin_cashier_dashboard.Dashboard (Punto de venta › Reportes › Rendimiento de ventas). Incluye filtros persistidos en sessionStorage (Desde, Hasta, Sucursal, Vendedor y Restablecer), 6 tarjetas KPI con variación porcentual respecto al periodo anterior equivalente, aviso para órdenes sin vendedor asignado y acceso rápido al registro de horas.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Para medir la productividad (Venta neta/hora y Clientes atendidos/hora) prioriza las horas declaradas en pos.cashier.daily.hours (0–24 h, único por empleado, sucursal y fecha). Cuando un vendedor no tiene horas capturadas en un día, estima el tiempo activo a partir de bloques de ventas reales: agrupa ventas con pausas de hasta 30 min (ACTIVITY_GAP_MINUTES=30), agrega 5 min antes (LEAD=5) y 10 min después (TRAIL=10), y aplica un piso mínimo de 15 min por bloque (MIN_BLOCK=15), etiquetando el cálculo como Horas declaradas, Actividad POS por intervalos o mixto.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Las devoluciones se rastrean desde la línea original (refunded_orderline_id.order_id.origin_cashier_id) y se descuentan siempre al vendedor original —nunca al cajero que procesó el reembolso—, además de excluirse del conteo de clientes atendidos. Al hacer clic en un vendedor del ranking (top 8), se abre el desglose de órdenes en pos.order.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (requiere point_of_sale, pos_hr y pos_origin_cashier). El tablero está disponible para usuarios POS (group_pos_user) y la captura/edición de Horas declaradas para administradores POS (group_pos_manager). Incluye suite tests/test_dashboard.py con 6/6 pruebas aprobadas (8 con subpruebas).</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; 6 KPIs con comparativa automática vs. periodo anterior: Ventas brutas, Ventas netas, Dinero cobrado, Tickets, Venta neta/hora y Clientes atendidos/hora.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Gráfica SVG interactiva de Ventas netas por hora (00–23 h) y ranking de Vendedores (top 8) con drill-down a pos.order.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Modelo pos.cashier.daily.hours con vistas lista editable (float_time y suma), formulario, búsqueda y tabla dinámica (pivot) restringido a group_pos_manager.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Respaldo automático por intervalos de actividad POS (pausa máx. 30 min, +5 min antes, +10 min después, mínimo 15 min por bloque).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Devoluciones descontadas al vendedor de origen sin inflar el conteo de clientes atendidos.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Filtros persistidos por sesión y regla multi-compañía ir.rule sobre horas declaradas.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_origin_cashier_dashboard (depende de point_of_sale, pos_hr y pos_origin_cashier).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre Punto de venta › Reportes › Rendimiento de ventas para consultar KPIs, gráfica horaria, ranking y tablas de productividad y devoluciones.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Opcionalmente captura turnos reales desde el botón Capturar horas o en Reportes › Horas declaradas (requiere Administrador de Punto de Venta).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Haz clic en un vendedor del ranking o en los filtros de fecha/sucursal para auditar periodos y órdenes específicas.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Tablero</div><img src="screenshot_01.png" alt="Tablero" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Horas</div><img src="screenshot_02.png" alt="Horas" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Tablas</div><img src="screenshot_03.png" alt="Tablas" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_origin_cashier_dashboard</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.0</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_hr</code>, <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">pos_origin_cashier</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_origin_cashier_dashboard" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_origin_cashier_dashboard</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Sincronización Delta de Productos POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Botón Sincronizar en la barra superior del POS y refresco automático al abrir la caja para actualizar productos nuevos, editados o archivados y reglas de listas de precios sin recargar la sesión.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Sincronización Delta de Productos POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Agrega el botón Sincronizar (imagen sincronizar_2_0.png con animación de pulso mientras carga) en .pos-topheader .status-buttons y además ejecuta syncBackendProducts() automáticamente en after_load_server_data() para que las sesiones que permanecen abiertas varios días arranquen siempre con listas de precios vigentes.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">En backend, pos.session.get_pos_product_delta(last_sync, known_product_ids) consulta únicamente los productos cuyo write_date (en product.product o product.template) cambió entre el cursor guardado en localStorage (pos_product_delta_sync.last_sync.&lt;configId&gt;) y la hora del servidor. También detecta productos removidos o archivados (active_test=False → removed_product_ids), carga combos faltantes y añade códigos múltiples si product.barcode.multi está instalado.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Cada llamada devuelve además el snapshot completo de listas de precios (_get_pos_pricelist_snapshot). El cliente compara su huella digital (pricelistFingerprint, incluyendo brand_id, minimum_rule_active y minimum_rule_amount) para detectar cambios en reglas globales, de categoría, marca o producto, reconstruir applicablePricelistItems y refrescar órdenes abiertas sin perder el carrito ni recargar el navegador.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros, sin vistas backend ni archivos de datos (data: []). Compatible de forma opcional con product_multiple_barcodes, product_pricelist_brand_rule y minimum_pricelist_rule. Verificado con 2/2 pruebas automatizadas (tests/test_product_delta_sync.py: 0 fallos, 0 errores) y prueba real en vivo en POS sin recargar.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Botón Sincronizar en la barra superior del POS (sincronizar_2_0.png) con bloqueo contra doble clic y animación de carga.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Sincronización automática al abrir la sesión (after_load_server_data) sin bloquear el arranque si falla la red.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Consulta delta real por write_date (product.product y product.template) con cursor persistente en localStorage por caja.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Detecta altas, cambios de precio/nombre, archivados (removed_product_ids) y reglas de listas de precios en caliente.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Preserva los precios de las líneas ya capturadas en el carrito actual salvo que cambie la lista de precios (refreshMinimumPrices).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Compatible automáticamente con product_multiple_barcodes (product.barcode.multi) y combos POS.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_product_delta_sync (depende únicamente de point_of_sale) y recarga el Punto de Venta.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Al abrir la sesión se ejecuta una sincronización automática inicial para asegurar reglas de precios vigentes.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Tras crear productos, cambiar precios, archivar artículos o editar listas en backend, pulsa el botón Sincronizar en la barra superior.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Revisa la notificación de resumen («X productos actualizados, Y removidos, Z reglas de precio» o «No hay cambios de productos»).</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Actualizado</div><img src="screenshot_01.png" alt="Actualizado" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Boton</div><img src="screenshot_02.png" alt="Boton" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Sin cambios</div><img src="screenshot_03.png" alt="Sin cambios" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_product_delta_sync</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.1.2</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_product_delta_sync" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_product_delta_sync</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

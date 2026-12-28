@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Inventario y Compras</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Precio al Público en Recepciones</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Muestra la columna informativa y de solo lectura Precio al público (lst_price) en recepciones entrantes, incluso sin orden de compra.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Precio al Público en Recepciones" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Extiende stock.move con el campo calculado de solo lectura receipt_public_price (etiquetado «Precio al público»), más los campos auxiliares receipt_public_currency_id y receipt_has_public_price, restringidos a usuarios de Inventario (stock.group_stock_user). Toma el precio de venta del producto (lst_price, incluidos extras de variante) en la moneda del producto y lo convierte a la unidad de medida del movimiento mediante product.uom_id._compute_price.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Hereda stock.view_picking_form para insertar la columna Precio al público (widget monetary, optional=&quot;show&quot;, readonly=&quot;1&quot;) justo después de Producto en la pestaña Operaciones. Solo se muestra en recepciones entrantes (picking_type_code == &#x27;incoming&#x27;) y cuando el producto no tiene compañía o pertenece a la misma compañía del movimiento; permanece oculta en entregas y transferencias internas.</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Funciona tanto en recepciones generadas desde órdenes de compra como en recepciones manuales sin documento origen. No aplica listas de precios de clientes ni de POS, descuentos ni ajustes de impuestos, y no modifica precios, cantidades, valoración ni órdenes de compra. Desde la versión 17.0.1.0.1 sustituye la columna previa de precio de compra conservando el nombre técnico stock_receipt_purchase_price.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Conserva el nombre técnico stock_receipt_purchase_price (y el ID de vista stock_picking_form_purchase_price) para actualizar desde versiones anteriores que mostraban precio de compra. Al actualizar a 17.0.1.0.1 la columna pasa a mostrar Precio al público (lst_price). Solo visible para el grupo stock.group_stock_user. No contiene pruebas automatizadas.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Columna Precio al público (readonly, optional=&quot;show&quot;) tras Producto en recepciones entrantes (stock.picking).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Usa lst_price con extras de variante en la moneda del producto (sin listas de precios, descuentos ni impuestos).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Convierte automáticamente el precio desde la UdM del producto hacia la UdM del movimiento (p. ej. Unidades → Docenas).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Opera también en recepciones manuales sin orden de compra y valida compatibilidad de compañía.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Oculta automáticamente en salidas y transferencias internas (column_invisible cuando picking_type_code != &#x27;incoming&#x27;).</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala o actualiza stock_receipt_purchase_price (depende únicamente de purchase_stock).</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre una recepción entrante (WH/IN/...) vinculada a una orden de compra para consultar Precio al público en cada línea.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Crea o abre una recepción manual sin documento origen y cambia la unidad del movimiento (p. ej. a Docenas) para confirmar la conversión automática.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Abre una orden de entrega (WH/OUT/...) para verificar que la columna permanece oculta fuera de recepciones entrantes.</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Recepcion</div><img src="screenshot_01.png" alt="Recepcion" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Entrega</div><img src="screenshot_02.png" alt="Entrega" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Manual</div><img src="screenshot_03.png" alt="Manual" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>stock_receipt_purchase_price</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.0.1</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">purchase_stock</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/stock_receipt_purchase_price" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/stock_receipt_purchase_price</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

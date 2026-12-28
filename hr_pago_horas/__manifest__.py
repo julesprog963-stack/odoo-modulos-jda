@@ -42,4 +42,14 @@
     },
     "installable": True,
     "application": True,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/hr_pago_horas",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+        "static/description/screenshot_04.png",
+        "static/description/screenshot_05.png",
+        "static/description/screenshot_06.png",
+    ],
 }

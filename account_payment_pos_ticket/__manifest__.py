@@ -26,4 +26,11 @@ reimprimir el ticket desde el formulario del pago.
     "installable": True,
     "application": False,
     "auto_install": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/account_payment_pos_ticket",
+    "images": [
+        "static/description/banner.png",
+        "static/description/screenshot_01.png",
+        "static/description/screenshot_02.png",
+        "static/description/screenshot_03.png",
+    ],
 }

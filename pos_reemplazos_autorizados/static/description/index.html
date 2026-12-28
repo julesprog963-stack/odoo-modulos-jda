@@ -1,0 +1,55 @@
+<section style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Odoo 17.0</span>
+    <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">LGPL-3 &middot; Gratis</span>
+    <span style="display:inline-block;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 4px 8px;">Punto de Venta</span>
+    <h1 style="margin:8px 0 8px;font-size:32px;line-height:1.2;color:#0f172a;">Reemplazos Autorizados POS</h1>
+    <p style="margin:0 auto;max-width:760px;font-size:16px;color:#475569;line-height:1.55;">Entrega controlada de productos de reemplazo a $0.00 (sin requerir ticket original) con autorización por PIN hasheado con scrypt, vencimiento de 30 min, compatible con Caja Central y bitácora auditable.</p>
+  </div>
+
+  <div style="margin:0 0 28px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+    <img src="banner.png" alt="Reemplazos Autorizados POS" style="width:100%;max-width:100%;height:auto;display:block;"/>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Descripci&oacute;n general</h2>
+    <p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Agrega en POS el botón Reemplazo (modal Autorizar reemplazo) para entregar mercancía de reposición a precio $0.00 sin depender de un ticket previo. Solicita producto de reemplazo, cantidad (&gt; 0), nombre de cliente (opcional), motivo (opcional) y PIN de 4 a 8 dígitos de un administrador de Punto de Venta (point_of_sale.group_pos_manager). El icono de ojo (👁) para revelar los dígitos del PIN exige además la contraseña real de un administrador de sistema (base.group_system).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Los PINes se almacenan en pos.replacement.pin únicamente como hash scrypt (n=2^14, r=8, p=1, sal aleatoria de 16 bytes) y se comparan con hmac.compare_digest. Al crear un registro nuevo se genera un hash temporal aleatorio no revelado para impedir autorizaciones hasta configurar el PIN definitivo mediante el asistente Definir / cambiar PIN (pos.replacement.pin.wizard).</p><p style="margin:0 0 12px;color:#334155;font-size:15px;line-height:1.65;">Cada autorización aprobada crea un folio secuencial en pos.replacement.authorization (ej. REPL/2026/00003) en estado Pendiente de cobro con vencimiento de 30 minutos (liberado por cron si se abandona). Al confirmar el pago —ya sea en la misma caja o enviado como borrador a Caja Central—, confirm_from_pos_order bloquea la fila (SELECT ... FOR UPDATE), valida producto, cantidad exacta, operation_uid y precio $0.00, pasa el estado a Confirmado e imprime el bloque REEMPLAZO AUTORIZADO en el ticket.</p>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:14px 18px;margin:24px 0;"><strong style="color:#92400e;font-size:14px;display:block;margin-bottom:4px;">Notas de despliegue y dependencias</strong><p style="margin:4px 0 0;color:#78350f;font-size:13.5px;line-height:1.55;">Sin dependencias de terceros (solo point_of_sale). Incluye reglas de compañía (ir.rule), secuencia ir.sequence y cron de expiración de pendientes (30 min). Verificado con 6/6 pruebas automatizadas (tests/test_pos_replacement.py: 0 fallos, 0 errores; 10 con subpruebas), incluyendo flujo de borrador hacia Caja Central.</p></div>
+
+  <div style="margin:0 0 24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;">
+    <h2 style="font-size:19px;color:#0f172a;margin:0 0 12px;">Caracter&iacute;sticas principales</h2>
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; PIN de 4–8 dígitos exclusivo para gerentes POS, guardado con hash scrypt + sal aleatoria y comparación constante (hmac.compare_digest).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Revelado temporal del PIN en POS protegido con contraseña real de un administrador del sistema (base.group_system).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Folio secuencial pos.replacement.authorization (REPL/…) con vencimiento automático de 30 min y cron de liberación.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Validación estricta en servidor al cobrar: producto exacto, cantidad exacta, operation_uid coincidente y precio estrictamente $0.00.</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Compatible con flujo compartido de borrador → cobro en Caja Central y reglas multi-compañía (ir.rule).</li><li style="margin:0 0 8px;color:#1e293b;font-size:14.5px;line-height:1.55;">&#10003;&nbsp; Ticket impreso con folio/autorizador en la línea y bloque pie REEMPLAZO AUTORIZADO, más bitácora auditable de solo lectura.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Configuraci&oacute;n y uso r&aacute;pido</h2>
+    <ol style="padding-left:20px;margin:0;">
+      <li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Instala pos_reemplazos_autorizados (solo depende de point_of_sale) y ve a Punto de venta › Reemplazos › Gestión de PINes.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Crea un registro para el administrador POS (group_pos_manager) y pulsa Definir / cambiar PIN para asignar de 4 a 8 dígitos.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">En el POS pulsa Reemplazo, selecciona el producto, captura cantidad, cliente/motivo (opcionales) y solicita el PIN del administrador para pulsar Autorizar y preparar.</li><li style="margin:0 0 8px;color:#334155;font-size:14.5px;line-height:1.55;">Valida el cobro a $ 0.00 y audita la operación en Punto de venta › Reemplazos › Bitácora de reemplazos (estado Confirmado).</li>
+    </ol>
+  </div>
+
+  <div style="margin:0 0 28px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 14px;">Capturas reales en Odoo 17</h2>
+    <div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Modal</div><img src="screenshot_01.png" alt="Modal" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Bitacora</div><img src="screenshot_02.png" alt="Bitacora" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Pines</div><img src="screenshot_03.png" alt="Pines" style="width:100%;max-width:100%;height:auto;display:block;"/></div><div style="margin:0 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;"><div style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13.5px;color:#0f172a;">Ticket</div><img src="screenshot_04.png" alt="Ticket" style="width:100%;max-width:100%;height:auto;display:block;"/></div>
+  </div>
+
+  <div style="margin:0 0 24px;">
+    <h2 style="font-size:20px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:0 0 12px;">Ficha t&eacute;cnica</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;width:30%;color:#334155;">Nombre t&eacute;cnico</td><td style="padding:8px 10px;"><code>pos_reemplazos_autorizados</code></td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Versi&oacute;n</td><td style="padding:8px 10px;">17.0.1.4.2</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Autor</td><td style="padding:8px 10px;">JDA SOLUTIONS</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Licencia y precio</td><td style="padding:8px 10px;">LGPL-3 &middot; Gratis</td></tr>
+      <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px 10px;font-weight:700;color:#334155;">Dependencias</td><td style="padding:8px 10px;"><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;">point_of_sale</code></td></tr>
+      <tr><td style="padding:8px 10px;font-weight:700;color:#334155;">Manual interactivo</td><td style="padding:8px 10px;"><a href="https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_reemplazos_autorizados" style="color:#0284c7;text-decoration:none;">https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_reemplazos_autorizados</a></td></tr>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#64748b;font-size:13px;margin:20px 0 0;">
+    Desarrollado y mantenido por <strong>JDA SOLUTIONS</strong> para Odoo 17 Community.
+  </p>
+</section>

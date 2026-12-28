@@ -6,9 +6,7 @@
     "category": "Sales/Point of Sale",
     "author": "JDA SOLUTIONS",
     "maintainer": "JDA SOLUTIONS",
-    "license": "OPL-1",
-    "price": 12.00,
-    "currency": "USD",
+    "license": "LGPL-3",
     "depends": ["point_of_sale"],
     "data": [
         "security/security.xml",
@@ -33,4 +31,5 @@
     "images": ["static/description/main_screenshot.png"],
     "installable": True,
     "application": False,
+    "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/pos_vales_de_devolucion",
 }
