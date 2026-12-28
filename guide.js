@@ -1077,6 +1077,44 @@ const bridgeGuides = {
       ["Un empleado checó en un día que tenía vacaciones aprobadas", "El módulo concilia automáticamente (_reconcile_worked_vacation_day): rechaza o divide la solicitud y devuelve el día (o medio día si hubo traslape real) al saldo."],
       ["Error al actualizar pos_abonos_cuenta_cliente junto con nómina", "Actualiza siempre pos_abonos_cuenta_cliente junto con pos_origin_cashier en el mismo comando (-u pos_abonos_cuenta_cliente,pos_origin_cashier)."]
     ]
+  },
+  website_mp4_media: {
+    scope: "Añade subida y reutilización directa de videos MP4 locales dentro del diálogo nativo de medios de Odoo 17 Website, tanto para bloques de contenido como para fondos de sección en silencio y en bucle.",
+    labTitle: "Entorno de prueba · Odoo 17 · 4 pruebas QUnit + capturas reales",
+    lab: "Instalación limpia de Odoo 17 con website, web_editor y website_mp4_media 17.0.1.0.0. Capturas obtenidas subiendo jda-website-showcase.mp4 (987 kB, H.264/AAC) desde la pestaña Videos del MediaDialog en modo edición, tanto como video de contenido (desktop y móvil 390×844) como en fondo de sección.",
+    labExtra: "Suite QUnit static/tests/local_video_tests.js (4 pruebas): validación estricta MP4, construcción de URL marcada (/web/content/<id>#website_local_video), inclusión de access_token para adjuntos privados y creación del wrapper HTML5 <video> con opciones booleanas.",
+    relatedTitle: "Categorías relacionadas",
+    related: [
+      ["community_iot_box", "IoT Box Community"],
+      ["sale_report_compact", "Reportes compactos de Ventas"]
+    ],
+    steps: [
+      ["Biblioteca vacía", "website_mp4_media-vacia", "Pestaña Videos extendida en MediaDialog",
+       "Al abrir Select a media › Videos aparecen dos modos: Upload MP4 (local) y External URL (YouTube/Vimeo). El panel izquierdo ofrece el botón Upload video para subir MP4 codificado en H.264 y el derecho muestra la vista previa y los 4 interruptores (Autoplay, Loop, Muted y Show controls).",
+       "Sin archivos previos se muestra el estado vacío 'No MP4 videos yet' y el botón Add permanece deshabilitado hasta elegir un video."],
+      ["Video subido", "website_mp4_media-subida", "Adjunto guardado y reutilizable en Odoo",
+       "Tras subir jda-website-showcase.mp4 (987 kB), Odoo confirma 'File has been uploaded', añade la miniatura en Your MP4 videos y carga automáticamente la vista previa con duración y controles HTML5.",
+       "Los adjuntos se guardan en ir.attachment (públicos o del registro actual, con access_token automático cuando no son públicos)."],
+      ["Diálogo fondo", "website_mp4_media-fondo-dialog", "Selector de MP4 para fondos de sección",
+       "Al elegir un video desde la opción Background › Video del editor, el mismo diálogo abre en modo fondo: oculta los 4 interruptores individuales y muestra el aviso 'Background videos play automatically, muted and in a loop.'",
+       "Se garantiza compatibilidad con políticas de reproducción automática de navegadores modernos."],
+      ["Fondo activo", "website_mp4_media-fondo", "Reproducción en silencio y bucle detrás del contenido",
+       "Al confirmar con Add, backgroundVideo inserta un elemento <video class='o_bg_video_iframe o_website_local_bg_video'> con autoplay, loop, muted, playsinline y sin controles, ajustándose al 100 % del contenedor detrás de 'Catchy Headline'.",
+       "En modo edición el selector we-videopicker recupera correctamente el atributo src local al reabrir."],
+      ["Vista escritorio", "website_mp4_media-desktop", "Video MP4 insertado como contenido",
+       "Como bloque de contenido, mediaVideo conserva la proporción responsiva (.media_iframe_video_size) y aplica las banderas elegidas en el diálogo (autoplay, loop, muted y controls) usando preload='metadata'.",
+       "El marcado data-website-local-video='1' evita interferir con videos externos de YouTube o Vimeo."],
+      ["Vista móvil", "website_mp4_media-mobile", "Reproducción HTML5 responsiva en 390×844",
+       "En pantallas móviles el atributo playsInline = true permite reproducir el video dentro de la página sin forzar pantalla completa en iOS/Safari, manteniendo visibles los controles y la barra de progreso dentro del ancho del contenedor.",
+       "La marca temporal, el botón de silencio y pantalla completa permanecen accesibles sin desbordar el layout."]
+    ],
+    help: [
+      ["El video sube pero no se ve imagen (solo audio o pantalla negra)", "Recodifica el archivo en contenedor MP4 con video H.264 (avc1) y audio AAC para compatibilidad universal en navegadores."],
+      ["Autoplay no inicia al visitar la página", "Los navegadores bloquean autoplay con sonido. Al marcar Autoplay en el diálogo el módulo activa Muted automáticamente; verifica que Muted siga activo."],
+      ["¿Funciona en Odoo 18 o Odoo 19?", "Esta versión (17.0.1.0.0) apunta solo a Odoo 17.0 porque extiende @web_editor/components/media_dialog/*, options.registry.BackgroundVideo y publicWidget.registry.mediaVideo/backgroundVideo."],
+      ["¿Qué ocurre con videos de YouTube o Vimeo existentes?", "El módulo solo intercepta URLs con la marca #website_local_video o data-website-local-video='1'; cualquier video externo delega en this._super(...arguments)."],
+      ["Un archivo no se acepta al subir", "Solo se permiten archivos con MIME video/mp4 o extensión .mp4 cuando el navegador no envía tipo MIME."]
+    ]
   }
 };
 
@@ -1257,7 +1295,13 @@ const guideTargets = {
   "hr_pago_horas-panes-corte":[0.5,72,99,27],
   "hr_pago_horas-vacaciones":[0.5,71,99,28],
   "hr_pago_horas-aguinaldo":[0.5,75,99,24],
-  "hr_pago_horas-ticket":[15,13,70,83]
+  "hr_pago_horas-ticket":[15,13,70,83],
+  "website_mp4_media-vacia":[18.4,21.5,36.3,8.0],
+  "website_mp4_media-subida":[18.3,31.1,11.6,15.2],
+  "website_mp4_media-fondo-dialog":[56.9,51.3,23.8,5.2],
+  "website_mp4_media-fondo":[13.0,30.8,74.0,69.0],
+  "website_mp4_media-desktop":[13.0,30.8,74.0,68.5],
+  "website_mp4_media-mobile":[38.5,28.3,22.8,24.5]
 };
 
 function installGuide(mod, release, esc) {

@@ -46,7 +46,17 @@ CATEGORIES = [
         "name": "IoT e Impresión",
         "description": "Gestión de IoT Boxes para Odoo Community y puentes de impresión para POS y Ventas.",
     },
+    {
+        "id": "web",
+        "name": "Sitio Web",
+        "description": "Multimedia, videos MP4 locales y mejoras visuales para el editor de Odoo Website.",
+    },
 ]
+
+# Módulos cuyo código fuente vive fuera de ADDONS_ROOT
+MODULE_ROOT_OVERRIDES: dict[str, pathlib.Path] = {
+    "website_mp4_media": pathlib.Path("/home/itadmin/Escritorio/odoo-website-mp4-media"),
+}
 
 # Dependencias externas de terceros (no incluidas en este repositorio)
 EXTERNAL_DEPENDS: dict[str, dict[str, str]] = {
@@ -73,7 +83,7 @@ EXTERNAL_DEPENDS: dict[str, dict[str, str]] = {
     },
 }
 
-# 35 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
+# 36 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
 MODULE_PLAN: list[tuple[str, str, bool]] = [
     # RR. HH. y Nómina (2)
     ("hr_pago_horas", "rrhh", True),
@@ -115,6 +125,8 @@ MODULE_PLAN: list[tuple[str, str, bool]] = [
     ("community_iot_box", "iot", True),
     ("pos_community_iot", "iot", False),
     ("sale_community_iot_bridge", "iot", False),
+    # Sitio Web (1)
+    ("website_mp4_media", "web", False),
 ]
 
 # Contenido editorial curado y neutralizado en español
@@ -1313,6 +1325,42 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Abre una cotización guardada, pulsa Imprimir cotización PDF y revisa la notificación y los trabajos en IoT Jobs."
         ]
     },
+    "website_mp4_media": {
+        "title": "Website MP4 Media",
+        "tagline": "Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos).",
+        "overview": [
+            "Extiende la pestaña Videos del MediaDialog nativo de Odoo 17 (web_editor) sustituyendo TABS.VIDEOS.Component por LocalVideoSelector. Permite subir archivos MP4 directamente a ir.attachment (validando MIME video/mp4 o extensión .mp4), reutilizar videos existentes desde la biblioteca de adjuntos y conservar la opción de URL externa.",
+            "En el frontend parchea publicWidget.registry.mediaVideo y backgroundVideo para renderizar etiquetas HTML5 <video> responsivas con playsinline, soporte para tokens de acceso en adjuntos privados (/web/content/<id>?access_token=...#website_local_video) y configuración de autoplay (que activa mute automáticamente para cumplir políticas de navegadores), loop, muted y controls.",
+            "Para secciones con video de fondo amplía we-videopicker y options.registry.BackgroundVideo en website.assets_wysiwyg, reproduciendo archivos MP4 locales en silencio y en bucle sin depender de YouTube ni Vimeo. Incluye traducción completa al español (i18n/es.po) y 4 pruebas QUnit (static/tests/local_video_tests.js)."
+        ],
+        "highlights": [
+            "Subida directa de MP4 a ir.attachment desde el diálogo nativo de medios sin plataformas externas.",
+            "Reutilización de adjuntos existentes (públicos o ligados al registro actual) con soporte de access_token.",
+            "Videos de contenido con controles configurables: autoplay, loop, muted y controls (playsinline).",
+            "Fondos de sección MP4 automáticos, en silencio y en bucle integrados con BackgroundVideo y we-videopicker.",
+            "Traducción al español (i18n/es.po) y 4 pruebas QUnit para validación MP4, URLs marcadas, tokens y DOM."
+        ],
+        "usage_steps": [
+            "Instalar website_mp4_media (requiere website y web_editor; licencia LGPL-3, sin dependencias de terceros).",
+            "Abrir el sitio web en modo Editar, añadir o seleccionar un bloque de video o fondo y abrir la pestaña Videos.",
+            "Pulsar Upload video para subir un MP4 codificado en H.264/AAC o elegir uno ya guardado en la biblioteca.",
+            "Configurar Autoplay, Loop, Muted y Show controls (en fondos se fuerzan automático, silencio y bucle) y guardar."
+        ],
+        "deploy_notes": "Sin dependencias de terceros (requiere website y web_editor). Actualmente solo para Odoo 17.0 (usa APIs web_editor/publicWidget de 17.0); se recomienda MP4 con H.264/AAC.",
+        "architecture": {
+            "nodes": [
+                {"id": "dlg", "label": "MediaDialog", "sub": "LocalVideoSelector (OWL)", "col": 0, "row": 0, "tone": "primary"},
+                {"id": "opt", "label": "Editor Fondo", "sub": "BackgroundVideo / we-videopicker", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "att", "label": "ir.attachment", "sub": "/web/content/<id> + token", "col": 1, "row": 1, "tone": "teal"},
+                {"id": "pub", "label": "Frontend HTML5", "sub": "mediaVideo / backgroundVideo", "col": 2, "row": 1, "tone": "primary"}
+            ],
+            "edges": [
+                ["dlg", "att"],
+                ["opt", "att"],
+                ["att", "pub"]
+            ]
+        }
+    },
 }
 
 # Neutralización estricta de referencias privadas
@@ -1691,7 +1739,7 @@ def build() -> None:
     modules_out: list[dict[str, Any]] = []
 
     for slug, cat_id, featured in MODULE_PLAN:
-        mod_dir = ADDONS_ROOT / slug
+        mod_dir = MODULE_ROOT_OVERRIDES.get(slug, ADDONS_ROOT) / slug
         def extract(folder, release=None):
             return read_module(folder, slug, cat_id, featured, catalog_set, release)
 

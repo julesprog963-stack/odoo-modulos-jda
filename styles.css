@@ -645,6 +645,11 @@ svg {
   border-color: var(--border-teal);
   color: var(--teal);
 }
+.cat-icon[data-cat="web"] {
+  background: var(--bg-accent-soft);
+  border-color: var(--border-accent);
+  color: var(--accent);
+}
 
 .card-title-group {
   min-width: 0;
