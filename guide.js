@@ -896,7 +896,16 @@ const bridgeGuides = {
        "Los cajeros (group_pos_user) pueden operar apartados; solo Administradores POS pueden eliminarlos."],
       ["Reserva", "pos_apartados-orden", "Formulario con movimiento real de inventario",
        "En AP/26/00006 se resumen los importes ($ 3,400.00 / $ 1,200.00 / $ 2,200.00) y las pestañas Productos, Abonos, Stock y Notas. La columna Movimiento de reserva confirma el traslado Existencias>Apartados.",
-       "Al cancelar un apartado con reserva activa, el movimiento regresa el stock automáticamente a la ubicación configurada."]
+       "Al cancelar un apartado con reserva activa, el movimiento regresa el stock automáticamente a la ubicación configurada."],
+      ["Existencias", "pos_apartados-existencias", "Stock descontado en Existencias y apartado aparte",
+       "En Inventario › Operaciones › Ajustes de inventario (agrupado por Ubicación), Kit de suspensión reforzada bajó de 6.00 a 5.00 en WH/Existencias y refleja 1.00 en Apartados. Estéreo pantalla 7 pulgadas quedó en 4.00 tras la entrega, y Juego de faros LED H4 volvió completo a 10.00 tras la cancelación.",
+       "La mercancía reservada deja de estar disponible en el mostrador principal sin perderse del inventario total."],
+      ["Movimientos", "pos_apartados-movimientos", "Historial completo: reserva, entrega y cancelación",
+       "En Inventario › Reportes › Historial de movimientos quedan trazados los tres escenarios reales en estado Hecho: reserva (WH/Existencias → Apartados), entrega al cliente (AP/26/00002 - entrega apartado: Apartados → Partners/Customers) y devolución por cancelación (AP/26/00003 - regreso apartado: Apartados → WH/Existencias).",
+       "Cada movimiento queda ligado al folio del apartado (apartado_id) para auditoría."],
+      ["Entrega", "pos_apartados-stock-tab", "Pestaña Stock del apartado entregado",
+       "Al abrir un apartado en estado Entregado (AP/26/00002), la pestaña Stock muestra los dos movimientos encadenados: la entrada a Apartados al crear el apartado y la salida hacia Partners/Customers al entregarlo.",
+       "Si el apartado se cancela, el segundo movimiento sustituye Partners/Customers por la ubicación de devolución configurada."]
     ],
     help: [
       ["Error al crear: el teléfono no es válido", "Tanto el backend (_check_customer_phone) como el POS exigen exactamente 10 dígitos numéricos."],
@@ -1054,7 +1063,10 @@ const guideTargets = {
   "pos_apartados-crear":[31,18,38,63],
   "pos_apartados-buscar":[21,20,58,46],
   "pos_apartados-lista":[0.5,13,99,16],
-  "pos_apartados-orden":[2,61,96,12]
+  "pos_apartados-orden":[2,61,96,12],
+  "pos_apartados-existencias":[0.5,18,52,34],
+  "pos_apartados-movimientos":[0.5,13,99,32],
+  "pos_apartados-stock-tab":[2,61,96,16]
 };
 
 function installGuide(mod, release, esc) {
