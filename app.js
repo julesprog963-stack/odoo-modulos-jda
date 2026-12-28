@@ -722,6 +722,34 @@
                 : ""
             }
             ${
+              mod.companions && mod.companions.length
+                ? `<div class="companions-box" role="note" aria-label="Complementos y servicios externos">
+                    <strong>${mod.companions.length > 1 ? "Complementos y servicios vinculados" : "Complemento / servicio vinculado"}</strong>
+                    <div class="companions-list">
+                      ${mod.companions
+                        .map(
+                          (c) => `<div class="companion-item">
+                            <div class="companion-head">
+                              <span class="companion-name">${esc(c.name)}</span>
+                              <span class="companion-kind">${esc(c.kind || "Complemento")}</span>
+                              ${c.stack ? `<code class="companion-stack">${esc(c.stack)}</code>` : ""}
+                            </div>
+                            <p class="companion-summary">${esc(c.summary || "")}</p>
+                            <div class="companion-actions">
+                              ${
+                                c.repo_url
+                                  ? `<a class="companion-link" href="${esc(c.repo_url)}" target="_blank" rel="noopener noreferrer">${ICONS.github || ""} Ver repositorio ↗</a>`
+                                  : `<span class="companion-status">${esc(c.status || "Repositorio por publicar")}</span>`
+                              }
+                            </div>
+                          </div>`
+                        )
+                        .join("")}
+                    </div>
+                  </div>`
+                : ""
+            }
+            ${
               mod.deploy_notes
                 ? `<div class="callout" role="note">
                     ${ICONS.alert}

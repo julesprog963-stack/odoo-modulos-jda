@@ -259,6 +259,17 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Atiende solicitudes «Hablar con vendedor» (opción 0) desde el icono verde del systray o Conversaciones › Centro WhatsApp."
         ],
         "deploy_notes": "Sin dependencias de módulos de terceros (requiere point_of_sale, purchase_stock y mail). Licencia LGPL-3. Puente opcional whatsapp-qr-bridge (Node.js + @whiskeysockets/baileys v7, puerto 8078) configurado vía config.json local con token Bearer (credenciales y auth_info/ siempre fuera del repositorio). Suite tests/test_pos_encargos.py: 31/31 pruebas aprobadas (33 con subpruebas) cubriendo POS, multipieza, OC, recepciones, ZPL, Meta Cloud API, firma HMAC, puente QR con Bearer y Centro WhatsApp.",
+        "companions": [
+            {
+                "id": "whatsapp-qr-bridge",
+                "name": "Puente WhatsApp QR (whatsapp-qr-bridge)",
+                "kind": "Servicio complementario",
+                "stack": "Node.js · @whiskeysockets/baileys v7",
+                "summary": "Servicio local opcional (puerto 8078) con panel QR (dashboard.html), 4 menús interactivos (complete, partial, missing, wrong_item), cooldown anti-spam de 5 min y webhook autenticado con token Bearer hacia POST /pos_encargos/whatsapp/qr_reply.",
+                "repo_url": "",
+                "status": "Repo pendiente de publicar"
+            }
+        ],
         "architecture": {
             "nodes": [
                 {"id": "pos", "label": "POS + Kanban", "sub": "Encargos / Consultar", "col": 0, "row": 0, "tone": "neutral"},
@@ -1596,6 +1607,7 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
             "depends": depends,
             "internal_depends": internal_depends,
             "external_depends": external_depends,
+            "companions": ed.get("companions", []),
             "overview": overview,
             "highlights": highlights,
             "usage_steps": usage_steps,
