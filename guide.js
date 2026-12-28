@@ -1034,7 +1034,7 @@ const bridgeGuides = {
     ]
   },
   hr_pago_horas: {
-    scope: "Aplicación completa de nómina semanal para Odoo 17 Community: hub semanal Lun → Dom, menú rápido OWL (⋮), retardos ('Panes') con fondo común mensual, vacaciones LFT (Art. 76/77), festivos, préstamos POS, aguinaldo Art. 87 y tickets PDF térmicos de 58 mm.",
+    scope: "Recorrido guiado desde el cierre semanal y el recibo con menú rápido ⋮ hasta el fondo común Panes, vacaciones LFT, aguinaldo y ambos tickets térmicos de 58 mm.",
     labTitle: "Entorno de prueba · Odoo 17 · 37 pruebas + 2 PDF 58 mm",
     lab: "Base aislada nom_lab con btree_gist, hr_zk_adms, pos_abonos_cuenta_cliente y hr_pago_horas 17.0.1.13.0 en es_MX. Se sembraron horario partido + domingo 6.00 h, escala de Panes, 3 empleados ficticios (Ana Demo, Carlos Méndez Demo Art. 76 y Luis Herrera Demo Art. 77), préstamo POS ($ 1,500 / cuota $ 250), 2 semanas completas (1 pagada y 1 borrador), corte del fondo común ($ 130.00 repartidos al centavo), aguinaldo 2026 y ambos PDFs térmicos de 58 mm.",
     labExtra: "Suites test_pago_horas.py (16), test_vacaciones_lft.py (14), test_panes_corte.py (4) y test_aguinaldo.py (3): 36/37 aprobadas en BD virgen (45 con subpruebas); test_07 confirmó la acción PDF tras establecer external_report_layout_id en la compañía.",

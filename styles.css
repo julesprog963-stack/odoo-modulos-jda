@@ -222,9 +222,43 @@ svg {
   transition: background-color 0.15s ease;
 }
 
-[data-theme="dark"] .brand-logo-wrap {
-  background: #ffffff;
-  padding: 3px 8px;
+.brand-logo-wrap .logo-dark {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-wrap .logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-wrap .logo-dark {
+  display: block;
+}
+
+.repo-link.apps-link {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--text);
+}
+
+.repo-link.apps-link:hover {
+  border-color: rgba(16, 185, 129, 0.8);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.apps-dl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .apps-dl-badge {
+  color: #6ee7b7;
 }
 
 .brand-logo {

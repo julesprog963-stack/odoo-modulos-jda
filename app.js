@@ -692,9 +692,10 @@
               </div>
               ${versions}
               <p class="doc-lead">${esc(mod.tagline)}</p>
-              ${mod.repo_url || mod.zip_url ? `<p class="repo-bar">
+              ${mod.repo_url || mod.zip_url || mod.apps_url ? `<p class="repo-bar">
                 ${mod.repo_url ? `<a class="repo-link" href="${esc(mod.repo_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Ver código</span><code>${esc(mod.branch || "17.0")}/${esc(mod.slug)}</code></a>` : ""}
                 ${mod.zip_url ? `<a class="repo-link zip-link" href="${esc(mod.zip_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Descargar .zip</span><code>${esc(mod.slug)}.zip</code></a>` : ""}
+                ${mod.apps_url ? `<a class="repo-link apps-link" href="${esc(mod.apps_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Odoo Apps</span>${mod.apps_downloads ? `<span class="apps-dl-badge">↓ ${esc(String(mod.apps_downloads))}</span>` : ""}</a>` : ""}
               </p>` : ""}
               <details class="specs"><summary>Ficha técnica <span>v${esc(mod.version)}</span>${ICONS.chev}</summary>
               <div class="meta-strip">
@@ -704,7 +705,7 @@
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">Licencia</span>
-                  <span class="meta-value">${esc(mod.license)}</span>
+                  <span class="meta-value">${esc(mod.license)} · Gratis</span>
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">Código Python</span>
@@ -720,7 +721,7 @@
                 </div>
                 ${mod.repo_url ? `<div class="meta-item" style="grid-column: 1 / -1;">
                   <span class="meta-label">Código fuente y descarga</span>
-                  <span class="meta-value"><a href="${esc(mod.repo_url)}" target="_blank" rel="noopener noreferrer"><code>${esc(mod.branch || "17.0")}/${esc(mod.slug)}</code></a>${mod.zip_url ? ` · <a href="${esc(mod.zip_url)}" target="_blank" rel="noopener noreferrer"><code>${esc(mod.slug)}.zip</code></a>` : ""}</span>
+                  <span class="meta-value"><a href="${esc(mod.repo_url)}" target="_blank" rel="noopener noreferrer"><code>${esc(mod.branch || "17.0")}/${esc(mod.slug)}</code></a>${mod.zip_url ? ` · <a href="${esc(mod.zip_url)}" target="_blank" rel="noopener noreferrer"><code>${esc(mod.slug)}.zip</code></a>` : ""}${mod.apps_url ? ` · <a href="${esc(mod.apps_url)}" target="_blank" rel="noopener noreferrer">Odoo Apps Store</a>` : ""}</span>
                 </div>` : ""}
               </div></details>
             </header>

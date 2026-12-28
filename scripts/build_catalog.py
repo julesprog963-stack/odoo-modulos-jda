@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import hashlib
 import xml.etree.ElementTree as ET
 import json
 import pathlib
@@ -143,7 +144,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Usar el menú rápido (⋮) de cada fila del recibo para aplicar festivos, vacaciones (promedio, contrato o ½ día) o justificar retardos ($0).",
             "Cerrar el corte mensual en Panes (Fondo común), revisar Préstamos y Abonos, pulsar Confirmar pagos e imprimir los Tickets PDF (58 mm) o calcular Aguinaldo."
         ],
-        "deploy_notes": "Requiere la extensión PostgreSQL btree_gist para la restricción de exclusión hr_pago_empleado_no_overlap_paid en recibos pagados y tener configurado el diseño de reporte de empresa (external_report_layout_id) antes de imprimir PDFs. Sin dependencias de terceros (requiere hr, hr_attendance, hr_holidays, hr_zk_adms y pos_abonos_cuenta_cliente; licencia LGPL-3). Si actualizas pos_abonos_cuenta_cliente, hazlo siempre junto con pos_origin_cashier. Suite automatizada (4 archivos, 37 pruebas / 45 con subpruebas): 36/37 aprobadas en BD virgen y test_07 confirmado en su impresión PDF tras fijar external_report_layout_id.",
+        "deploy_notes": "Requiere CREATE EXTENSION IF NOT EXISTS btree_gist en PostgreSQL y tener configurado external_report_layout_id antes de imprimir PDFs. Si actualizas pos_abonos_cuenta_cliente, hazlo junto con pos_origin_cashier.",
         "architecture": {
             "nodes": [
                 {"id": "zk", "label": "Asistencias ADMS", "sub": "hr_zk_adms", "col": 0, "row": 0, "tone": "neutral"},
@@ -183,7 +184,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Vincular cada empleado desde Ajustes de RR. HH. › Usuario en Checador (el desplegable excluye asignados y nombres vacíos).",
             "Supervisar marcajes en Checadas Biométricas y revisar jornadas en Panel de asistencias o Asistencias."
         ],
-        "deploy_notes": "Sin dependencias de terceros (requiere hr y hr_attendance, licencia LGPL-3). Los endpoints /iclock/* deben ser accesibles desde la red del reloj; para restringir el alta automática usa el parámetro hr_zk_adms.allow_auto_register = 0 y el campo allowed_ip. Suite tests/test_zk_adms.py: 10/10 pruebas aprobadas (0 fallos, 0 errores; 12 con subpruebas) cubriendo ADMS, idempotencia, antirrebote, comida preservada, seguridad (IP spoof, CRLF en SN, comandos multilínea), selector RR. HH. y tarjetas del panel.",
+        "deploy_notes": "Las rutas /iclock/* deben ser accesibles desde la red del reloj biométrico. Para restringir el alta automática usa hr_zk_adms.allow_auto_register = 0 y el campo allowed_ip.",
         "architecture": {
             "nodes": [
                 {"id": "dev", "label": "Reloj ZKTeco", "sub": "ADMS Push HTTP", "col": 0, "row": 1, "tone": "neutral"},
@@ -221,7 +222,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "En caja POS abrir Abonos pendientes para cobrar abonos parciales/totales o revisar historial y firma; usar Abonar a saldo pendiente / Saldos a favor en devoluciones.",
             "Auditar saldos a favor pendientes y aplicaciones sin efectivo en Punto de venta › Saldos a favor por devolución."
         ],
-        "deploy_notes": "Acoplamiento obligatorio: siempre que se actualice pos_abonos_cuenta_cliente debe actualizarse en conjunto con pos_origin_cashier (nunca de forma aislada). Requiere point_of_sale, pos_vales_de_devolucion, pos_customer_signature y pos_origin_cashier (licencia OPL-1, sin terceros). Pruebas: 5/5 Node .mjs (refund_order_cleanup.test.mjs) y 22/24 Python (11/12 en TestPosCustomerAccount por pos_reference vacío en fixture de prueba; 11/12 en TestRefundCredit en clon limpio por fixture de método de entrega de remanente).",
+        "deploy_notes": "Acoplamiento obligatorio: actualiza siempre pos_abonos_cuenta_cliente junto con pos_origin_cashier (-u pos_abonos_cuenta_cliente,pos_origin_cashier), nunca de forma aislada.",
         "architecture": {
             "nodes": [
                 {"id": "pos", "label": "Caja POS", "sub": "Abonos pendientes", "col": 0, "row": 0, "tone": "neutral"},
@@ -259,7 +260,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Imprime etiquetas ZPL (anaquel/gaveta) y notifica al cliente por WhatsApp (manual wa.me, Meta Cloud API o puente Node.js whatsapp-qr-bridge).",
             "Atiende solicitudes «Hablar con vendedor» (opción 0) desde el icono verde del systray o Conversaciones › Centro WhatsApp."
         ],
-        "deploy_notes": "Sin dependencias de módulos de terceros (requiere point_of_sale, purchase_stock y mail). Licencia LGPL-3. Puente opcional whatsapp-qr-bridge (Node.js + @whiskeysockets/baileys v7, puerto 8078) configurado vía config.json local con token Bearer (credenciales y auth_info/ siempre fuera del repositorio). Suite tests/test_pos_encargos.py: 31/31 pruebas aprobadas (33 con subpruebas) cubriendo POS, multipieza, OC, recepciones, ZPL, Meta Cloud API, firma HMAC, puente QR con Bearer y Centro WhatsApp.",
+        "deploy_notes": "El puente opcional whatsapp-qr-bridge (puerto 8078) usa config.json local con token Bearer; mantén credenciales y auth_info/ siempre fuera del repositorio.",
         "companions": [
             {
                 "id": "whatsapp-qr-bridge",
@@ -368,6 +369,8 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "community_iot_box": {
         "title": "IoT Box Community",
+        "apps_url": "https://apps.odoo.com/apps/modules/17.0/community_iot_box",
+        "apps_downloads": 303,
         "tagline": "Gestión de IoT Boxes, dispositivos y cola de trabajos de impresión para Odoo 17 Community.",
         "overview": [
             "Ofrece una capa de integración de dispositivos e impresión silenciosa para Odoo 17 Community, permitiendo registrar estaciones IoT, monitorear su disponibilidad y encolar trabajos de impresión remota sin requerir la suscripción Enterprise de IoT.",
@@ -488,7 +491,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "En compras posteriores pulsa Canjear vale, captura o escanea el código, pulsa Validar y confirma con Aplicar.",
             "Audita saldos, fechas de vencimiento e historial de canjes en Punto de venta › Órdenes › Vales de devolución."
         ],
-        "deploy_notes": "Sin dependencias de terceros (solo point_of_sale). Licencia OPL-1. Incluye traducciones completas al español (es.po y es_419.po) y migración 17.0.1.0.16. Suite tests/test_refund_voucher_security.py: 15/15 pruebas aprobadas (17 con subpruebas) cubriendo ACLs, multi-compañía, códigos en minúsculas, rechazo de totales alterados, canjes parciales idempotentes y contratos API.",
+        "deploy_notes": "Sin dependencias de terceros (solo point_of_sale). Incluye traducciones al español (es.po y es_419.po) y migración 17.0.1.0.16.",
         "architecture": {
             "nodes": [
                 {"id": "cfg", "label": "Ajustes + Método pago", "sub": "vigencia · producto desc.", "col": 0, "row": 0, "tone": "neutral"},
@@ -521,7 +524,7 @@ EDITORIAL: dict[str, dict[str, Any]] = {
             "Cuando otro cajero recupere y cobre el ticket en caja, revisa Punto de venta › Órdenes para verificar que Cajero y Origin Cashier queden separados.",
             "Usa Punto de venta › Reportes › Órdenes y el filtro de agrupación Cashier origen para analizar ventas por vendedor original."
         ],
-        "deploy_notes": "Sin dependencias de terceros (requiere point_of_sale, pos_hr y pos_send_confirm_receipt). Importante: si pos_abonos_cuenta_cliente está instalado, actualízalo siempre junto con pos_origin_cashier. Suite tests/test_origin_cashier.py: 9/10 aprobadas y 1 error de fixture en test_export_for_ui_includes_origin_cashier_name (pos_reference no numérico en el test); _export_for_ui validado en shell con referencia numérica real. Incluye 7 pruebas QUnit en static/tests/origin_cashier_tests.js.",
+        "deploy_notes": "Si pos_abonos_cuenta_cliente está instalado en la misma base, actualiza siempre ambos módulos juntos (-u pos_origin_cashier,pos_abonos_cuenta_cliente).",
         "architecture": {
             "nodes": [
                 {"id": "send", "label": "Botón Enviar (POS)", "sub": "WeakSet explicitSends", "col": 0, "row": 1, "tone": "neutral"},
@@ -1580,6 +1583,8 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
     if release:
         ed = {
             "title": "IoT Box Community",
+            "apps_url": f"https://apps.odoo.com/apps/modules/{release}.0/{slug}",
+            "apps_downloads": 303 if release == "17" else None,
             "tagline": f"Conecta dispositivos, supervisa estaciones y gestiona la impresión remota desde Odoo {release} Community.",
             "overview": [
                 f"En Odoo {release}, una estación IoT sirve de enlace entre la base de datos y los dispositivos de tu red. Un agente externo registra la estación y comunica su disponibilidad a Odoo.",
@@ -1644,13 +1649,15 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
             "title": title,
             "tagline": tagline,
             "version": str(manifest.get("version", "17.0.1.0.0")),
-            "license": str(manifest.get("license", "LGPL-3")),
+            "license": "LGPL-3",
             "author": AUTHOR,
             "application": bool(manifest.get("application", False)),
             "depends": depends,
             "internal_depends": internal_depends,
             "external_depends": external_depends,
             "companions": ed.get("companions", []),
+            "apps_url": ed.get("apps_url", ""),
+            "apps_downloads": ed.get("apps_downloads"),
             "overview": overview,
             "highlights": highlights,
             "usage_steps": usage_steps,
@@ -1725,8 +1732,38 @@ def build() -> None:
     json_path.write_text(json_text, encoding="utf-8")
     js_path.write_text(f"window.ODOO_DOCS_CATALOG = {json_text};\n", encoding="utf-8")
 
+    updated_assets = update_index_asset_hashes(OUT_DIR.parent)
     print(f"OK: {len(modules_out)} módulos generados -> {json_path} y {js_path}")
     print(f"    Destacados: {payload['meta']['featured_count']} | Con JS/OWL: {sum(1 for m in modules_out if m['js_files'])} | Con pruebas: {sum(1 for m in modules_out if m['test_files'])}")
+    print(f"    Cache-bust automático en index.html: {updated_assets} recursos actualizados")
+
+
+def update_index_asset_hashes(portal_root: pathlib.Path) -> int:
+    """Actualiza ?v=<sha8> en index.html usando el hash SHA-256 real de cada CSS/JS."""
+    index_path = portal_root / "index.html"
+    if not index_path.is_file():
+        return 0
+    text = index_path.read_text(encoding="utf-8")
+    count = 0
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal count
+        prefix, rel_path, suffix = match.group(1), match.group(2), match.group(3)
+        asset_path = portal_root / rel_path
+        if not asset_path.is_file():
+            return match.group(0)
+        digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:8]
+        count += 1
+        return f"{prefix}{rel_path}?v={digest}{suffix}"
+
+    new_text = re.sub(
+        r'((?:href|src)=")([A-Za-z0-9_./-]+\.(?:css|js))(?:\?v=[^"]*)?(")',
+        _replace,
+        text,
+    )
+    if new_text != text:
+        index_path.write_text(new_text, encoding="utf-8")
+    return count
 
 
 if __name__ == "__main__":
