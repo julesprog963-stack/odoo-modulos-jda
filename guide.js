@@ -913,6 +913,51 @@ const bridgeGuides = {
       ["No se reservó inventario al crear el apartado", "Comprueba que Reservar stock al crear apartado esté activo en pos.config, que exista stock disponible en la ubicación de origen y que el producto sea almacenable (type='product')."],
       ["No encuentro el menú de configuración en Ajustes generales", "Las opciones de pos_apartados viven dentro de la ficha de cada caja: Punto de venta › Configuración › Punto de venta."]
     ]
+  },
+  pos_encargos: {
+    scope: "Gestiona encargos ENC/YYYY/NNNNN de piezas no catalogadas de punta a punta: alta multipieza en POS, compras y recepciones guiadas, etiquetas ZPL, Centro WhatsApp en Conversaciones y puente Node.js QR (Baileys) / Meta Cloud API.",
+    labTitle: "Entorno de prueba · Odoo 17 · 31/31 pruebas + Puente QR",
+    lab: "Base aislada enc_lab (Postgres compartido) con point_of_sale, purchase_stock, mail y pos_encargos 17.0.11.2.0 en es_MX. Se sembraron 4 folios cubriendo estados reales (ENC/2026/00035 Encargo, ENC/2026/00036 En compra con OC P00034, ENC/2026/00037 Recibido - Enterado con gaveta A-03 y log WhatsApp, y ENC/2026/00038 Parcial - Mensaje con alerta pendiente en Centro WhatsApp) y se validó la salida ZPL (^XA).",
+    labExtra: "Suite tests/test_pos_encargos.py: 31/31 aprobadas (0 fallos, 0 errores; 33 con subpruebas) cubriendo pagos virtuales, multipieza, OC, recepciones completas/parciales/faltantes/incorrectas, etiquetas ZPL, Meta Cloud API con HMAC, webhook del puente QR con Bearer token y notificaciones de Centro WhatsApp.",
+    relatedTitle: "Módulos relacionados en POS",
+    related: [
+      ["pos_apartados", "POS Apartados"],
+      ["pos_vales_de_devolucion", "POS Vales de devolución"]
+    ],
+    steps: [
+      ["Ajustes", "pos_encargos-ajustes", "Retiro vencido e integración WhatsApp",
+       "En Punto de venta › Configuración › Ajustes se definen los Días para retiro vencido (90) y el Modo de envío WhatsApp: Manual (wa.me), Meta Cloud API oficial con botones o Automático vía Webhook (conectado a whatsapp-qr-bridge). Arriba a la derecha aparece el icono verde de WhatsApp con badge 1.",
+       "En modo Meta Cloud API se habilita además validación HMAC X-Hub-Signature-256 sobre /pos_encargos/whatsapp/webhook."],
+      ["Crear POS", "pos_encargos-pos-crear", "Modal multipieza Crear encargo",
+       "Desde la caja POS pulsa Encargo para capturar Cliente, Teléfono (doble confirmación a 10 dígitos), Anticipo y cada pieza (Proveedor, Fecha esperada, Nombre, Código de producto, Cantidad, Modelo y Año opcional). Permite añadir varias piezas al mismo folio con + Agregar otra pieza.",
+       "El botón Preparar anticipo crea la orden POS usando el producto técnico Pago de encargo."],
+      ["Consultar POS", "pos_encargos-pos-buscar", "Búsqueda, filtros y acciones en vivo",
+       "El modal Consultar encargos admite escaneo de código o búsqueda por folio, cliente, teléfono, pieza, código o gaveta. Los chips Listos, Seguimiento, Vencidos, Reembolso y En compra agrupan la operación con botones directos: Editar pedido, + Agregar pieza, Abonar al folio, Editar faltante, Cobrar pieza y Ya no la quiere.",
+       "La ubicación física (Ubic.: B-12 / Ubic.: A-03) se muestra en cada tarjeta para entrega rápida."],
+      ["Kanban", "pos_encargos-kanban", "Tablero guiado en Punto de venta › Encargos",
+       "Las 4 tarjetas reflejan los estados operativos: ENC/2026/00035 (Encargo), ENC/2026/00036 (En compra), ENC/2026/00037 (Recibido - Enterado, A-03) y ENC/2026/00038 (Parcial - Mensaje, B-12 con 3 recibidas y 2 pendientes).",
+       "El mismo tablero también está disponible dentro de Compras › Encargos e Inventario › Encargos."],
+      ["Folio / ZPL", "pos_encargos-folio", "Formulario de folio y etiquetas térmicas ZPL",
+       "En Folios de encargos, ENC/2026/00037 concentra importes (Abonado neto $ 400.00, Valor recibido $ 1,250.00, Saldo $ 850.00), las 5 pestañas (Piezas, Pagos, Entregas, Mensajes WhatsApp, Notas) y el botón Etiquetas ZPL.",
+       "El reporte qweb-text genera 2 etiquetas 400×200 dots por copia: cliente/teléfono y fecha recibido/folio."],
+      ["Compras", "pos_encargos-compra", "Vínculo con Pedidos de compra (OC)",
+       "La orden P00034 en Compras incluye el botón Piezas de encargos para jalar líneas pendientes del proveedor, la pestaña Encargos y la columna Pieza de encargo (pos.encargo.line,41).",
+       "Al cancelar la OC o desvincular una línea de otro proveedor, la pieza regresa automáticamente a estado pendiente."],
+      ["Centro WA", "pos_encargos-whatsapp", "Bandeja Centro WhatsApp y systray en vivo",
+       "En Conversaciones › Centro WhatsApp aparece la alerta roja Por atender de Marta Ruiz Demo (opción 0: Quiero hablar con un vendedor sobre las 2 piezas faltantes), junto a los botones Abrir chat, Atendido y Folio.",
+       "El contador del icono verde superior se actualiza por bus en tiempo real al llegar o atender mensajes."],
+      ["Puente QR", "pos_encargos-puente", "Arquitectura de whatsapp-qr-bridge (Baileys v7)",
+       "El servicio Node.js opcional (puerto local 8078) expone GET / (panel QR dashboard.html), GET /status, POST /send, POST /test-send y POST /logout. Autentica las respuestas entrantes contra POST /pos_encargos/whatsapp/qr_reply mediante token Bearer, persiste menús en pending_menus.json, aplica cooldown de 5 min y gestiona los 4 menús interactivos: complete, partial, missing y wrong_item.",
+       "Las credenciales locales (config.json y auth_info/) nunca se suben al repositorio."]
+    ],
+    help: [
+      ["No llegan las respuestas del puente QR a Odoo", "Comprueba que config.json tenga el mismo Bearer token guardado en pos_encargos.whatsapp_api_token y que odooUrl apunte a /pos_encargos/whatsapp/qr_reply."],
+      ["El puente no reenvía un menú al cliente", "Es intencional: MENU_RESEND_COOLDOWN_MS evita spam bloqueando reenvíos del mismo menú durante 5 minutos."],
+      ["¿Qué ocurre si un cliente responde con 0?", "El puente y Meta Webhook registran outcome_context='talk_sales' con attention_state='pending', encendiendo el badge del icono verde en systray y priorizando la fila en Centro WhatsApp."],
+      ["¿Se imprimen etiquetas ZPL para piezas faltantes?", "No. Al validar cada pieza, el asistente solo genera etiquetas ZPL para unidades efectivamente recibidas y omite automáticamente las faltantes."],
+      ["¿Qué diferencia hay entre webhook_auto y meta_cloud_api?", "webhook_auto usa el puente Node.js QR (Baileys) con menús numerados; meta_cloud_api envía botones nativos directo a Meta Graph API validando firma HMAC X-Hub-Signature-256."],
+      ["No aparece el botón Etiquetas ZPL ni los menús en Compras/Inventario", "Verifica que el usuario pertenezca a group_pos_user, purchase.group_purchase_user o stock.group_stock_user según corresponda."]
+    ]
   }
 };
 
@@ -1066,7 +1111,15 @@ const guideTargets = {
   "pos_apartados-orden":[2,61,96,12],
   "pos_apartados-existencias":[0.5,18,52,34],
   "pos_apartados-movimientos":[0.5,13,99,32],
-  "pos_apartados-stock-tab":[2,61,96,16]
+  "pos_apartados-stock-tab":[2,61,96,16],
+  "pos_encargos-ajustes":[18,41,66,30],
+  "pos_encargos-pos-crear":[15,14,70,72],
+  "pos_encargos-pos-buscar":[13,19,74,41],
+  "pos_encargos-kanban":[0.5,13,99,30],
+  "pos_encargos-folio":[0.5,13,99,7],
+  "pos_encargos-compra":[0.5,13,99,58],
+  "pos_encargos-whatsapp":[0.5,14,99,21],
+  "pos_encargos-puente":[3,56,94,29]
 };
 
 function installGuide(mod, release, esc) {

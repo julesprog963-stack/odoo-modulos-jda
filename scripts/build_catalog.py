@@ -237,32 +237,37 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     },
     "pos_encargos": {
         "title": "POS Encargos de Productos",
-        "tagline": "Gestión completa de encargos de productos no catalogados desde Punto de Venta con anticipo, seguimiento y entrega.",
+        "tagline": "Plataforma completa (10,929 líneas) de encargos de piezas no catalogadas: POS ↔ Compras ↔ Recepciones guiadas ↔ Etiquetas ZPL ↔ Centro WhatsApp en Conversaciones ↔ Puente Node.js QR (Baileys) y Meta Cloud API.",
         "overview": [
-            "Resuelve el flujo de solicitud de artículos que no están dados de alta o no tienen existencia inmediata en mostrador. Desde la propia sesión POS el vendedor levanta el encargo, captura la descripción del producto, datos del cliente y monto de anticipo.",
-            "En backend el módulo proporciona seguimiento por estados desde la solicitud hasta la recepción de mercancía, notificación o cierre y liquidación final en caja, conservando en todo momento la relación con la orden de venta y el cajero de origen.",
-            "Cuenta con pruebas automatizadas para validar transiciones, permisos y coherencia de importes entre anticipos y saldo final."
+            "Resuelve de extremo a extremo el ciclo de piezas bajo pedido o no catalogadas desde el mostrador POS sin crear clientes temporales en res.partner. Desde la caja (botones Crear encargo y Consultar encargos) permite capturar múltiples piezas por folio (ENC/YYYY/NNNNN) con validación de teléfono a 10 dígitos, doble confirmación, proveedor (y sucursal si el proveedor tiene varias ubicaciones), código de producto, modelo/año y anticipo inicial.",
+            "En backend enlaza directamente con Compras (purchase_stock) mediante el asistente Piezas de encargos en purchase.order y la vista Encargos por reencargar; soporta recepciones completas, parciales (ej. 3 de 5), faltantes y pieza incorrecta con devolución a proveedor, generando etiquetas térmicas dobles ZPL (400×200 dots: cliente/teléfono y fecha/folio) e imprimiendo/registrando ubicación de anaquel o gaveta (shelf_location). Un cron diario actualiza alertas de retiro vencido (90 días configurables).",
+            "Incluye tres modos de integración con WhatsApp: Manual (enlace wa.me prellenado), Meta WhatsApp Cloud API oficial (/pos_encargos/whatsapp/webhook con validación HMAC X-Hub-Signature-256 y botones nativos) y Automático vía Webhook (webhook_auto) acoplado al puente Node.js whatsapp-qr-bridge (@whiskeysockets/baileys v7, puerto local 8078, panel dashboard.html, endpoints GET /, GET /status, POST /send, POST /test-send, POST /logout, autenticación Bearer hacia POST /pos_encargos/whatsapp/qr_reply y cooldown anti-spam de 5 min). Los clientes responden con dígitos (1/2/3/0) en 4 menús interactivos (complete, partial, missing, wrong_item); la opción 0 enciende el icono verde de systray y envía la conversación al Centro WhatsApp en Conversaciones."
         ],
         "highlights": [
-            "Alta rápida de encargos de artículos no catalogados directamente dentro de la interfaz POS.",
-            "Control de anticipos, saldo pendiente y liquidación al momento de la entrega.",
-            "Seguimiento estructurado por estados operativos desde solicitud hasta entregado/cancelado.",
-            "Trazabilidad de vendedor de origen, cliente y tickets emitidos en cada fase."
+            "Flujo POS completo: alta multipieza, herencia de datos de la línea previa, edición previa a compra o solo de faltantes, abonos al folio, entrega parcial/total y cancelación o devolución/vale (compatible con pos_vales_de_devolucion).",
+            "Tablero Kanban guiado con 17 estados operativos (Encargo, En compra, Recibido, Recibido - Enterado, Parcial - Mensaje, Parcial - Reencargo, No llegó, Devolución, Entregado, Cancelado, etc.) y alertas de retiro vencido (90 días).",
+            "Integración nativa con Compras e Inventario: asistente Piezas de encargos en OC, desvinculación segura entre proveedores, recepciones guiadas (completa/parcial/faltante/incorrecta) y devolución a proveedor.",
+            "Generación de etiquetas térmicas ZPL dobles (400×200 dots) desde wizard o al validar cada pieza recibida, omitiendo faltantes.",
+            "Centro WhatsApp integrado en Conversaciones + indicador global verde en systray con conteo en vivo y asistente de respuesta.",
+            "Tres canales WhatsApp intercambiables: wa.me manual, Meta Cloud API oficial (botones nativos + firma X-Hub-Signature-256) y puente Node.js QR (whatsapp-qr-bridge con Baileys v7, 4 menús MENU_SPECS y token Bearer)."
         ],
         "usage_steps": [
-            "Instalar pos_encargos y configurar las opciones de encargos en los ajustes del Punto de Venta.",
-            "Desde la pantalla del POS, abrir la acción de Encargos para registrar artículo, cliente y anticipo.",
-            "Dar seguimiento al pedido en backend conforme se gestiona la compra o llegada del producto.",
-            "Al recibir el artículo, liquidar el saldo restante desde el POS y marcar el encargo como entregado."
+            "Instala pos_encargos (depende de point_of_sale, purchase_stock y mail). Define los días de retiro vencido (90) y el modo de WhatsApp en Punto de venta › Configuración › Ajustes.",
+            "En el POS usa Encargo para capturar cliente, teléfono confirmado, anticipo y piezas (admite multipieza). Usa Consultar encargo para buscar/escanear tickets, abonar, cobrar o gestionar faltantes.",
+            "Desde Compras › Pedidos de compra usa Piezas de encargos para vincular líneas pendientes y procesar llegadas completas, parciales, faltantes o pieza incorrecta.",
+            "Imprime etiquetas ZPL (anaquel/gaveta) y notifica al cliente por WhatsApp (manual wa.me, Meta Cloud API o puente Node.js whatsapp-qr-bridge).",
+            "Atiende solicitudes «Hablar con vendedor» (opción 0) desde el icono verde del systray o Conversaciones › Centro WhatsApp."
         ],
+        "deploy_notes": "Sin dependencias de módulos de terceros (requiere point_of_sale, purchase_stock y mail). Licencia LGPL-3. Puente opcional whatsapp-qr-bridge (Node.js + @whiskeysockets/baileys v7, puerto 8078) configurado vía config.json local con token Bearer (credenciales y auth_info/ siempre fuera del repositorio). Suite tests/test_pos_encargos.py: 31/31 pruebas aprobadas (33 con subpruebas) cubriendo POS, multipieza, OC, recepciones, ZPL, Meta Cloud API, firma HMAC, puente QR con Bearer y Centro WhatsApp.",
         "architecture": {
             "nodes": [
-                {"id": "ui", "label": "Pantalla POS", "sub": "Captura encargo", "col": 0, "row": 1, "tone": "neutral"},
-                {"id": "ord", "label": "Registro Encargo", "sub": "Anticipo / Estado", "col": 1, "row": 1, "tone": "primary"},
-                {"id": "buy", "label": "Gestión / Arribo", "sub": "Backend Odoo", "col": 2, "row": 1, "tone": "teal"},
-                {"id": "end", "label": "Entrega en Caja", "sub": "Liquidación saldo", "col": 3, "row": 1, "tone": "neutral"},
+                {"id": "pos", "label": "POS + Kanban", "sub": "Encargos / Consultar", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "buy", "label": "Compras + Recepción", "sub": "OC · parcial/faltante · ZPL", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "core", "label": "pos.encargo / line", "sub": "ENC/YYYY/NNNNN · 17 estados", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "wa", "label": "Centro WhatsApp", "sub": "Discuss + systray badge", "col": 2, "row": 0, "tone": "teal"},
+                {"id": "br", "label": "Puente QR / Meta API", "sub": "Baileys :8078 · HMAC/Bearer", "col": 2, "row": 2, "tone": "teal"}
             ],
-            "edges": [["ui", "ord"], ["ord", "buy"], ["buy", "end"]]
+            "edges": [["pos", "core"], ["buy", "core"], ["core", "wa"], ["core", "br"], ["br", "wa"]]
         }
     },
     "pos_inventario_inicial": {
