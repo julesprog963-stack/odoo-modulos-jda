@@ -870,6 +870,40 @@ const bridgeGuides = {
       ["La suite de pruebas se salta al correrla en una base vacía", "tests/test_pos_warranty.py exige una sesión POS reutilizable en la base. Crea y abre una caja/sesión antes de ejecutar --test-tags=/pos_garantias_piezas."],
       ["¿Qué hace la acción planificada Garantías: limpieza por retención?", "Ejecuta _cron_cleanup_retention() diariamente: depura garantías vencidas después de un mes y reclamaciones reemplazadas después de un año."]
     ]
+  },
+  pos_apartados: {
+    scope: "Administra apartados AP/YY/NNNNN en Punto de Venta sin crear clientes temporales en res.partner, con reserva automática de stock hacia Apartados, abonos parciales, entrega y cancelación con o sin reembolso.",
+    labTitle: "Entorno de prueba · Odoo 17 · 6/6 pruebas + stock real",
+    lab: "Base limpia con point_of_sale, stock, product, account, mail y pos_apartados 17.0.1.4.2 en es_MX. Se cargó inventario real (Existencias) y se crearon 3 apartados sin dar de alta clientes en res.partner: AP/26/00006 (Carlos Méndez Demo, $ 3,400 / $ 1,200 abonado, reserva Existencias→Apartados), AP/26/00007 (Luis Herrera Demo, pagado pendiente de entrega) y AP/26/00008 (Marta Ruiz Demo, $ 3,600 / $ 800 abonado).",
+    labExtra: "Suite tests/test_pos_apartados.py: 6/6 aprobadas (0 fallos, 0 errores; 8 con subpruebas) validando teléfono de 10 dígitos, fecha límite, cancelación con y sin reembolso y límite de reembolso contra el neto pagado. Incluye además 3 pruebas QUnit JS.",
+    relatedTitle: "Otros módulos de operación en POS",
+    related: [
+      ["pos_abonos_cuenta_cliente", "Abonos y préstamos en cuenta de cliente"],
+      ["pos_encargos", "POS Encargos y pedidos"]
+    ],
+    steps: [
+      ["Configuración", "pos_apartados-ajustes", "Ajustes por Punto de venta",
+       "En Punto de venta › Configuración › Punto de venta (Mostrador Principal) activa Apartados y define Cliente genérico para apartados, Producto anticipo de apartado, Producto aplicación de anticipo, Ubicación de apartados y, opcionalmente, Ubicación devolución por cancelación.",
+       "Los productos técnicos y la ubicación interna Apartados se crean automáticamente al instalar el módulo."],
+      ["Crear", "pos_apartados-crear", "Modal Crear apartado en el POS",
+       "Agrega los productos al carrito y pulsa Apartado. Captura Nombre del cliente (Ana López Demo), Telefono de 10 dígitos exactos (5551234567), Anticipo inicial (500) y Fecha limite (15/01/2027) sin crear un contacto nuevo en res.partner.",
+       "El servidor y el JS normalizan y exigen exactamente 10 dígitos en el teléfono."],
+      ["Buscar", "pos_apartados-buscar", "Directorio A–Z Apartados activos en POS",
+       "Pulsa Buscar apartado para filtrar por folio, nombre, teléfono o letra inicial. Desde cada tarjeta puedes Abonar (AP/26/00006, open), Entregar (AP/26/00007, paid), Cancelar apartado o Cancelar y reembolsar.",
+       "Al liquidar el saldo en POS aparece el popup para elegir entre entregar la mercancía o conservarla apartada."],
+      ["Lista", "pos_apartados-lista", "Seguimiento en Punto de venta › Apartados",
+       "La vista lista muestra el filtro Abiertos con folio, cliente, teléfono, fecha límite, Total, Abonado, Devuelto, Saldo pendiente y estado.",
+       "Los cajeros (group_pos_user) pueden operar apartados; solo Administradores POS pueden eliminarlos."],
+      ["Reserva", "pos_apartados-orden", "Formulario con movimiento real de inventario",
+       "En AP/26/00006 se resumen los importes ($ 3,400.00 / $ 1,200.00 / $ 2,200.00) y las pestañas Productos, Abonos, Stock y Notas. La columna Movimiento de reserva confirma el traslado Existencias>Apartados.",
+       "Al cancelar un apartado con reserva activa, el movimiento regresa el stock automáticamente a la ubicación configurada."]
+    ],
+    help: [
+      ["Error al crear: el teléfono no es válido", "Tanto el backend (_check_customer_phone) como el POS exigen exactamente 10 dígitos numéricos."],
+      ["¿Qué diferencia hay entre Cancelar apartado y Cancelar y reembolsar?", "Cancelar apartado cambia el estado a cancelado y libera el stock conservando los pagos registrados; Cancelar y reembolsar registra además la devolución (nunca mayor al neto abonado)."],
+      ["No se reservó inventario al crear el apartado", "Comprueba que Reservar stock al crear apartado esté activo en pos.config, que exista stock disponible en la ubicación de origen y que el producto sea almacenable (type='product')."],
+      ["No encuentro el menú de configuración en Ajustes generales", "Las opciones de pos_apartados viven dentro de la ficha de cada caja: Punto de venta › Configuración › Punto de venta."]
+    ]
   }
 };
 
@@ -1015,7 +1049,12 @@ const guideTargets = {
   "pos_garantias_piezas-producto":[2,48,22,14],
   "pos_garantias_piezas-lista":[0.5,13,99,16],
   "pos_garantias_piezas-reclamacion":[0.5,13,99,7],
-  "pos_garantias_piezas-pos":[15,38,70,15]
+  "pos_garantias_piezas-pos":[15,38,70,15],
+  "pos_apartados-ajustes":[3,45,42,34],
+  "pos_apartados-crear":[31,18,38,63],
+  "pos_apartados-buscar":[21,20,58,46],
+  "pos_apartados-lista":[0.5,13,99,16],
+  "pos_apartados-orden":[2,61,96,12]
 };
 
 function installGuide(mod, release, esc) {

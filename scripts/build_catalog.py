@@ -341,21 +341,37 @@ EDITORIAL: dict[str, dict[str, Any]] = {
     # Punto de Venta (17 adicionales)
     "pos_apartados": {
         "title": "POS Apartados",
-        "tagline": "Gestión de apartados en Punto de Venta con reserva, abonos y entrega sin crear clientes temporales.",
+        "tagline": "Gestión completa de apartados en Punto de Venta (AP/YY/NNNNN) con nombre y teléfono a 10 dígitos sin crear clientes temporales en res.partner, reserva real de stock hacia ubicación Apartados, abonos parciales, entrega y cancelación con o sin reembolso.",
         "overview": [
-            "Permite reservar mercancía mediante apartados desde la interfaz POS registrando los datos de contacto directamente en el apartado sin saturar el catálogo de contactos con clientes temporales.",
-            "Controla vigencia, abonos parciales, liberación de mercancía en caso de cancelación y liquidación final en caja."
+            "Permite crear, buscar, abonar, entregar y cancelar apartados directamente desde el Punto de Venta usando los tres botones añadidos al carrito (Apartado, Buscar apartado y Cancelar apartado) y cuatro modales OWL (ApartadoCreatePopup, ApartadoBrowserPopup con filtro alfabético A–Z, ApartadoPaymentPopup y ApartadoSettlementPopup para elegir entre liquidar y conservar o entregar).",
+            "Registra customer_name y customer_phone (validado estrictamente a 10 dígitos en Python y JS) directamente en pos.apartado (folio secuencial AP/YY/NNNNN) sin contaminar la tabla res.partner; las órdenes POS generadas usan un único cliente genérico configurado en pos.config (apartado_generic_partner_id) junto con los productos técnicos creados automáticamente: Anticipo de apartado (línea positiva) y Aplicacion de anticipo de apartado (línea negativa al entregar).",
+            "Cuando apartado_reserve_stock está activo en pos.config, reserva automáticamente la mercancía mediante movimientos internos de inventario (stock.move) desde Existencias hacia la ubicación interna Apartados (stock_location_apartados). Al entregar consume/libera el movimiento y al cancelar lo regresa a la ubicación de origen (o a apartado_cancel_return_location_id). Distingue entre Cancelar apartado (conserva pagos registrados) y Cancelar y reembolsar (valida que el reembolso no exceda el importe neto pagado)."
         ],
         "highlights": [
-            "Flujo completo de apartado sin contaminar la tabla res.partner.",
-            "Registro de abonos parciales y saldo pendiente por apartado.",
-            "Seguimiento de entregas, vencimientos y cancelaciones."
+            "Cero clientes basura en res.partner: datos del cliente (nombre y teléfono de 10 dígitos) almacenados en el propio apartado AP/YY/NNNNN.",
+            "Reserva real de inventario (stock.move) hacia la ubicación interna Apartados con devolución automática al cancelar y salida al entregar.",
+            "Productos técnicos preconfigurados (Anticipo de apartado y Aplicacion de anticipo de apartado) sin impuestos para cuadre exacto en caja.",
+            "Buscador A–Z en vivo en el POS con acciones directas: Abonar, Entregar, Cancelar apartado y Cancelar y reembolsar.",
+            "Soporte para liquidar el saldo manteniendo la mercancía apartada o entregarla en el momento (ApartadoSettlementPopup).",
+            "Historial completo en pos.apartado.payment, trazabilidad en chatter (mail) y prevención de sobrepagos o reembolsos mayores al neto abonado."
         ],
         "usage_steps": [
-            "Instalar pos_apartados y habilitar la opción en la configuración del POS.",
-            "Crear un apartado desde el carrito indicando referencia del cliente y abono inicial.",
-            "Gestionar abonos posteriores o liquidar y entregar desde la misma pantalla."
-        ]
+            "Instala pos_apartados (depende de point_of_sale, stock, product, account y mail). El módulo crea automáticamente los productos técnicos y la ubicación interna Apartados.",
+            "En Punto de venta › Configuración › Punto de venta abre tu caja, activa Apartados y asigna el Cliente genérico para apartados (y la ubicación de devolución si deseas una distinta).",
+            "En el POS agrega los productos al carrito, pulsa Apartado, captura nombre, teléfono a 10 dígitos, anticipo inicial y fecha límite.",
+            "Usa Buscar apartado para registrar abonos posteriores, entregar cuando el saldo llegue a $ 0.00 o cancelar (con o sin reembolso).",
+            "Supervisa saldos, fechas límite, abonos y movimientos de reserva desde Punto de venta › Apartados."
+        ],
+        "deploy_notes": "Sin dependencias de terceros (requiere point_of_sale, stock, product, account y mail). Licencia LGPL-3. Suite tests/test_pos_apartados.py: 6/6 pruebas aprobadas (8 con subpruebas) cubriendo validación de teléfono de 10 dígitos, rechazo de fecha límite inválida, cancelación con/sin reembolso y tope de reembolso contra el neto abonado. Incluye 3 pruebas QUnit JS en static/tests/pos_apartados_tests.js.",
+        "architecture": {
+            "nodes": [
+                {"id": "cfg", "label": "pos.config + productos", "sub": "cliente genérico · servicios", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "pos", "label": "POS (3 botones / 4 modales)", "sub": "crear, A–Z, abonar, entregar", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "apt", "label": "pos.apartado / payment", "sub": "AP/YY/NNNNN · sin res.partner", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "stk", "label": "stock.move Apartados", "sub": "reserva, retorno o entrega", "col": 2, "row": 1, "tone": "teal"}
+            ],
+            "edges": [["cfg", "apt"], ["pos", "apt"], ["apt", "stk"]]
+        }
     },
     "pos_garantias_piezas": {
         "title": "POS Garantías de Productos",
