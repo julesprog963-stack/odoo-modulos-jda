@@ -1032,6 +1032,51 @@ const bridgeGuides = {
       ["¿Se duplican asistencias si pulso Resincronizar todo (Stamp=0)?", "No. La sincronización hacia hr.attendance es idempotente y el antirrebote (debounce_seconds) marca repeticiones cercanas como Rebote ignorado."],
       ["¿Qué endpoints expone el controlador ADMS?", "Expone 7 rutas: /iclock/cdata, /iclock/getrequest, /iclock/devicecmd, /iclock/registry, /iclock/push, /iclock/ping y /iclock/querydata (límite de 2 MB por petición)."]
     ]
+  },
+  hr_pago_horas: {
+    scope: "Aplicación completa de nómina semanal para Odoo 17 Community: hub semanal Lun → Dom, menú rápido OWL (⋮), retardos ('Panes') con fondo común mensual, vacaciones LFT (Art. 76/77), festivos, préstamos POS, aguinaldo Art. 87 y tickets PDF térmicos de 58 mm.",
+    labTitle: "Entorno de prueba · Odoo 17 · 37 pruebas + 2 PDF 58 mm",
+    lab: "Base aislada nom_lab con btree_gist, hr_zk_adms, pos_abonos_cuenta_cliente y hr_pago_horas 17.0.1.13.0 en es_MX. Se sembraron horario partido + domingo 6.00 h, escala de Panes, 3 empleados ficticios (Ana Demo, Carlos Méndez Demo Art. 76 y Luis Herrera Demo Art. 77), préstamo POS ($ 1,500 / cuota $ 250), 2 semanas completas (1 pagada y 1 borrador), corte del fondo común ($ 130.00 repartidos al centavo), aguinaldo 2026 y ambos PDFs térmicos de 58 mm.",
+    labExtra: "Suites test_pago_horas.py (16), test_vacaciones_lft.py (14), test_panes_corte.py (4) y test_aguinaldo.py (3): 36/37 aprobadas en BD virgen (45 con subpruebas); test_07 confirmó la acción PDF tras establecer external_report_layout_id en la compañía.",
+    relatedTitle: "Módulos integrados en la suite",
+    related: [
+      ["hr_zk_adms", "ZKTeco ADMS Asistencia Biométrica"],
+      ["pos_abonos_cuenta_cliente", "Abonos y Préstamos en Cuenta de Cliente"]
+    ],
+    steps: [
+      ["Semana", "hr_pago_horas-semana", "Hub central en Nómina › Nómina semanal",
+       "Desde Semana Lun 21 dic – Dom 27 dic 2026 se ejecutan Cargar / Recalcular semana, Cargar abonos, Confirmar pagos y Tickets PDF (58 mm). El banner superior indica el corte aplicado (Panes Diciembre 2026) y la tabla resume horas (172:30), retardos, abonos POS ($ 250.00), bonos del fondo ($ 40.63 + $ 44.65 + $ 44.72 = $ 130.00) y neto por empleado.",
+       "La pestaña Préstamos y Abonos permite ajustar cuotas antes de confirmar toda la semana."],
+      ["Recibo", "hr_pago_horas-recibo", "Desglose cronológico Lun → Dom y pestañas",
+       "El recibo NOM-2026-0055 de Ana Demo muestra tarifa ($ 100.00/h), regla de retardos, 59:30 h programadas/pagables (con domingo 8:30–14:00 redondeado a 6.00 h) y las 4 pestañas: Asistencia y Retardos, Préstamos y Piezas (Saldos), Otros bonos / deducciones y Observaciones.",
+       "En Lun 21 dic (8:07 am – 2:00 pm) se aplican 7 min de retardo = $ 60.00 en amarillo Retardo."],
+      ["Menú ⋮", "hr_pago_horas-menu-fila", "Acciones rápidas OWL por fila (dia_acciones_field)",
+       "Al pulsar ⋮ en cualquier fila en borrador se despliegan las acciones inmediatas: Marcar festivo (todos / solo este empleado / solo este turno), Usar como vacaciones promedio, contrato o ½ día, Justificar retardo ($0) y Rango / nombre personalizado…",
+       "Quitar un festivo nunca borra festivos globales; guarda una excepción exclusiva en ese recibo."],
+      ["Retardos", "hr_pago_horas-panes-regla", "Reglas de Panes y horas pagables por día",
+       "En Nómina › Configuración › Reglas de retardos se configura la tolerancia de salida temprana (5 min), tope de minutos extra, proyección de turnos en curso de hoy, la escala por minutos (0–3 tolerancia, 4 → $50, 5–9 → $60, …, ≥35 min → 1 hora o % del día) y la pestaña Horas pagables por día (domingo 6.00 h).",
+       "Los segundos se truncan a minutos completos: 8:03:59 entra en tolerancia (3 min); 8:04:00 sanciona (4 min)."],
+      ["Fondo Panes", "hr_pago_horas-panes-corte", "Corte mensual y reparto proporcional exacto",
+       "En Panes (Fondo común) el corte Panes Diciembre 2026 acumula $ 130.00 sobre 171:11 horas reales cerradas (excluyendo redondeos de domingo, vacaciones y proyecciones) y reparte con método de resto mayor: Ana $ 44.72 (34.40%), Carlos $ 44.65 (34.35%) y Luis $ 40.63 (31.25%), sumando $ 130.00 exactos.",
+       "Mientras ningún recibo haya sido pagado tras aplicarlo, el botón amarillo Revertir corte permite reabrirlo."],
+      ["Vacaciones", "hr_pago_horas-vacaciones", "Vacaciones LFT (Art. 76 fijos y Art. 77 discontinuos)",
+       "Reglas de vacaciones (LFT) vincula el tipo Vacaciones Pagadas (LFT), define corte automático (>1 año anual ene–dic · ≤1 año aniversario), prima vacacional (25.00%), 2 decimales exactos para Art. 77, plazos legales (6 y 18 meses) y la tabla oficial Art. 76 de 12 a 32 días.",
+       "Si el empleado checa asistencia en un día con vacaciones aprobadas, el sistema devuelve el saldo automáticamente."],
+      ["Aguinaldo", "hr_pago_horas-aguinaldo", "Cálculo anual Art. 87 LFT y tickets individuales",
+       "Aguinaldo 2026 calcula 15.00 días (editable a 14) sobre 365 días base usando Horario contratado (hrs sem. ÷ 7) o Promedio Art. 89. Distingue fijos de año completo (Ana $ 12,750.00, Carlos $ 11,475.00) y proporcionales por días efectivos (Luis 12 días → $ 356.30), con botón Ticket PDF 58 mm por fila.",
+       "Al confirmar pagado bloquea modificaciones históricas igual que los recibos semanales."],
+      ["Tickets 58 mm", "hr_pago_horas-ticket", "Comprobantes PDF térmicos de Nómina y Aguinaldo",
+       "Ambos reportes QWeb (58 × 200 mm) se imprimen sin bloque de firma: el ticket de nómina usa nomenclatura Panes (sin palabras 'multas/retardos'), omite filas Falta/Pendiente y detalla horas, Panes, abonos de préstamos con saldo restante ($ 1,250.00) y neto ($ 5,640.00); el de aguinaldo resume base diaria, días trabajados y total ($ 12,750.00).",
+       "Compatibles con impresión térmica directa o por navegador en impresoras de 58 mm."]
+    ],
+    help: [
+      ["Error al instalar por restricción hr_pago_empleado_no_overlap_paid", "Ejecuta CREATE EXTENSION IF NOT EXISTS btree_gist; en la base PostgreSQL antes de instalar o actualizar hr_pago_horas."],
+      ["No imprime el PDF de 58 mm en una base nueva", "Configura primero el diseño de documentos de la compañía (Ajustes › Empresas › Configurar diseño del documento / external_report_layout_id)."],
+      ["El domingo de 5.5 h no paga 6.00 h en nómina", "Añade una fila en Reglas de retardos › Horas pagables por día con Día = Domingo y Horas pagables = 6.00."],
+      ["El reparto de Panes muestra menos horas que el recibo", "Es correcto: el fondo común usa únicamente horas reales trabajadas cerradas, excluyendo proyecciones, vacaciones, festivos y redondeos de nómina."],
+      ["Un empleado checó en un día que tenía vacaciones aprobadas", "El módulo concilia automáticamente (_reconcile_worked_vacation_day): rechaza o divide la solicitud y devuelve el día (o medio día si hubo traslape real) al saldo."],
+      ["Error al actualizar pos_abonos_cuenta_cliente junto con nómina", "Actualiza siempre pos_abonos_cuenta_cliente junto con pos_origin_cashier en el mismo comando (-u pos_abonos_cuenta_cliente,pos_origin_cashier)."]
+    ]
   }
 };
 
@@ -1204,7 +1249,15 @@ const guideTargets = {
   "hr_zk_adms-usuarios":[0.5,13,99,32],
   "hr_zk_adms-empleado":[50,84,48,7],
   "hr_zk_adms-checadas":[0.5,13,99,31],
-  "hr_zk_adms-asistencias":[22,13,52,49]
+  "hr_zk_adms-asistencias":[22,13,52,49],
+  "hr_pago_horas-semana":[0.5,74,99,25],
+  "hr_pago_horas-recibo":[0.5,76,99,23],
+  "hr_pago_horas-menu-fila":[74,55,23,33],
+  "hr_pago_horas-panes-regla":[0.5,64,99,35],
+  "hr_pago_horas-panes-corte":[0.5,72,99,27],
+  "hr_pago_horas-vacaciones":[0.5,71,99,28],
+  "hr_pago_horas-aguinaldo":[0.5,75,99,24],
+  "hr_pago_horas-ticket":[15,13,70,83]
 };
 
 function installGuide(mod, release, esc) {

@@ -42,7 +42,7 @@
       "category": "rrhh",
       "featured": true,
       "title": "Nómina Semanal por Horas y Retardos",
-      "tagline": "Suite completa de nómina semanal para Odoo 17 Community con LFT, retardos, fondo común, vacaciones, aguinaldo y tickets de 58 mm.",
+      "tagline": "Aplicación completa de nómina semanal para Odoo 17 Community (6,276 líneas): LFT Art. 76/77/87/89, retardos (Panes), fondo común, festivos, préstamos POS y tickets PDF de 58 mm.",
       "version": "17.0.1.13.0",
       "license": "LGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
@@ -61,28 +61,28 @@
       "external_depends": [],
       "companions": [],
       "overview": [
-        "Implementa una aplicación de nómina semanal completa para Odoo 17 Community sin depender de Enterprise. Centraliza la generación y recálculo de recibos desde un tablero semanal cronológico de lunes a domingo, integrando asistencias biométricas, tiempo personal, días festivos y deducciones por préstamos o compras a cuenta provenientes del Punto de Venta.",
-        "Separa el horario contratado del empleado de las horas laborales estándar de Odoo, admite vigencias temporales por fecha y aplica reglas configurables de horas pagables por día (por ejemplo, jornadas dominicales reducidas pagadas a horas completas). Para entornos multiusuario, garantiza integridad contable mediante inmutabilidad de recibos pagados/cancelados y una restricción de exclusión en PostgreSQL (btree_gist) que impide pagos traslapados simultáneos.",
-        "Incluye fondo común proporcional de retardos con redondeo por resto mayor, cálculo automático de vacaciones conforme a la Ley Federal del Trabajo (Art. 76 y Art. 77), conciliación automática cuando el empleado asiste en un día con vacaciones aprobadas, aguinaldo con ticket térmico y bonos o deducciones programadas."
+        "Implementa una aplicación completa de nómina semanal para Odoo 17 Community (application=True, licencia LGPL-3, sin depender de Enterprise). Centraliza el ciclo semanal en hr.nomina.semana con desglose cronológico Lun → Dom, generación/recálculo masivo, pago anticipado con proyección de turnos en curso, detección de jornada corrida e integración nativa con hr_zk_adms, hr_holidays y pos_abonos_cuenta_cliente.",
+        "Separa el horario contratado (horario_contratado_id) de las horas laborales estándar, soporta horarios temporales por fecha sin empalmes (hr.empleado.horario.vigencia), bonos/deducciones programados (5 frecuencias en hr.empleado.bono.programado) y reglas de horas pagables fijas por día (hr.retardo.dia.horas, ej. domingo 8:30–14:00 = 5.5 h reales pagadas a 6.00 h). En PostgreSQL blinda la operación concurrente mediante inmutabilidad de recibos pagados/cancelados y la restricción de exclusión btree_gist (hr_pago_empleado_no_overlap_paid).",
+        "Incorpora escala configurable de retardos ('Panes', truncando a minutos completos), fondo común mensual (hr.panes.corte) repartido proporcionalmente solo sobre horas reales cerradas con redondeo de centavos por resto mayor y botón Revertir corte, vacaciones LFT (Art. 76 fijos y Art. 77 discontinuos con devolución automática si hay checada y prima vacacional 25%), días festivos con confirmación semanal, aguinaldo Art. 87, menú rápido OWL (⋮) por fila y tickets térmicos PDF de 58 mm (nómina y aguinaldo)."
       ],
       "highlights": [
-        "Hub semanal con recálculo masivo, desglose Lun → Dom, pago anticipado y detección de jornada corrida.",
-        "Reglas configurables de retardos (tolerancia, monto fijo, descuento por hora o porcentaje del día) con justificación manual.",
-        "Fondo común mensual repartido proporcionalmente solo sobre horas trabajadas reales, con botón de reversión antes del cobro.",
-        "Vacaciones LFT (Art. 76 fijos y Art. 77 discontinuos), prima vacacional configurable y devolución automática si hay checada.",
-        "Días festivos automáticos por contrato o con asistente de confirmación por semana sin alterar festivos globales.",
-        "Integración segura con abonos y préstamos de POS validando titularidad, empresa y saldo en servidor.",
-        "Tickets PDF térmicos de 58 mm para nómina y aguinaldo con saldos actualizados y días de vacaciones restantes."
+        "Hub semanal (hr.nomina.semana) con recálculo masivo, confirmación en bloque, alertas post-pago y menú rápido OWL (⋮) por fila.",
+        "Escala de retardos ('Panes') con tolerancia, monto fijo, descuento por hora o % del día, justificación manual y horas fijas por día (domingo 6.00 h).",
+        "Fondo común mensual (hr.panes.corte) repartido al centavo por resto mayor únicamente sobre horas trabajadas reales cerradas, reversible antes del cobro.",
+        "Vacaciones LFT (Art. 76 / Art. 77 con 2 decimales exactos, prima 25%, pago por contrato o promedio Art. 89 y devolución automática si asiste).",
+        "Días festivos LFT automáticos o con asistente de confirmación semanal y excepciones por recibo sin alterar festivos globales.",
+        "Descuento idempotente de préstamos y piezas de pos_abonos_cuenta_cliente validando titularidad, empresa y saldo en servidor.",
+        "Aguinaldo Art. 87 (15 días editables) y dos reportes QWeb térmicos de 58 mm (nómina sin filas Falta ni firma, y aguinaldo)."
       ],
       "usage_steps": [
-        "Asegurar que la base PostgreSQL disponga de la extensión btree_gist e instalar hr_pago_horas junto con sus dependencias (hr_attendance, hr_holidays, hr_zk_adms y pos_abonos_cuenta_cliente).",
-        "Configurar en Nómina › Configuración las reglas de horas pagables por día, la escala de retardos, los parámetros de vacaciones LFT y los días festivos.",
-        "Asignar a cada empleado su horario contratado (y vigencias temporales si aplica), tarifa por hora y, opcionalmente, bonos o deducciones programadas.",
-        "Abrir Nómina › Nómina semanal, crear o seleccionar la semana y ejecutar Cargar / Recalcular semana para generar los recibos en borrador.",
-        "Usar el menú rápido de fila (⋮) para aplicar festivos, vacaciones de día completo o medio día, o justificar retardos antes de confirmar el pago.",
-        "Confirmar el pago del recibo para aplicar abonos de forma idempotente, bloquear modificaciones históricas e imprimir el ticket de 58 mm."
+        "Habilitar la extensión PostgreSQL btree_gist (CREATE EXTENSION IF NOT EXISTS btree_gist;) e instalar hr_pago_horas junto con hr_zk_adms y pos_abonos_cuenta_cliente.",
+        "Configurar en Nómina › Configuración las Reglas de retardos (escala y horas por día), Reglas de vacaciones (LFT), Días festivos (LFT) y Bonos programados.",
+        "Asignar a cada empleado su tarifa por hora, horario contratado, fecha de ingreso, esquema LFT (Art. 76/77) y contacto de saldos si tiene préstamos POS.",
+        "Abrir Nómina › Nómina semanal, pulsar Cargar / Recalcular semana y, cuando aplique, confirmar el modo de los días festivos de la semana.",
+        "Usar el menú rápido (⋮) de cada fila del recibo para aplicar festivos, vacaciones (promedio, contrato o ½ día) o justificar retardos ($0).",
+        "Cerrar el corte mensual en Panes (Fondo común), revisar Préstamos y Abonos, pulsar Confirmar pagos e imprimir los Tickets PDF (58 mm) o calcular Aguinaldo."
       ],
-      "deploy_notes": "Requiere la extensión PostgreSQL btree_gist para la restricción de no traslape en recibos pagados (hr_pago_empleado_no_overlap_paid). En entornos con pos_abonos_cuenta_cliente, actualizar siempre junto con pos_origin_cashier.",
+      "deploy_notes": "Requiere la extensión PostgreSQL btree_gist para la restricción de exclusión hr_pago_empleado_no_overlap_paid en recibos pagados y tener configurado el diseño de reporte de empresa (external_report_layout_id) antes de imprimir PDFs. Sin dependencias de terceros (requiere hr, hr_attendance, hr_holidays, hr_zk_adms y pos_abonos_cuenta_cliente; licencia LGPL-3). Si actualizas pos_abonos_cuenta_cliente, hazlo siempre junto con pos_origin_cashier. Suite automatizada (4 archivos, 37 pruebas / 45 con subpruebas): 36/37 aprobadas en BD virgen y test_07 confirmado en su impresión PDF tras fijar external_report_layout_id.",
       "architecture": {
         "nodes": [
           {
@@ -96,14 +96,14 @@
           {
             "id": "vac",
             "label": "Vacaciones LFT",
-            "sub": "hr.leave",
+            "sub": "hr.leave (Art.76/77)",
             "col": 0,
             "row": 1,
             "tone": "neutral"
           },
           {
             "id": "pos",
-            "label": "Préstamos / Abonos",
+            "label": "Préstamos POS",
             "sub": "pos.customer.account",
             "col": 0,
             "row": 2,
@@ -119,15 +119,15 @@
           },
           {
             "id": "rec",
-            "label": "Recibo de Pago",
-            "sub": "hr.pago.empleado",
+            "label": "Recibo + ⋮ OWL",
+            "sub": "btree_gist / pagos",
             "col": 2,
             "row": 0,
             "tone": "teal"
           },
           {
             "id": "panes",
-            "label": "Fondo Común",
+            "label": "Fondo Panes",
             "sub": "hr.panes.corte",
             "col": 2,
             "row": 2,
@@ -135,8 +135,8 @@
           },
           {
             "id": "pdf",
-            "label": "Ticket 58 mm",
-            "sub": "PDF QWeb / Aguinaldo",
+            "label": "Tickets 58 mm",
+            "sub": "Nómina / Aguinaldo",
             "col": 3,
             "row": 1,
             "tone": "neutral"
