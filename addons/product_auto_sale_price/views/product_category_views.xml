@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_product_category_form_auto_price" model="ir.ui.view">
+        <field name="name">product.category.form.auto.price</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='first']" position="after">
+                <group string="Precio de venta automático">
+                    <group>
+                        <field name="x_default_auto_price_enabled"/>
+                        <field name="x_default_formula_type"/>
+                        <field name="x_default_formula_value"
+                               invisible="not x_default_formula_type"/>
+                    </group>
+                    <group>
+                        <div colspan="2" class="text-muted small mb-2">
+                            Los productos sin fórmula propia heredan esta regla automáticamente.
+                            Al modificarla se recalculan los que tienen el cálculo activo.
+                        </div>
+                        <div colspan="2">
+                            <button name="action_recompute_category_products"
+                                    type="object"
+                                    string="Recalcular productos"
+                                    class="btn btn-secondary btn-sm"
+                                    icon="fa-refresh"/>
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

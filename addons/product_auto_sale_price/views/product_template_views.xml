@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_product_template_form_auto_price" model="ir.ui.view">
+        <field name="name">product.template.form.auto.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']/group[1]" position="after">
+                <group string="Precio de venta automático">
+                    <group>
+                        <field name="x_auto_price_enabled"/>
+                        <field name="x_formula_type"
+                               invisible="not x_auto_price_enabled"
+                               placeholder="Heredar de categoría"/>
+                        <field name="x_formula_value"
+                               invisible="not x_auto_price_enabled or not x_formula_type"/>
+                    </group>
+                    <group invisible="not x_auto_price_enabled">
+                        <field name="x_formula_source" widget="badge"
+                               decoration-info="x_formula_source == 'category'"
+                               decoration-primary="x_formula_source == 'product'"/>
+                        <field name="x_formula_type_effective"/>
+                        <field name="x_formula_value_effective"/>
+                        <div colspan="2" class="pt-1">
+                            <button name="action_recompute_sale_price"
+                                    type="object"
+                                    string="Recalcular ahora"
+                                    class="btn btn-secondary btn-sm"
+                                    icon="fa-refresh"/>
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_template_tree_auto_price" model="ir.ui.view">
+        <field name="name">product.template.tree.auto.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='list_price']" position="after">
+                <field name="x_auto_price_enabled" optional="show"/>
+                <field name="x_formula_source" optional="hide" widget="badge"
+                       decoration-info="x_formula_source == 'category'"
+                       decoration-primary="x_formula_source == 'product'"/>
+                <field name="x_formula_type_effective" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_template_search_auto_price" model="ir.ui.view">
+        <field name="name">product.template.search.auto.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_to_sell']" position="after">
+                <separator/>
+                <filter string="Precio automático" name="filter_auto_price"
+                        domain="[('x_auto_price_enabled', '=', True)]"/>
+                <filter string="Heredando de categoría" name="filter_auto_price_category"
+                        domain="[('x_auto_price_enabled', '=', True), ('x_formula_source', '=', 'category')]"/>
+                <filter string="Fórmula propia" name="filter_auto_price_product"
+                        domain="[('x_auto_price_enabled', '=', True), ('x_formula_source', '=', 'product')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

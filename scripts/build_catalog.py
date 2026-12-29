@@ -56,6 +56,7 @@ CATEGORIES = [
 # Módulos cuyo código fuente vive fuera de ADDONS_ROOT
 MODULE_ROOT_OVERRIDES: dict[str, pathlib.Path] = {
     "website_mp4_media": pathlib.Path("/home/itadmin/Escritorio/odoo-website-mp4-media"),
+    "product_auto_sale_price": pathlib.Path(__file__).resolve().parent.parent / "addons",
 }
 
 # Dependencias externas de terceros (no incluidas en este repositorio)
@@ -83,7 +84,7 @@ EXTERNAL_DEPENDS: dict[str, dict[str, str]] = {
     },
 }
 
-# 36 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
+# 37 módulos generales curados (excluye terceros/OCA, respaldos y módulos con marca/parches privados)
 MODULE_PLAN: list[tuple[str, str, bool]] = [
     # RR. HH. y Nómina (2)
     ("hr_pago_horas", "rrhh", True),
@@ -115,9 +116,10 @@ MODULE_PLAN: list[tuple[str, str, bool]] = [
     ("purchase_supplier_uom", "inventario", False),
     ("stock_receipt_purchase_price", "inventario", False),
     ("stock_receipt_review", "inventario", False),
-    # Ventas y Facturación (5)
+    # Ventas y Facturación (6)
     ("account_payment_pos_ticket", "ventas", False),
     ("minimum_pricelist_rule", "ventas", False),
+    ("product_auto_sale_price", "ventas", False),
     ("product_pricelist_brand_rule", "ventas", False),
     ("sale_quotation_direct_pdf", "ventas", False),
     ("sale_report_compact", "ventas", False),
@@ -1358,6 +1360,46 @@ EDITORIAL: dict[str, dict[str, Any]] = {
                 ["dlg", "att"],
                 ["opt", "att"],
                 ["att", "pub"]
+            ]
+        }
+    },
+    "product_auto_sale_price": {
+        "title": "Precio de Venta Automático",
+        "tagline": "Calcula list_price desde el costo con herencia dinámica de categoría, sincronización de variantes, validaciones y recálculo masivo.",
+        "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_auto_sale_price",
+        "apps_downloads": 6,
+        "overview": [
+            "Calcula automáticamente el precio de venta (list_price) en product.template a partir del costo (standard_price) usando tres fórmulas configurables: porcentaje (costo × (1 + valor/100)), coeficiente (costo × valor) y suma fija (costo + valor), redondeadas con la moneda del producto y limitadas a valores no negativos.",
+            "En la versión 17.0.2.0.0 se corrigió la herencia de categoría para que sea verdaderamente dinámica: al crear un producto o cambiar de categoría solo se hereda la activación por defecto (x_auto_price_enabled), sin copiar la fórmula al producto. Así x_formula_source permanece en Categoría y cualquier cambio en la regla de la categoría actualiza automáticamente a los productos que la heredan.",
+            "También intercepta cambios directos de standard_price en product.product (para productos de una variante, ej. costeo o recepciones), valida fórmulas inválidas (coeficientes negativos o porcentajes menores a -100 %), respeta skip_auto_sale_price para evitar bucles e incluye filtros de búsqueda, botones de recálculo con notificación toast y 7 pruebas automatizadas en Odoo 17."
+        ],
+        "highlights": [
+            "Tres fórmulas nativas: porcentaje (+%), coeficiente (×) y suma fija (+$) con redondeo por moneda.",
+            "Herencia dinámica real producto → categoría (badge Categoría / Producto y actualización en cascada).",
+            "Sincronización al cambiar standard_price directamente en product.product (variantes únicas).",
+            "Validaciones @api.constrains (factor ≥ 0, porcentaje ≥ -100 %), piso en 0.0 y contexto skip_auto_sale_price.",
+            "Bloque a ancho completo en producto, filtros en búsqueda, botones Recalcular ahora / Recalcular productos y acción masiva con notificación.",
+            "Suite tests/test_auto_sale_price.py: 7/7 pruebas aprobadas (9 con subpruebas) en Odoo 17."
+        ],
+        "usage_steps": [
+            "Instalar product_auto_sale_price (solo requiere product; licencia LGPL-3, sin dependencias de terceros).",
+            "En una categoría de producto activar Activar cálculo automático por defecto, elegir tipo (Porcentaje, Coeficiente o Suma fija) y valor.",
+            "En los productos nuevos dentro de esa categoría se activa automáticamente y heredan la regla (Origen: Categoría).",
+            "Para un producto puntual puedes indicar una fórmula propia (Origen: Producto) sin afectar al resto de la categoría.",
+            "Usar Recalcular ahora, Recalcular productos (en categoría) o la acción masiva Recalcular precios de venta desde la lista."
+        ],
+        "deploy_notes": "Solo depende de product (sin terceros). Actualización 17.0.2.0.0 100 % compatible con versiones previas (conserva nombres de campo existentes).",
+        "architecture": {
+            "nodes": [
+                {"id": "cat", "label": "product.category", "sub": "Regla por defecto", "col": 0, "row": 0, "tone": "neutral"},
+                {"id": "var", "label": "product.product", "sub": "Cambio standard_price", "col": 0, "row": 2, "tone": "neutral"},
+                {"id": "tmpl", "label": "product.template", "sub": "_apply_auto_sale_price()", "col": 1, "row": 1, "tone": "primary"},
+                {"id": "out", "label": "list_price + UI", "sub": "Redondeo / Notificación", "col": 2, "row": 1, "tone": "teal"}
+            ],
+            "edges": [
+                ["cat", "tmpl"],
+                ["var", "tmpl"],
+                ["tmpl", "out"]
             ]
         }
     },

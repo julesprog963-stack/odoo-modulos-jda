@@ -1115,6 +1115,37 @@ const bridgeGuides = {
       ["¿Qué ocurre con videos de YouTube o Vimeo existentes?", "El módulo solo intercepta URLs con la marca #website_local_video o data-website-local-video='1'; cualquier video externo delega en this._super(...arguments)."],
       ["Un archivo no se acepta al subir", "Solo se permiten archivos con MIME video/mp4 o extensión .mp4 cuando el navegador no envía tipo MIME."]
     ]
+  },
+  product_auto_sale_price: {
+    scope: "Configura fórmulas automáticas de precio de venta (porcentaje, coeficiente o suma fija) en categorías y productos, con herencia dinámica real, sincronización de variantes y acción masiva con notificación.",
+    labTitle: "Entorno de prueba · Odoo 17 · 7/7 pruebas OK",
+    lab: "Base aislada pasp_lab (Odoo 17.0 + Postgres 16) con product y product_auto_sale_price 17.0.2.0.0. Se sembraron la categoría Componentes Demo (Porcentaje 25.00 %) y 4 productos ficticios: DEMO-01 heredando (costo $200 → $250), DEMO-02 con fórmula propia Suma fija +$120 (costo $400 → $520), DEMO-03 heredando (costo $80 → $100) y DEMO-04 manual.",
+    labExtra: "Suite tests/test_auto_sale_price.py: 7/7 pruebas aprobadas (0 fallos, 0 errores; 9 con subpruebas) validando las 3 fórmulas, herencia dinámica en create()/onchange()/write(), propagación en product.product, validaciones, piso en 0.0, notificaciones y protección skip_auto_sale_price.",
+    relatedTitle: "Módulos relacionados en Ventas",
+    related: [
+      ["minimum_pricelist_rule", "Regla de precio mínimo"],
+      ["product_pricelist_brand_rule", "Reglas por marca"]
+    ],
+    steps: [
+      ["Categoría", "product_auto_sale_price-categoria", "Regla por defecto en categoría",
+       "En la ficha de Componentes Demo aparece el bloque a ancho completo Precio de venta automático con Activar cálculo automático por defecto, Tipo de fórmula (Porcentaje), Valor (25.00) y el botón Recalcular productos.",
+       "Al cambiar el tipo o valor en la categoría, se recalculan automáticamente todos los productos que la heredan (sin sobrescribir los que tienen fórmula propia)."],
+      ["Heredado", "product_auto_sale_price-producto-cat", "Herencia dinámica en producto",
+       "En [DEMO-01] Sensor de Presión Demo (costo $ 200.00), Tipo de fórmula queda vacío (placeholder Heredar de categoría), el badge Origen de fórmula muestra Categoría en azul verdoso y Sales Price se calcula automáticamente en $ 250.00.",
+       "Como no se copia la fórmula al producto, cualquier cambio futuro en Componentes Demo se propaga solo."],
+      ["Propio", "product_auto_sale_price-producto-propio", "Sobreescritura con fórmula propia",
+       "En [DEMO-02] Bomba Hidráulica Demo (costo $ 400.00) se eligió Suma fija = 120.00. El badge cambia a Producto y Sales Price pasa a $ 520.00, quedando protegido frente a cambios en la categoría.",
+       "Debajo se muestra el botón Recalcular ahora para forzar el cálculo y confirmar con notificación."],
+      ["Acción masiva", "product_auto_sale_price-lista", "Lista de productos y recálculo en bloque",
+       "En la vista de lista se agrega la columna opcional Precio de venta automático y, al seleccionar registros, el menú Actions ofrece Recalcular precios de venta.",
+       "Al ejecutarla se muestra una notificación con la cantidad de productos actualizados y sin cambios; también existen filtros rápidos en el buscador."]
+    ],
+    help: [
+      ["El producto no hereda los cambios de la categoría", "Comprueba que el campo Tipo de fórmula del producto esté vacío (Origen = Categoría) y que Precio de venta automático esté marcado."],
+      ["El precio no cambió al modificar el costo en una variante", "La sincronización desde product.product aplica a productos de una sola variante con Precio de venta automático activo."],
+      ["Error al guardar coeficiente negativo o porcentaje < -100 %", "Es una validación preventiva (@api.constrains) para evitar precios inválidos o negativos."],
+      ["¿Qué ocurre si una suma fija negativa deja el precio bajo cero?", "El cálculo aplica piso automático en 0.0 y redondea con la moneda del producto."]
+    ]
   }
 };
 
@@ -1301,7 +1332,11 @@ const guideTargets = {
   "website_mp4_media-fondo-dialog":[56.9,51.3,23.8,5.2],
   "website_mp4_media-fondo":[13.0,30.8,74.0,69.0],
   "website_mp4_media-desktop":[13.0,30.8,74.0,68.5],
-  "website_mp4_media-mobile":[38.5,28.3,22.8,24.5]
+  "website_mp4_media-mobile":[38.5,28.3,22.8,24.5],
+  "product_auto_sale_price-categoria":[2.5,39.5,95,14.5],
+  "product_auto_sale_price-producto-cat":[2.5,82.5,95,16.5],
+  "product_auto_sale_price-producto-propio":[2.5,82.5,95,16.5],
+  "product_auto_sale_price-lista":[54.8,30.0,15.4,4.2]
 };
 
 function installGuide(mod, release, esc) {

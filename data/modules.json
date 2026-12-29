@@ -6,7 +6,7 @@
     "odoo_version": "17.0 Community",
     "repo_url": "https://github.com/julesprog963-stack/odoo-modulos-jda",
     "generated_at": "2026-12-29",
-    "total_modules": 36,
+    "total_modules": 37,
     "featured_count": 6
   },
   "categories": [
@@ -7146,6 +7146,152 @@
         "install": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -i minimum_pricelist_rule --stop-after-init",
         "update": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -u minimum_pricelist_rule --stop-after-init",
         "test": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_PRUEBAS> --test-tags /minimum_pricelist_rule --stop-after-init"
+      }
+    },
+    {
+      "slug": "product_auto_sale_price",
+      "category": "ventas",
+      "featured": false,
+      "title": "Precio de Venta Automático",
+      "tagline": "Calcula list_price desde el costo con herencia dinámica de categoría, sincronización de variantes, validaciones y recálculo masivo.",
+      "version": "17.0.2.0.0",
+      "license": "LGPL-3",
+      "author": "Julio César Arias Gaytán · JDA Solutions",
+      "application": false,
+      "depends": [
+        "product"
+      ],
+      "internal_depends": [],
+      "external_depends": [],
+      "companions": [],
+      "apps_url": "https://apps.odoo.com/apps/modules/17.0/product_auto_sale_price",
+      "apps_downloads": 6,
+      "overview": [
+        "Calcula automáticamente el precio de venta (list_price) en product.template a partir del costo (standard_price) usando tres fórmulas configurables: porcentaje (costo × (1 + valor/100)), coeficiente (costo × valor) y suma fija (costo + valor), redondeadas con la moneda del producto y limitadas a valores no negativos.",
+        "En la versión 17.0.2.0.0 se corrigió la herencia de categoría para que sea verdaderamente dinámica: al crear un producto o cambiar de categoría solo se hereda la activación por defecto (x_auto_price_enabled), sin copiar la fórmula al producto. Así x_formula_source permanece en Categoría y cualquier cambio en la regla de la categoría actualiza automáticamente a los productos que la heredan.",
+        "También intercepta cambios directos de standard_price en product.product (para productos de una variante, ej. costeo o recepciones), valida fórmulas inválidas (coeficientes negativos o porcentajes menores a -100 %), respeta skip_auto_sale_price para evitar bucles e incluye filtros de búsqueda, botones de recálculo con notificación toast y 7 pruebas automatizadas en Odoo 17."
+      ],
+      "highlights": [
+        "Tres fórmulas nativas: porcentaje (+%), coeficiente (×) y suma fija (+$) con redondeo por moneda.",
+        "Herencia dinámica real producto → categoría (badge Categoría / Producto y actualización en cascada).",
+        "Sincronización al cambiar standard_price directamente en product.product (variantes únicas).",
+        "Validaciones @api.constrains (factor ≥ 0, porcentaje ≥ -100 %), piso en 0.0 y contexto skip_auto_sale_price.",
+        "Bloque a ancho completo en producto, filtros en búsqueda, botones Recalcular ahora / Recalcular productos y acción masiva con notificación.",
+        "Suite tests/test_auto_sale_price.py: 7/7 pruebas aprobadas (9 con subpruebas) en Odoo 17."
+      ],
+      "usage_steps": [
+        "Instalar product_auto_sale_price (solo requiere product; licencia LGPL-3, sin dependencias de terceros).",
+        "En una categoría de producto activar Activar cálculo automático por defecto, elegir tipo (Porcentaje, Coeficiente o Suma fija) y valor.",
+        "En los productos nuevos dentro de esa categoría se activa automáticamente y heredan la regla (Origen: Categoría).",
+        "Para un producto puntual puedes indicar una fórmula propia (Origen: Producto) sin afectar al resto de la categoría.",
+        "Usar Recalcular ahora, Recalcular productos (en categoría) o la acción masiva Recalcular precios de venta desde la lista."
+      ],
+      "deploy_notes": "Solo depende de product (sin terceros). Actualización 17.0.2.0.0 100 % compatible con versiones previas (conserva nombres de campo existentes).",
+      "architecture": {
+        "nodes": [
+          {
+            "id": "cat",
+            "label": "product.category",
+            "sub": "Regla por defecto",
+            "col": 0,
+            "row": 0,
+            "tone": "neutral"
+          },
+          {
+            "id": "var",
+            "label": "product.product",
+            "sub": "Cambio standard_price",
+            "col": 0,
+            "row": 2,
+            "tone": "neutral"
+          },
+          {
+            "id": "tmpl",
+            "label": "product.template",
+            "sub": "_apply_auto_sale_price()",
+            "col": 1,
+            "row": 1,
+            "tone": "primary"
+          },
+          {
+            "id": "out",
+            "label": "list_price + UI",
+            "sub": "Redondeo / Notificación",
+            "col": 2,
+            "row": 1,
+            "tone": "teal"
+          }
+        ],
+        "edges": [
+          [
+            "cat",
+            "tmpl"
+          ],
+          [
+            "var",
+            "tmpl"
+          ],
+          [
+            "tmpl",
+            "out"
+          ]
+        ]
+      },
+      "models_new": [],
+      "models_ext": [
+        "product.category",
+        "product.product",
+        "product.template"
+      ],
+      "controllers": [],
+      "js_files": [],
+      "qweb_files": [],
+      "xml_views": [
+        "data/server_actions.xml",
+        "views/product_category_views.xml",
+        "views/product_template_views.xml"
+      ],
+      "views": [
+        {
+          "model": "product.template",
+          "type": "extension",
+          "parent": "product.product_template_form_view",
+          "id": "view_product_template_form_auto_price"
+        },
+        {
+          "model": "product.template",
+          "type": "extension",
+          "parent": "product.product_template_tree_view",
+          "id": "view_product_template_tree_auto_price"
+        },
+        {
+          "model": "product.template",
+          "type": "extension",
+          "parent": "product.product_template_search_view",
+          "id": "view_product_template_search_auto_price"
+        },
+        {
+          "model": "product.category",
+          "type": "extension",
+          "parent": "product.product_category_form_view",
+          "id": "view_product_category_form_auto_price"
+        }
+      ],
+      "report_files": [],
+      "security_xml": [],
+      "acl": [],
+      "test_files": [
+        "tests/test_auto_sale_price.py"
+      ],
+      "test_methods": 7,
+      "py_lines": 474,
+      "branch": "17.0",
+      "repo_url": "https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/product_auto_sale_price",
+      "zip_url": "https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/product_auto_sale_price.zip",
+      "cli": {
+        "install": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -i product_auto_sale_price --stop-after-init",
+        "update": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_DATOS> -u product_auto_sale_price --stop-after-init",
+        "test": "odoo-bin -c /etc/odoo/odoo.conf -d <BASE_PRUEBAS> --test-tags /product_auto_sale_price --stop-after-init"
       }
     },
     {
