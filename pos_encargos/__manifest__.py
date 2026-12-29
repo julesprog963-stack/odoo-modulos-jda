@@ -1,7 +1,7 @@
 {
     "name": "POS Encargos",
     "summary": "Encargos de piezas no catalogadas desde Punto de Venta",
-    "version": "17.0.11.2.0",
+    "version": "17.0.11.2.1",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
