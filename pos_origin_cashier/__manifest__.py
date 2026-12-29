@@ -1,6 +1,6 @@
 {
     "name": "POS Origin Cashier",
-    "summary": "Version corregida: guarda el cajero/empleado que envio la orden al cajero y lo muestra en vistas y reportes.",
+    "summary": "Track the salesperson/employee who originated a POS order across views and reports.",
     "description": "Version corregida para persistir el cajero origen en ordenes de POS enviadas a caja, evitando cambios no deseados durante el flujo de guardado, envio y cobro.",
     "version": "17.0.1.0.8",
     "category": "Point of Sale",

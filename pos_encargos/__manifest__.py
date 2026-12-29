@@ -1,6 +1,6 @@
 {
-    "name": "POS Encargos",
-    "summary": "Encargos de piezas no catalogadas desde Punto de Venta",
+    "name": "POS Special Orders",
+    "summary": "End-to-end special order workflow across POS, Purchasing, guided Receipts, ZPL labels, and WhatsApp.",
     "version": "17.0.11.2.1",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",

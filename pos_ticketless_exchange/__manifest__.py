@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "Intercambios sin ticket POS",
+    "name": "POS Ticketless Exchange",
     "version": "17.0.1.1.5",
-    "summary": "Registra intercambios sin ticket con cashier origen y trazabilidad en Punto de Venta.",
+    "summary": "Register product exchanges without an original receipt while keeping full origin traceability.",
     "category": "Punto de Venta",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",

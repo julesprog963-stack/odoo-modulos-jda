@@ -1,6 +1,6 @@
 {
     "name": "POS Associated Service",
-    "summary": "Associated service workflow for POS products",
+    "summary": "Automatically suggest or add linked services when selling an item in Point of Sale.",
     "description": "Adds associated service fields on products and a POS popup to add service lines alongside main products.",
     "version": "17.0.1.0.0",
     "category": "Point of Sale",

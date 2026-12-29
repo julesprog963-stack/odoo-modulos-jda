@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'Impresión Masiva de Etiquetas',
+    'name': "Mass Product Label Print",
     'version': '17.0.1.1.0',
-    'summary': 'Menú dedicado para imprimir etiquetas de múltiples productos con cantidades individuales',
+    'summary': "Dedicated menu to print product labels for multiple items with individual quantities.",
     'description': """
         Permite seleccionar múltiples variantes de producto y asignar
         cantidades individuales para la impresión masiva de etiquetas,

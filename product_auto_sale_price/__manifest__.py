@@ -2,7 +2,7 @@
     "name": "Product Automatic Sale Price",
     "version": "17.0.2.0.0",
     "category": "Product",
-    "summary": "Calculate sale price from cost with dynamic category inheritance, variant costing sync, validation and mass recompute.",
+    "summary": "Calculate sale price from cost with dynamic category inheritance, variant sync, validation, and mass recompute.",
     "author": "JDA SOLUTIONS",
     "website": "https://julesprog963-stack.github.io/odoo-modulos-jda/#/modulo/product_auto_sale_price",
     "license": "LGPL-3",

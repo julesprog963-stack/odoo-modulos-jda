@@ -1,6 +1,6 @@
 {
     "name": "Sale Report Compact Lines",
-    "summary": "Reduce spacing in quotation and sale order PDF lines.",
+    "summary": "Reduce vertical line spacing in quotation and sales order PDF reports.",
     "version": "17.0.1.0.1",
     "category": "Sales/Sales",
     "author": "JDA SOLUTIONS",

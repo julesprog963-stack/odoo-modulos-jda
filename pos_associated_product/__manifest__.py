@@ -1,6 +1,6 @@
 {
     "name": "POS Associated Product",
-    "summary": "Associated product workflow for POS products",
+    "summary": "Automatically suggest or add linked products when selling an item in Point of Sale.",
     "description": "Adds associated product fields on products and a POS popup to add associated product lines alongside main products.",
     "version": "17.0.1.0.0",
     "category": "Point of Sale",

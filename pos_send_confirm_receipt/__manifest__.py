@@ -1,6 +1,6 @@
 {
     "name": "POS Send Confirm Receipt",
-    "summary": "Botón Enviar en POS con confirmación y popup de recibo.",
+    "summary": "Add a Send button in POS with confirmation popup, server validation, and 58mm ticket printing.",
     "description": "Añade un botón Enviar en la barra superior del POS que reutiliza la lógica nativa de guardado. Valida pedido vacío, pide confirmación y muestra un popup de éxito con el mismo número de recibo del core.",
     "version": "17.0.1.1.12",
     "category": "Point of Sale",

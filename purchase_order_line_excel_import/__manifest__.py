@@ -2,7 +2,7 @@
     "name": "Purchase Order Line Excel Import",
     "version": "17.0.1.0.0",
     "category": "Purchase",
-    "summary": "Import purchase order lines from an Excel file using product barcodes.",
+    "summary": "Import purchase order lines from an Excel spreadsheet using product barcodes.",
     "description": """
 Import purchase order lines from an XLSX file.
 

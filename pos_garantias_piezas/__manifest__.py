@@ -1,6 +1,6 @@
 {
     "name": "POS Part Warranties",
-    "summary": "Manage product warranties and claims directly from Odoo Point of Sale.",
+    "summary": "Manage product warranties, claims, and controlled replacements directly from Point of Sale.",
     "description": """
 POS Part Warranties
 ===================

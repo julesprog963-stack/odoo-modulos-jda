@@ -4,7 +4,7 @@
     "name": "POS Local Order Save",
     "version": "17.0.1.6.0",
     "category": "Point of Sale",
-    "summary": "Guarda órdenes por PDV y permite cobrarlas después",
+    "summary": "Park pending POS orders in backend across sessions until explicitly sent by the cashier.",
     "description": """
 Guarda órdenes pendientes en un registro backend asociado al PDV actual.
 Las órdenes guardadas sobreviven al cierre de la sesión y sólo se convierten

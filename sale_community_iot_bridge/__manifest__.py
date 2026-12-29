@@ -1,6 +1,6 @@
 {
     "name": "Sales Community IoT Bridge",
-    "summary": "Bridge para impresion directa de cotizaciones via Community IoT.",
+    "summary": "Send sales quotations directly to a standard printer managed by Community IoT Box.",
     "description": "Envia cotizaciones PDF de ventas a impresoras estandar configuradas en Community IoT.",
     "version": "17.0.1.0.2",
     "category": "Sales",

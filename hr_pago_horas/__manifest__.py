@@ -1,7 +1,7 @@
 {
-    "name": "Calculadora de Nómina por Horas y Retardos",
+    "name": "Hourly Weekly Payroll & Tardiness",
     "version": "17.0.1.13.0",
-    "summary": "Nómina semanal unificada por horario, retardos, vacaciones LFT (Art. 76/77) con Tiempo personal, abonos a préstamos/POS y tickets PDF 58 mm.",
+    "summary": "Weekly payroll for Odoo Community with shift hours, tardiness pool, vacations, POS loans, and 58mm PDF tickets.",
     "author": "JDA SOLUTIONS",
     "category": "Human Resources",
     "license": "LGPL-3",

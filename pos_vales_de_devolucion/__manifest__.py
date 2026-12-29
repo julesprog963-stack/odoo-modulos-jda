@@ -2,7 +2,7 @@
 {
     "name": "POS Refund Voucher",
     "version": "17.0.1.0.16",
-    "summary": "Issue refund vouchers with reusable balances with a printable barcode",
+    "summary": "Issue reusable refund vouchers with secure scannable barcodes in Point of Sale.",
     "category": "Sales/Point of Sale",
     "author": "JDA SOLUTIONS",
     "maintainer": "JDA SOLUTIONS",

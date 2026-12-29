@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'POS Compact Receipt',
+    'name': "POS Compact Receipt",
     'version': '17.0.1.0.0',
     'category': 'Point of Sale',
-    'summary': 'Compact POS receipt layout reducing typography, line height, and line margins.',
+    'summary': "Compact POS receipt layout reducing font size, line height, and margins to save thermal paper.",
     'description': """
 POS Compact Receipt
 ===================

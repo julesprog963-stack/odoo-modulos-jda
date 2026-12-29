@@ -1,6 +1,6 @@
 {
     "name": "ZKTeco ADMS Biometric Attendance",
-    "summary": "Recepción en tiempo real de checadas ZKTeco vía protocolo ADMS Push para asistencias y nómina.",
+    "summary": "Real-time ZKTeco attendance sync via ADMS Push protocol with OWL dashboard and readable dates.",
     "version": "17.0.1.0.9",
     "category": "Human Resources/Attendances",
     "author": "JDA SOLUTIONS",

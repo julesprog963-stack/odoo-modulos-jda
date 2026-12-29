@@ -1,6 +1,6 @@
 {
     "name": "POS Origin Cashier Dashboard",
-    "summary": "Dashboard de ventas y productividad por vendedor de origen.",
+    "summary": "Sales and productivity dashboard grouped by originating salesperson.",
     "version": "17.0.1.1.0",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",

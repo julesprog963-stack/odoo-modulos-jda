@@ -1,7 +1,7 @@
 {
-    "name": "Reemplazos autorizados POS",
+    "name": "POS Authorized Replacements",
     "version": "17.0.1.4.2",
-    "summary": "Entrega productos de reemplazo a precio cero con autorización por PIN.",
+    "summary": "Process zero-price replacement items in POS protected by hashed manager PIN authorization.",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",

@@ -1,7 +1,7 @@
 {
-    'name': 'Purchase Supplier UoM',
+    'name': "Purchase Supplier UoM",
     'version': '17.0.1.1.0',
-    'summary': 'Vendor-specific purchase UoM per product',
+    'summary': "Define vendor-specific purchase units of measure and pack multiples per product.",
     'category': 'Purchases',
     'author': "JDA SOLUTIONS",
     'license': "LGPL-3",

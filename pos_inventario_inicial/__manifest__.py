@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "Inventario inicial ciego",
+    "name": "Blind Initial Inventory Count",
     "version": "17.0.2.0.44",
-    "summary": "Sesiones trazables de conteo físico ciego desde Inventario",
+    "summary": "Traceable blind physical inventory count sessions with variance tracking and approval.",
     "category": "Inventory/Inventory",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",

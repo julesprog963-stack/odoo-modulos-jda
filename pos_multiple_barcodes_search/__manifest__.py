@@ -3,7 +3,7 @@
     "version": "17.0.1.0.1",
     "author": "JDA SOLUTIONS",
     "category": "Point of Sale",
-    "summary": "Allow POS search to match additional product barcodes",
+    "summary": "Allow Point of Sale search to match additional product barcodes.",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "product_multiple_barcodes"],
     "assets": {

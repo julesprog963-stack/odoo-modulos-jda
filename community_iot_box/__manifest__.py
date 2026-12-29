@@ -1,6 +1,6 @@
 {
     "name": "IoT Box Community",
-    "summary": "Manage IoT Boxes, devices and print jobs in Odoo 17 Community.",
+    "summary": "Manage IoT Boxes, connected devices, and remote print jobs in Odoo 17 Community.",
     "description": """
 Community IoT Box for Odoo 17 Community.
 

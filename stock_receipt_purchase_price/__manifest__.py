@@ -1,8 +1,8 @@
 {
-    "name": "Precio al público en recepciones",
+    "name": "Receipt Public Sale Price",
     "version": "17.0.1.0.1",
     "category": "Inventory/Inventory",
-    "summary": "Precio de venta al público informativo y de solo lectura en recepciones.",
+    "summary": "Display a read-only public sale price column on incoming stock receipts.",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["purchase_stock"],

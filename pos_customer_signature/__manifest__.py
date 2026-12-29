@@ -2,7 +2,7 @@
     "name": "POS Customer Signature",
     "version": "17.0.1.0.1",
     "category": "Sales/Point of Sale",
-    "summary": "Capture customer signatures for pay-later POS orders and invoices.",
+    "summary": "Capture customer signatures on pay-later POS orders and invoices.",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["point_of_sale", "account"],

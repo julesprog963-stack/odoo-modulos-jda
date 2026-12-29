@@ -1,10 +1,10 @@
 {
     "name": "POS Quotation Receipt",
-    "summary": "Print quotation sheets directly from the POS cart",
+    "summary": "Print quotation sheets directly from the Point of Sale cart.",
     "version": "17.0.1.5.3",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",
-    "license": "LGPL-3",
+    "license": "AGPL-3",
     "depends": ["point_of_sale", "pos_community_iot", "pos_return_barcode"],
     "external_dependencies": {
         "python": ["pypdfium2"],

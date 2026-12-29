@@ -1,6 +1,6 @@
 {
     "name": "Minimum Pricelist Rule",
-    "summary": "Apply customer pricelists only after a configured minimum POS amount.",
+    "summary": "Apply customer pricelists only after reaching a configured minimum POS order amount.",
     "version": "17.0.1.0.4",
     "category": "Sales/Point of Sale",
     "author": "JDA SOLUTIONS",

@@ -1,8 +1,8 @@
 {
-    "name": "Revisión visual de recepciones",
+    "name": "Visual Receipt Review",
     "version": "17.0.1.3.1",
     "category": "Inventory/Inventory",
-    "summary": "Revisión de recepciones y búsqueda de productos en órdenes de compra.",
+    "summary": "Streamline incoming receipt review and product lookup inside purchase orders.",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["stock", "purchase"],

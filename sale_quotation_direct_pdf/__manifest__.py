@@ -1,7 +1,7 @@
 {
-    "name": "Descarga directa de cotizacion PDF",
+    "name": "Direct Quotation PDF Download",
     "version": "17.0.1.0.0",
-    "summary": "Agrega un boton para descargar el PDF de la cotizacion en un clic.",
+    "summary": "Add a one-click button to download the quotation PDF directly from Sales.",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",
     "depends": ["sale"],

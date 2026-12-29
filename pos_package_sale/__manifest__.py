@@ -1,6 +1,6 @@
 {
     "name": "POS Package Sale",
-    "summary": "Add package quantity helper to POS order lines",
+    "summary": "Sell products by package or individual piece from Point of Sale with dedicated stock location.",
     "version": "17.0.1.2.7",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",

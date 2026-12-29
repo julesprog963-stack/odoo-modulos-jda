@@ -1,6 +1,6 @@
 {
     "name": "POS Product Delta Sync",
-    "summary": "Synchronize changed POS products and pricelists without reloading",
+    "summary": "Synchronize updated products and pricelists in Point of Sale without full session reload.",
     "description": "Adds a POS button to fetch new, updated, or removed products and current pricelist rules from the backend.",
     "version": "17.0.1.1.2",
     "category": "Point of Sale",

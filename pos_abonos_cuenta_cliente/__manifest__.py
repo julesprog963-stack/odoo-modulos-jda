@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "Abonos a cuenta de cliente en POS",
+    "name": "POS Customer Account & Loans",
     "version": "17.0.1.0.12",
-    "summary": "Registra saldos y abonos de clientes desde Punto de Venta",
+    "summary": "Track customer balances, personal loans, partial payments, and refund credits in Point of Sale.",
     "category": "Ventas/Punto de Venta",
     "author": "JDA SOLUTIONS",
     "license": "LGPL-3",

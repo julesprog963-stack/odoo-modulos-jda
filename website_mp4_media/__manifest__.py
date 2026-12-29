@@ -1,6 +1,6 @@
 {
     "name": "Website MP4 Media",
-    "summary": "Upload and use MP4 videos from the native website media dialog",
+    "summary": "Upload and reuse local MP4 videos from the native Odoo 17 Website media dialog.",
     "version": "17.0.1.0.0",
     "category": "Website/Website",
     "author": "JDA SOLUTIONS",

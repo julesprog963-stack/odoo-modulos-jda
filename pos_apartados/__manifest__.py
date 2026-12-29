@@ -1,6 +1,6 @@
 {
-    "name": "POS Apartados",
-    "summary": "Gestiona apartados desde Punto de Venta sin crear clientes temporales.",
+    "name": "POS Layaways",
+    "summary": "Manage layaways from Point of Sale with real stock reservation and without temporary customer records.",
     "version": "17.0.1.4.2",
     "category": "Point of Sale",
     "author": "JDA SOLUTIONS",

@@ -1,8 +1,8 @@
 {
-    "name": "Recibo de pago tipo POS",
+    "name": "POS-Style Payment Receipt",
     "version": "17.0.1.1.0",
     "category": "Accounting/Accounting",
-    "summary": "Imprime un ticket tipo POS al registrar pagos desde Facturación.",
+    "summary": "Print a POS-style thermal receipt when registering payments in Invoicing.",
     "description": """
 Recibo de pago tipo POS
 =======================
