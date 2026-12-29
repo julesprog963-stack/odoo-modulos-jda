@@ -1731,6 +1731,7 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
 
     branch = f"{release}.0" if release in {"17", "18", "19"} else "17.0"
     repo_base = "https://github.com/julesprog963-stack/odoo-modulos-jda"
+    license_str = "AGPL-3" if slug in {"product_pricelist_brand_rule", "pos_quotation_receipt"} else "LGPL-3"
     return (
         {
             "slug": slug,
@@ -1739,7 +1740,7 @@ def read_module(mod_dir, slug, cat_id, featured, catalog_set, release=None):
             "title": title,
             "tagline": tagline,
             "version": str(manifest.get("version", "17.0.1.0.0")),
-            "license": "LGPL-3",
+            "license": license_str,
             "author": AUTHOR,
             "application": bool(manifest.get("application", False)),
             "depends": depends,

@@ -4646,7 +4646,7 @@ window.ODOO_DOCS_CATALOG = {
       "title": "Ticket de Cotización desde POS",
       "tagline": "Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web).",
       "version": "17.0.1.5.3",
-      "license": "LGPL-3",
+      "license": "AGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
       "application": false,
       "depends": [
@@ -7301,7 +7301,7 @@ window.ODOO_DOCS_CATALOG = {
       "title": "Regla de Lista de Precios por Marca",
       "tagline": "Agrega la condición Aplicar en = Marca (1_z_brand) en product.pricelist.item para Ventas y Punto de Venta.",
       "version": "17.0.1.0.5",
-      "license": "LGPL-3",
+      "license": "AGPL-3",
       "author": "Julio César Arias Gaytán · JDA Solutions",
       "application": false,
       "depends": [
