@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Búsqueda por Múltiples Códigos de Barras en POS · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_multiple_barcodes_search/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Búsqueda por Múltiples Códigos de Barras en POS · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_multiple_barcodes_search/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_multiple_barcodes_search.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Búsqueda por Múltiples Códigos de Barras en POS para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Búsqueda por Múltiples Códigos de Barras en POS · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_multiple_barcodes_search.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Búsqueda por Múltiples Códigos de Barras en POS para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Búsqueda por Múltiples Códigos de Barras en POS","alternateName":"pos_multiple_barcodes_search","description":"Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes.","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_multiple_barcodes_search/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_multiple_barcodes_search.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_multiple_barcodes_search.jpg","applicationCategory":"BusinessApplication, Punto de Venta","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.1.0.1","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_multiple_barcodes_search","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_multiple_barcodes_search.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Búsqueda por Múltiples Códigos de Barras en POS","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_multiple_barcodes_search/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/pos_multiple_barcodes_search">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Punto de Venta</span><span>/</span><span>pos_multiple_barcodes_search</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Punto de Venta · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Búsqueda por Múltiples Códigos de Barras en POS</h1>
+      <span class="slug">pos_multiple_barcodes_search</span>
+      <p class="lead">Extiende la carga, búsqueda de texto, índice de escáner y búsqueda en servidor del POS para reconocer códigos adicionales de product_multiple_barcodes.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/pos_multiple_barcodes_search">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_multiple_barcodes_search.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_multiple_barcodes_search" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/pos_multiple_barcodes_search.jpg" alt="Vista previa de Búsqueda por Múltiples Códigos de Barras en POS" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Requiere el módulo externo product_multiple_barcodes (VentorTech, LGPL-3, no incluido en este repositorio). Tras instalar o actualizar, realiza una recarga forzada (Ctrl+Shift+R) en la caja POS para actualizar point_of_sale._assets_pos. No incluye suite de pruebas automatizadas.</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Conecta el módulo externo product_multiple_barcodes (VentorTech, LGPL-3) con el Punto de Venta de Odoo 17 sin agregar pantallas, menús ni botones. En backend extiende pos.session._get_pos_ui_product_product ejecutando una sola consulta search_read sobre product.barcode.multi por cada carga de productos para adjuntar la lista plana pos_multi_barcodes (sin RPC adicionales por tecla).</p>
+      <p>También extiende pos.session.find_product_by_barcode como respaldo de servidor: cuando el código principal no coincide, busca en product.barcode.multi filtrando únicamente productos con sale_ok = True y available_in_pos = True.</p>
+      <p>En frontend parchea PosDB.prototype (static/src/app/pos_multi_barcodes_search.js dentro de point_of_sale._assets_pos): inyecta los códigos adicionales en _product_search_string para la barra de búsqueda nativa, los registra en product_by_barcode al ejecutar add_products (para productos activos) y los limpia correctamente en remove_products.</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Carga eficiente en pos.session._get_pos_ui_product_product: un solo search_read en product.barcode.multi (cero RPC por tecla).</li>
+        <li>Búsqueda de respaldo en servidor (find_product_by_barcode) limitada a productos vendibles y disponibles en POS.</li>
+        <li>Parche OWL/JS sobre PosDB: _product_search_string (búsqueda por texto), add_products (índice de escáner) y remove_products (limpieza).</li>
+        <li>Cero vistas o botones nuevos: se integra de forma transparente con el buscador y escáner estándar del POS.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instala primero la dependencia externa product_multiple_barcodes (VentorTech, LGPL-3) y después pos_multiple_barcodes_search.</li>
+        <li>En la ficha de cada producto (campo Additional Barcodes), captura los códigos de barras alternativos.</li>
+        <li>Abre o recarga con Ctrl+Shift+R una sesión del Punto de Venta para cargar pos_multi_barcodes en el índice PosDB.</li>
+        <li>Escribe o escanea cualquiera de los códigos alternativos en la barra del POS para localizar y agregar el producto al carrito.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>pos_multiple_barcodes_search</code></td></tr>
+        <tr><th>Versión</th><td>17.0.1.0.1</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>point_of_sale</code> <code>product_multiple_barcodes</code></td></tr>
+        <tr><th>Modelos ORM</th><td><strong>Extendidos:</strong> <code>pos.session</code></td></tr>
+        <tr><th>Código Python</th><td>51 líneas · 1 JS/OWL · 0 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i pos_multiple_barcodes_search --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u pos_multiple_barcodes_search --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../pos_associated_service/">← Servicios Asociados en POS</a> · <a href="../../">Catálogo completo</a> · <a href="../pos_inventario_inicial/">Inventario Inicial Ciego →</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>

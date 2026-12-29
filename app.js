@@ -40,7 +40,15 @@
     chev: '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
     copied: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   };
+
+  const SHARE_BASE = "https://julesprog963-stack.github.io/odoo-modulos-jda";
+
+  function setMetaDescription(text) {
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta && text) meta.setAttribute("content", text);
+  }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -151,6 +159,9 @@
   function renderCatalog() {
     cleanupScrollSpy();
     document.title = "Documentación Odoo · JDA Solutions";
+    setMetaDescription(
+      `Catálogo y documentación técnica interactiva de ${MODULES.length} módulos gratuitos (LGPL-3) para Odoo 17 Community desarrollados por JDA Solutions.`
+    );
     setMobileMenuVisible(false);
     updateTopNav("catalog");
 
@@ -540,6 +551,8 @@
     const nextMod = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
 
     document.title = `${mod.title} · Odoo ${mod.version.split(".")[0]} · JDA Solutions`;
+    setMetaDescription(mod.tagline || mod.title);
+    const shareUrl = `${SHARE_BASE}/modulo/${encodeURIComponent(mod.slug)}/`;
     const versions = ports ? `<nav class="releases" aria-label="Versión de Odoo">
       ${Object.entries(ports).map(([key,port]) =>
         `<a href="#/modulo/${slug}/${key}" ${release === key ? 'aria-current="page"' : ''} title="v${esc(port.version)}">${key === "local" ? "Anterior · " + esc(port.version) : "Odoo " + key}</a>`
@@ -677,13 +690,16 @@
 
         <div class="doc-article-wrap">
           <article class="doc-article">
-            <nav class="breadcrumbs" aria-label="Ruta de navegación">
-              <a href="#/">Catálogo</a>
-              <span aria-hidden="true">/</span>
-              <span>${esc(cat ? cat.name : mod.category)}</span>
-              <span aria-hidden="true">/</span>
-              <span>${esc(mod.slug)}</span>
-            </nav>
+            <div class="breadcrumbs-row">
+              <nav class="breadcrumbs" aria-label="Ruta de navegación">
+                <a href="#/">Catálogo</a>
+                <span aria-hidden="true">/</span>
+                <span>${esc(cat ? cat.name : mod.category)}</span>
+                <span aria-hidden="true">/</span>
+                <span>${esc(mod.slug)}</span>
+              </nav>
+              <button type="button" class="share-link-btn" data-share-url="${esc(shareUrl)}" title="Copiar enlace compartible con vista previa">${ICONS.share}<span>Compartir</span></button>
+            </div>
 
             <header class="doc-header">
               <div class="doc-cover">
@@ -908,6 +924,29 @@
       });
     });
 
+    // Shareable SEO preview link buttons
+    document.querySelectorAll("[data-share-url]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-share-url");
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        btn.classList.add("is-copied");
+        btn.innerHTML = `${ICONS.copied}<span>Enlace copiado</span>`;
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.innerHTML = `${ICONS.share}<span>Compartir</span>`;
+        }, 1800);
+      });
+    });
+
     setupScrollSpy(tocItems.map(t=>t.id),mod.architecture);
     window.scrollTo({top:0,behavior:"instant"});
   }
@@ -1001,6 +1040,7 @@
     }
     const cat = CAT_MAP.get(mod.category);
     document.title = `${comp.name} · ${mod.title} · JDA Solutions`;
+    setMetaDescription(comp.summary || mod.tagline || comp.name);
     setMobileMenuVisible(true);
     updateTopNav(slug);
 

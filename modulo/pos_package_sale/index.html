@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Venta por Paquete en POS · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_package_sale/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Venta por Paquete en POS · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_package_sale/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_package_sale.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Venta por Paquete en POS para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Venta por Paquete en POS · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_package_sale.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Venta por Paquete en POS para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Venta por Paquete en POS","alternateName":"pos_package_sale","description":"Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago.","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_package_sale/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_package_sale.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_package_sale.jpg","applicationCategory":"BusinessApplication, Punto de Venta","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.1.2.7","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_package_sale","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_package_sale.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Venta por Paquete en POS","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_package_sale/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/pos_package_sale">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Punto de Venta</span><span>/</span><span>pos_package_sale</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Punto de Venta · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Venta por Paquete en POS</h1>
+      <span class="slug">pos_package_sale</span>
+      <p class="lead">Venta por paquete/caja sin duplicar productos ni variantes: descuento de inventario real en piezas desde una ubicación interna propia, conversión automática, precio fijo opcional, compatibilidad pos_sale y aviso de stock previo al pago.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/pos_package_sale">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_package_sale.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_package_sale" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/pos_package_sale.jpg" alt="Vista previa de Venta por Paquete en POS" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Sin dependencias de terceros (solo product, point_of_sale, pos_sale y stock). El campo pos_package_show_on_receipt se conserva por compatibilidad pero la presentación actual siempre muestra piezas totales con precio unitario equivalente. Verificado con 5/5 pruebas automatizadas (tests/test_pos_package_sale.py: 0 fallos, 0 errores).</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Extiende product.template con la sección Venta por paquete (pestaña Ventas) para habilitar múltiplos por paquete sin crear SKUs duplicados: x_allow_package_sale, x_package_quantity (&gt; 1), x_use_package_price / x_package_price (precio fijo final manual), pos_package_location_id (ubicación interna obligatoria), pos_package_conversion_mode (suggest, mandatory o manual) y pos_package_show_on_receipt.</p>
+      <p>En el POS añade el botón Paquete / Editar paquete por línea y los popups PackageSalePopup y PackageConversionPopup. Cuando el cajero captura una cantidad igual o mayor a un paquete (por clic, escáner o teclado numérico), propone o exige dividirla en paquetes + sobrante suelto manteniendo líneas separadas (can_be_merged_with devuelve false). En pantalla y ticket estándar las líneas de paquete se presentan en piezas totales con el precio unitario equivalente (ej. 12 piezas x $ 8.00 = $ 96.00), preservando internamente is_package_line, package_qty, pieces_per_package, stock_qty y package_source_location_id para devoluciones y trazabilidad.</p>
+      <p>Antes del pago ejecuta validatePackageConversionsBeforePayment() y check_pos_package_stock() en servidor (derivando siempre la ubicación del producto en backend para no confiar en el cliente y usando pos_stock_warning_location_id para líneas normales). Al cerrar sesión, stock.picking agrupa los movimientos por ubicación interna de paquete y cantidad real en piezas (stock_qty), libera reservas previas de pos_sale y actualiza qty_delivered / qty_invoiced en sale.order.line con piezas reales.</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Sin productos ni variantes duplicados: un solo product.product con inventario real en piezas y ubicación interna exclusiva para paquetes.</li>
+        <li>Botón Paquete / Editar paquete en cada línea elegible del carrito POS y detección automática al capturar múltiplos (suggest, mandatory o manual).</li>
+        <li>Líneas de paquete y sueltas siempre separadas (no se fusionan) con precio fijo de paquete opcional (no alterado por listas ni descuentos).</li>
+        <li>Presentación clara en piezas totales con precio unitario equivalente por pieza (ej. 12 piezas x $ 8.00 / piezas = $ 96.00).</li>
+        <li>Aviso de stock previo al pago validado en servidor (ubicación real de paquete + pos_stock_warning_location_id para sueltas), sin bloquear la venta.</li>
+        <li>Movimientos de stock.picking agrupados por ubicación interna real, compatibilidad idempotente con pos_sale y devoluciones que preservan metadatos históricos.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instala pos_package_sale (depende de product, point_of_sale, pos_sale y stock) y recarga el POS.</li>
+        <li>En el producto › pestaña Ventas › Venta por paquete activa Permitir venta por paquete, indica Piezas por paquete (&gt; 1), la Ubicación interna de salida por paquete, el Modo de conversión POS y opcionalmente el Precio fijo del paquete.</li>
+        <li>Opcional: en Ajustes › Punto de Venta › Inventario define Ubicación para aviso de stock para consultar el stock de líneas normales sin cambiar el tipo de operación.</li>
+        <li>En el POS pulsa Paquete en la línea o captura directamente una cantidad ≥ un paquete para convertirla en paquetes + sobrante, revisa el aviso de stock al pagar y confirma la orden.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>pos_package_sale</code></td></tr>
+        <tr><th>Versión</th><td>17.0.1.2.7</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>product</code> <code>point_of_sale</code> <code>pos_sale</code> <code>stock</code></td></tr>
+        <tr><th>Modelos ORM</th><td><strong>Extendidos:</strong> <code>pos.config</code> <code>pos.order.line</code> <code>pos.session</code> <code>product.product</code> <code>product.template</code> <code>res.config.settings</code> <code>sale.order.line</code> <code>stock.picking</code></td></tr>
+        <tr><th>Código Python</th><td>689 líneas · 1 JS/OWL · 5 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i pos_package_sale --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u pos_package_sale --stop-after-init</code></pre>
+      <p class="cli-label">Pruebas</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_PRUEBAS&gt; --test-tags /pos_package_sale --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../pos_product_delta_sync/">← Sincronización Delta de Productos POS</a> · <a href="../../">Catálogo completo</a> · <a href="../pos_quotation_receipt/">Ticket de Cotización desde POS →</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>

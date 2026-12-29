@@ -935,6 +935,50 @@ svg {
   margin-bottom: 16px;
 }
 
+.breadcrumbs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.breadcrumbs-row .breadcrumbs {
+  margin-bottom: 0;
+}
+
+.share-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font: 600 0.78rem var(--font-sans);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.share-link-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share-link-btn:hover,
+.share-link-btn.is-copied {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-accent-soft);
+}
+
 .breadcrumbs a {
   color: var(--text-secondary);
 }

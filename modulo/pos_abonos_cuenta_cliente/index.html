@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Abonos y Préstamos en Cuenta de Cliente · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_abonos_cuenta_cliente/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Abonos y Préstamos en Cuenta de Cliente · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_abonos_cuenta_cliente/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_abonos_cuenta_cliente.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Abonos y Préstamos en Cuenta de Cliente para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Abonos y Préstamos en Cuenta de Cliente · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_abonos_cuenta_cliente.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Abonos y Préstamos en Cuenta de Cliente para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Abonos y Préstamos en Cuenta de Cliente","alternateName":"pos_abonos_cuenta_cliente","description":"Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta.","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_abonos_cuenta_cliente/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_abonos_cuenta_cliente.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_abonos_cuenta_cliente.jpg","applicationCategory":"BusinessApplication, Punto de Venta","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.1.0.12","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_abonos_cuenta_cliente","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_abonos_cuenta_cliente.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Abonos y Préstamos en Cuenta de Cliente","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_abonos_cuenta_cliente/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/pos_abonos_cuenta_cliente">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Punto de Venta</span><span>/</span><span>pos_abonos_cuenta_cliente</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Punto de Venta · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Abonos y Préstamos en Cuenta de Cliente</h1>
+      <span class="slug">pos_abonos_cuenta_cliente</span>
+      <p class="lead">Control de saldos POS, préstamos con cuota acordada, abonos externos/nómina y saldos a favor por devolución en Punto de Venta.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/pos_abonos_cuenta_cliente">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_abonos_cuenta_cliente.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_abonos_cuenta_cliente" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/pos_abonos_cuenta_cliente.jpg" alt="Vista previa de Abonos y Préstamos en Cuenta de Cliente" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Acoplamiento obligatorio: actualiza siempre pos_abonos_cuenta_cliente junto con pos_origin_cashier (-u pos_abonos_cuenta_cliente,pos_origin_cashier), nunca de forma aislada.</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Administra dos tipos de deuda sobre el modelo pos.customer.account: cargos de ventas POS (account_type=&#x27;pos&#x27;, ligados obligatoriamente a source_order_id y firma de conformidad vía pos_customer_signature) y préstamos personales o adelantos sin ticket de origen (account_type=&#x27;loan&#x27;, referencia automática PREST-00001 y cuota sugerida agreed_installment_amount).</p>
+      <p>Cada abono registrado en pos.customer.account.payment cumple el SQL constraint payment_origin con tres orígenes mutuamente excluyentes: pago de caja POS (pos_payment_id), aplicación de saldo a favor por devolución (refund_credit_id + refund_request_key) o abono externo/nómina (manual_reference + manual_method_label). Además, report.pos.order excluye las líneas de servicio técnico (is_customer_account_payment_line) para no inflar las métricas de ventas.</p>
+      <p>En la caja POS integra dos pantallas OWL: Abonos pendientes (CustomerAccountScreen, con búsqueda, filtro Ver historial y consulta de firma) y Abonar a saldo pendiente (RefundCreditScreen, más botón Saldos a favor en barra superior y comprobante RefundCreditReceipt). Toda operación bloquea registros con SELECT FOR UPDATE y pg_advisory_xact_lock para evitar sobreabonos o duplicados.</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Doble tipo de saldo: ventas a cuenta POS (con firma obligatoria de pos_customer_signature) y préstamos (PREST-xxxxx) con abono acordado editable.</li>
+        <li>Trazabilidad estricta mediante CHECK payment_origin: exactamente un origen por abono (POS, saldo a favor por devolución o nómina/externo).</li>
+        <li>Saldos a favor por devolución (pos.customer.refund.credit) con bloqueo FOR UPDATE, validación contra el ticket original y entrega controlada del remanente.</li>
+        <li>Exclusión automática de líneas de abono en report.pos.order y restricción multiempresa en los tres modelos.</li>
+        <li>Un solo método de pago marcado como is_customer_account_method por compañía y acoplamiento directo con pos_origin_cashier y hr_pago_horas.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instalar o actualizar pos_abonos_cuenta_cliente siempre junto con pos_origin_cashier (-u pos_abonos_cuenta_cliente,pos_origin_cashier).</li>
+        <li>Configurar un único método de pago tipo pay_later marcado como cuenta de cliente y activar Abonos de cuenta de cliente en Punto de venta › Configuración › Ajustes.</li>
+        <li>Consultar o crear préstamos en Punto de venta › Saldos de cuenta de cliente (solo gerentes de POS tienen escritura; usuarios POS leen).</li>
+        <li>En caja POS abrir Abonos pendientes para cobrar abonos parciales/totales o revisar historial y firma; usar Abonar a saldo pendiente / Saldos a favor en devoluciones.</li>
+        <li>Auditar saldos a favor pendientes y aplicaciones sin efectivo en Punto de venta › Saldos a favor por devolución.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>pos_abonos_cuenta_cliente</code></td></tr>
+        <tr><th>Versión</th><td>17.0.1.0.12</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>point_of_sale</code> <code>pos_vales_de_devolucion</code> <code>pos_customer_signature</code> <code>pos_origin_cashier</code></td></tr>
+        <tr><th>Modelos ORM</th><td><strong>Nuevos:</strong> <code>pos.customer.account</code> <code>pos.customer.account.payment</code> <code>pos.customer.refund.credit</code><br /><strong>Extendidos:</strong> <code>pos.config</code> <code>pos.customer.account.payment</code> <code>pos.order</code> <code>pos.order.line</code> <code>pos.payment.method</code> <code>pos.session</code> <code>report.pos.order</code> <code>res.config.settings</code></td></tr>
+        <tr><th>Código Python</th><td>1,642 líneas · 4 JS/OWL · 24 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i pos_abonos_cuenta_cliente --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u pos_abonos_cuenta_cliente,pos_origin_cashier --stop-after-init</code></pre>
+      <p class="cli-label">Pruebas</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_PRUEBAS&gt; --test-tags /pos_abonos_cuenta_cliente --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../hr_zk_adms/">← ZKTeco ADMS Asistencia Biométrica</a> · <a href="../../">Catálogo completo</a> · <a href="../pos_encargos/">POS Encargos de Productos →</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>

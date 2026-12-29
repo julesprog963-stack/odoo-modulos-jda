@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ticket de Cotización desde POS · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web)." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_quotation_receipt/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Ticket de Cotización desde POS · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web)." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_quotation_receipt/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_quotation_receipt.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Ticket de Cotización desde POS para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ticket de Cotización desde POS · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web)." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_quotation_receipt.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Ticket de Cotización desde POS para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ticket de Cotización desde POS","alternateName":"pos_quotation_receipt","description":"Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web).","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_quotation_receipt/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_quotation_receipt.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_quotation_receipt.jpg","applicationCategory":"BusinessApplication, Punto de Venta","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.1.5.3","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_quotation_receipt","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_quotation_receipt.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Ticket de Cotización desde POS","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_quotation_receipt/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/pos_quotation_receipt">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Punto de Venta</span><span>/</span><span>pos_quotation_receipt</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Punto de Venta · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Ticket de Cotización desde POS</h1>
+      <span class="slug">pos_quotation_receipt</span>
+      <p class="lead">Botón Cotizacion en la barra superior del POS que genera hojas tamaño Carta con precios públicos tachados, descuento calculado, código de barras Code128 y salida dual (Community IoT a 192 DPI o impresión web).</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/pos_quotation_receipt">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_quotation_receipt.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_quotation_receipt" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/pos_quotation_receipt.jpg" alt="Vista previa de Ticket de Cotización desde POS" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Requiere la dependencia externa de terceros pos_return_barcode (Cybrosys Techno Solutions, AGPL-3) y el paquete Python pypdfium2 (más Pillow) para rasterizar PDF a PNG de 192 DPI. Verificado con 5/5 pruebas automatizadas Python (test_quotation_barcode.py: 0 fallos, 0 errores), 4 pruebas QUnit JS de precios y generación real en cola IoT (1632×2112 px, 1 página).</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Añade el botón Cotizacion (QuotationReceiptButton) en la barra superior del POS (Navbar) sin afectar inventario, sesiones contables ni cerrar la orden. Valida que el carrito no esté vacío, invoca los hooks opcionales ensureOpenPosIdentity (pos_send_confirm_receipt) y validateMinimumPrices (minimum_pricelist_rule) cuando están instalados, y arma un payload completo con datos fiscales de empresa y cliente (o Publico general), vendedor, fecha de emisión, lista de precios y leyenda no fiscal.</p>
+      <p>Para cada línea compara el precio unitario efectivo contra el precio público de la lista por defecto (quotation_pricing.js), mostrando el precio público tachado, el neto en negritas y el porcentaje de descuento en la columna DESC.% —incluyendo compatibilidad con líneas de paquete (is_package_line / pieces_per_package)—, además del desglose unitario «Sin imp.», totales y código de barras Code128 normalizado con normalizePosBarcode (dependencia externa pos_return_barcode).</p>
+      <p>Soporta doble canal de salida: si se activa Cotizaciones POS por IoT en Ajustes › Punto de Venta (res.config.settings / pos.config) con una impresora standard_printer de Community IoT en línea, el servidor renderiza la plantilla QWeb report_pos_quotation_document con wkhtmltopdf (Carta, 96 DPI), rasteriza cada página con pypdfium2 + Pillow a PNG de 192 DPI (máx. 50 páginas) y encola N copias en community_iot_box.iot_job. Si IoT está desactivado o falla, cae automáticamente a la impresión web del navegador (PosQuotationReceipt con webPrintFallback: true).</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Botón naranja Cotizacion siempre visible en la barra superior del POS; bloquea carritos vacíos sin alterar inventario ni folio.</li>
+        <li>Hoja tamaño Carta con logo, datos fiscales de empresa/cliente, vendedor, lista de precios, totales y nota legal no fiscal.</li>
+        <li>Precio público tachado, neto en negritas y columna DESC.% calculada (compatible con líneas de paquete pos_package_sale).</li>
+        <li>Código de barras Code128 normalizado con pos_return_barcode (escaneable al cobrar, sin romper devoluciones de órdenes pagadas).</li>
+        <li>Doble salida: cola Community IoT (wkhtmltopdf + pypdfium2 a PNG 192 DPI, hasta 50 pág., N copias) o respaldo webPrintFallback.</li>
+        <li>Hooks automáticos con ensureOpenPosIdentity y validateMinimumPrices cuando los módulos hermanos están instalados.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instala pos_quotation_receipt junto con sus dependencias (point_of_sale, pos_community_iot, pos_return_barcode) y el paquete Python pypdfium2.</li>
+        <li>Opcional (salida IoT): en Ajustes › Punto de Venta › Dispositivos conectados activa Cotizaciones POS por IoT, elige la IoT Box, una impresora standard_printer y el número de copias.</li>
+        <li>En la caja del POS selecciona cliente/lista de precios (opcional), agrega productos al carrito y pulsa el botón naranja Cotizacion en la barra superior.</li>
+        <li>Si IoT está activo, el trabajo POS Quotation se encola en IoT › IoT Jobs (PNG 192 DPI listo para imprimir); si no, se abre la hoja Carta mediante el diálogo de impresión del navegador.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>pos_quotation_receipt</code></td></tr>
+        <tr><th>Versión</th><td>17.0.1.5.3</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>point_of_sale</code> <code>pos_community_iot</code> <code>pos_return_barcode</code></td></tr>
+        <tr><th>Modelos ORM</th><td><strong>Extendidos:</strong> <code>pos.config</code> <code>pos.session</code> <code>res.config.settings</code></td></tr>
+        <tr><th>Código Python</th><td>352 líneas · 3 JS/OWL · 5 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i pos_quotation_receipt --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u pos_quotation_receipt --stop-after-init</code></pre>
+      <p class="cli-label">Pruebas</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_PRUEBAS&gt; --test-tags /pos_quotation_receipt --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../pos_package_sale/">← Venta por Paquete en POS</a> · <a href="../../">Catálogo completo</a> · <a href="../pos_compact_receipt/">Ticket POS Compacto →</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>

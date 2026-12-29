@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventario Inicial Ciego · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_inventario_inicial/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Inventario Inicial Ciego · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_inventario_inicial/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_inventario_inicial.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Inventario Inicial Ciego para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Inventario Inicial Ciego · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_inventario_inicial.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Inventario Inicial Ciego para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Inventario Inicial Ciego","alternateName":"pos_inventario_inicial","description":"Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias.","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_inventario_inicial/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_inventario_inicial.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/pos_inventario_inicial.jpg","applicationCategory":"BusinessApplication, Inventario y Compras","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.2.0.44","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_inventario_inicial","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_inventario_inicial.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Inventario Inicial Ciego","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/pos_inventario_inicial/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/pos_inventario_inicial">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Inventario y Compras</span><span>/</span><span>pos_inventario_inicial</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Inventario y Compras · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Inventario Inicial Ciego</h1>
+      <span class="slug">pos_inventario_inicial</span>
+      <p class="lead">Suite completa de conteo físico ciego para Odoo 17: rutas compartidas, PIN individual y por compañía, editor de planos, tienda virtual y dashboards de incidencias.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/pos_inventario_inicial">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/pos_inventario_inicial.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/pos_inventario_inicial" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/pos_inventario_inicial.jpg" alt="Vista previa de Inventario Inicial Ciego" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Sin dependencias de terceros (solo stock, barcodes y bus). Las 3 pruebas de exclusión de kits fantasma solo se ejecutan si mrp está instalado. Desde 17.0.2.0.42 se evita el uso de crypto.randomUUID() para permitir crear secciones y elementos del plano también por HTTP. Ejecuta 107 tests Python (131 con subtests, 0 fallos) y 3 suites Node .cjs (11/11 en rutas del plano).</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Suite integral de inventario físico ciego sobre Inventario (stock, barcodes, bus) diseñada para arranques de almacén y conteos cíclicos auditables. Separa la operación en seis bloques integrados: configuración de seguridad y PIN (pos.inventory.settings), anaqueles y rutas obligatorias (pos.inventory.physical.location y pos.inventory.route), captura ciega guiada por ruta en OWL (inventory_client_action.js), vueltas compartidas multiusuario con reserva exclusiva (pos.inventory.route.run y route.stop), editor visual de planos y tienda virtual (warehouse_map.js), y dos dashboards independientes de incidencias (incident_dashboard.js).</p>
+      <p>Durante la captura el conteo es estrictamente ciego: jamás expone existencias teóricas al inventariador ni en el cliente ni en la API de la tienda virtual mientras haya una tarea abierta. Soporta conteo por unidad o empaque (bodega y mostrador), identificación por PIN individual más PIN adicional de compañía con hash criptográfico (independiente para Inicial y Cíclico), reintentos idempotentes mediante request_key, conciliación automática de movimientos ocurridos durante el conteo y correcciones versionadas (Recontar el total o Sumar un hallazgo) con bitácora inmutable (pos.initial.inventory.event).</p>
+      <p>El diseñador de planos (pos.inventory.map) admite lienzos de 250 a 3000 px, secciones rectangulares, obstáculos, textos libres, rotación, punto de entrada y 4 diseños de anaquel (boxes, metal, tires, helmets) con cálculo de rutas ortogonales que esquivan obstáculos. La tienda virtual permite buscar por nombre, referencia o código de barras y ubica cada hallazgo con marcador sobre el anaquel mostrando la instantánea del último conteo terminado. Los dashboards de incidencias separan Encargado de almacén y Administración de inventario con 7 tipos iniciales configurables, atención con nota obligatoria e historial auditable.</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Conteo físico 100% ciego con acceso por PIN individual y PIN adicional opcional de compañía (hash) independiente para Inicial y Cíclico.</li>
+        <li>Rutas planificadas obligatorias y vueltas compartidas: varios inventaristas toman el siguiente anaquel libre sin duplicar trabajo ni colisionar.</li>
+        <li>Corrección versionada en el anaquel anterior (Volver a mi anaquel anterior), pausa/reanudación con reserva conservada e idempotencia por request_key.</li>
+        <li>Conciliación automática de movimientos intermedios y bitácora inmutable con vistas separadas para Conteos y ajustes, No escaneados y Sin alta.</li>
+        <li>Editor de planos interactivo con 4 diseños de anaquel (cajas, mostrador metálico, llantas, cascos), secciones, obstáculos, rotación y zoom.</li>
+        <li>Tienda virtual con buscador, filtro por sección, giro/arrastre del plano y marcador sobre el anaquel (instantánea del último conteo terminado).</li>
+        <li>App y submenú dedicados de Incidencias de inventario con 2 roles (Encargado de almacén y Administración), 7 tipos configurables y reapertura con motivo.</li>
+        <li>Amplia cobertura de pruebas: 107 pruebas Python (0 failed, 0 errors; 3 MRP omitidas sin mrp) y 3 suites Node .cjs pasando al 100%.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instala pos_inventario_inicial (depende de stock, barcodes y bus) y asigna los grupos: Usuario/Responsable de Inventario, Encargado de almacén y Administración de inventario.</li>
+        <li>Configura en Inventario físico › Configuración › Ajustes de conteo la ubicación interna predeterminada, el tipo por defecto (Inicial o Cíclico) y los PIN adicionales de compañía.</li>
+        <li>Da de alta los anaqueles (A1, A2, L1, C1, M1) en Configuración › Anaqueles, arma el recorrido en Rutas de inventariado y dibuja el almacén en Planos del almacén.</li>
+        <li>Desde Inventario físico › Capturar conteo, el inventariador ingresa su PIN individual, elige Inicial o Cíclico y selecciona una ruta para recibir su primer anaquel y la ruta ortogonal guiada.</li>
+        <li>Registra cantidades (bodega y mostrador), incidencias y productos sin alta; usa Terminar anaquel y continuar para avanzar dentro de la vuelta compartida hasta cerrar la sesión.</li>
+        <li>Audita diferencias en Sesiones, Conteos y ajustes y Bitácora; explora ubicaciones desde Ver tienda virtual y atiende casos desde Incidencias de inventario.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>pos_inventario_inicial</code></td></tr>
+        <tr><th>Versión</th><td>17.0.2.0.44</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>stock</code> <code>barcodes</code> <code>bus</code></td></tr>
+        <tr><th>Modelos ORM</th><td><strong>Nuevos:</strong> <code>pos.initial.inventory.event</code> <code>pos.initial.inventory.line</code> <code>pos.initial.inventory.missing</code> <code>pos.initial.inventory.session</code> <code>pos.initial.inventory.task</code> <code>pos.initial.inventory.unregistered</code> <code>pos.inventory.incident</code> <code>pos.inventory.incident.event</code> <code>pos.inventory.incident.type</code> <code>pos.inventory.map</code> <code>pos.inventory.physical.location</code> <code>pos.inventory.product.location</code><br /><strong>Extendidos:</strong> <code>ir.ui.menu</code> <code>pos.initial.inventory.line</code> <code>pos.initial.inventory.missing</code> <code>pos.initial.inventory.session</code> <code>pos.initial.inventory.task</code> <code>pos.initial.inventory.unregistered</code> <code>pos.inventory.incident</code> <code>product.product</code> <code>res.company</code> <code>res.users</code> <code>stock.location</code></td></tr>
+        <tr><th>Código Python</th><td>7,166 líneas · 3 JS/OWL · 107 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i pos_inventario_inicial --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u pos_inventario_inicial --stop-after-init</code></pre>
+      <p class="cli-label">Pruebas</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_PRUEBAS&gt; --test-tags /pos_inventario_inicial --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../pos_multiple_barcodes_search/">← Búsqueda por Múltiples Códigos de Barras en POS</a> · <a href="../../">Catálogo completo</a> · <a href="../label_mass_print/">Impresión Masiva de Etiquetas →</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>

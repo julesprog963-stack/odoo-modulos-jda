@@ -1780,6 +1780,8 @@ def build() -> None:
     json_path.write_text(json_text, encoding="utf-8")
     js_path.write_text(f"window.ODOO_DOCS_CATALOG = {json_text};\n", encoding="utf-8")
 
+    from build_seo import build_seo
+    build_seo(payload)
     updated_assets = update_index_asset_hashes(OUT_DIR.parent)
     print(f"OK: {len(modules_out)} módulos generados -> {json_path} y {js_path}")
     print(f"    Destacados: {payload['meta']['featured_count']} | Con JS/OWL: {sum(1 for m in modules_out if m['js_files'])} | Con pruebas: {sum(1 for m in modules_out if m['test_files'])}")

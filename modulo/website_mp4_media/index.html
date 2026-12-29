@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Website MP4 Media · Odoo 17 · JDA Solutions</title>
+  <meta name="description" content="Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos)." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/website_mp4_media/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JDA Solutions · Documentación Odoo" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Website MP4 Media · Odoo 17 · JDA Solutions" />
+  <meta property="og:description" content="Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos)." />
+  <meta property="og:url" content="https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/website_mp4_media/" />
+  <meta property="og:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/website_mp4_media.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vista previa de Website MP4 Media para Odoo 17 Community" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Website MP4 Media · Odoo 17 · JDA Solutions" />
+  <meta name="twitter:description" content="Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos)." />
+  <meta name="twitter:image" content="https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/website_mp4_media.jpg" />
+  <meta name="twitter:image:alt" content="Vista previa de Website MP4 Media para Odoo 17 Community" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Website MP4 Media","alternateName":"website_mp4_media","description":"Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos).","url":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/website_mp4_media/","image":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/website_mp4_media.jpg","screenshot":"https://julesprog963-stack.github.io/odoo-modulos-jda/assets/og/website_mp4_media.jpg","applicationCategory":"BusinessApplication, Sitio Web","operatingSystem":"Odoo 17.0 Community","softwareVersion":"17.0.1.0.0","license":"https://www.gnu.org/licenses/lgpl-3.0.html","isAccessibleForFree":true,"inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"JDA Solutions","url":"https://julesprog963-stack.github.io/odoo-modulos-jda"},"codeRepository":"https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/website_mp4_media","downloadUrl":"https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/website_mp4_media.zip"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catálogo","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/"},{"@type":"ListItem","position":2,"name":"Website MP4 Media","item":"https://julesprog963-stack.github.io/odoo-modulos-jda/modulo/website_mp4_media/"}]}</script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("jda_docs_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --accent: #4f46e5; --accent-ink: #ffffff; --soft: #eef2ff; --code-bg: #f1f5f9;
+      --warn-bg: #fefce8; --warn-line: #fde047; --warn-ink: #713f12;
+      --emerald-bg: #ecfdf5; --emerald-line: #6ee7b7; --emerald-ink: #065f46;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --text: #f8fafc; --muted: #cbd5e1; --line: #1e293b;
+      --accent: #6366f1; --accent-ink: #ffffff; --soft: #1e1b4b; --code-bg: #0f172a;
+      --warn-bg: #422006; --warn-line: #854d0e; --warn-ink: #fef08a;
+      --emerald-bg: #064e3b; --emerald-line: #059669; --emerald-ink: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+    .brand img { height: 32px; width: auto; }
+    .brand .logo-light { display: block; }
+    .brand .logo-dark { display: none; }
+    [data-theme="dark"] .brand .logo-light { display: none; }
+    [data-theme="dark"] .brand .logo-dark { display: block; }
+    main { padding: 28px 0 48px; }
+    .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .kicker { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; }
+    .slug { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--code-bg); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .lead { margin: 12px 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-emerald { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald-ink); }
+    .badge-dl { font-family: ui-monospace, monospace; font-size: 0.78rem; opacity: 0.9; }
+    .preview { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+    .notice { margin: 0 0 22px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 0.93rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    ul, ol { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { width: 28%; color: var(--muted); font-weight: 600; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    .cli-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+    pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+    pre code { padding: 0; background: transparent; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: 0.9rem; }
+    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <img class="logo-light" src="../../assets/jda-logo.png" alt="JDA Solutions" width="60" height="34" />
+        <img class="logo-dark" src="../../assets/jda-logo-dark.png" alt="JDA Solutions" width="60" height="34" />
+        <span>Documentación Odoo</span>
+      </a>
+      <a class="btn btn-primary" href="../../#/modulo/website_mp4_media">Abrir manual interactivo →</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="../../">Catálogo</a><span>/</span><span>Sitio Web</span><span>/</span><span>website_mp4_media</span>
+    </nav>
+    <article class="hero">
+      <span class="kicker">Sitio Web · Odoo 17 · LGPL-3 Gratis</span>
+      <h1>Website MP4 Media</h1>
+      <span class="slug">website_mp4_media</span>
+      <p class="lead">Sube, reutiliza y reproduce videos MP4 locales desde el diálogo nativo de medios de Odoo 17 Website (contenido y fondos).</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../#/modulo/website_mp4_media">Abrir manual interactivo →</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/releases/download/17.0-latest/website_mp4_media.zip" target="_blank" rel="noopener noreferrer">Descargar .zip</a>
+        <a class="btn" href="https://github.com/julesprog963-stack/odoo-modulos-jda/tree/17.0/website_mp4_media" target="_blank" rel="noopener noreferrer">Ver código</a>
+        
+      </div>
+      <img class="preview" src="../../assets/og/website_mp4_media.jpg" alt="Vista previa de Website MP4 Media" width="1200" height="630" />
+    </article>
+    <div class="notice"><strong>Nota de despliegue:</strong> Sin dependencias de terceros (requiere website y web_editor). Actualmente solo para Odoo 17.0 (usa APIs web_editor/publicWidget de 17.0); se recomienda MP4 con H.264/AAC.</div>
+    <section>
+      <h2>Alcance</h2>
+      <p>Extiende la pestaña Videos del MediaDialog nativo de Odoo 17 (web_editor) sustituyendo TABS.VIDEOS.Component por LocalVideoSelector. Permite subir archivos MP4 directamente a ir.attachment (validando MIME video/mp4 o extensión .mp4), reutilizar videos existentes desde la biblioteca de adjuntos y conservar la opción de URL externa.</p>
+      <p>En el frontend parchea publicWidget.registry.mediaVideo y backgroundVideo para renderizar etiquetas HTML5 &lt;video&gt; responsivas con playsinline, soporte para tokens de acceso en adjuntos privados (/web/content/&lt;id&gt;?access_token=...#website_local_video) y configuración de autoplay (que activa mute automáticamente para cumplir políticas de navegadores), loop, muted y controls.</p>
+      <p>Para secciones con video de fondo amplía we-videopicker y options.registry.BackgroundVideo en website.assets_wysiwyg, reproduciendo archivos MP4 locales en silencio y en bucle sin depender de YouTube ni Vimeo. Incluye traducción completa al español (i18n/es.po) y 4 pruebas QUnit (static/tests/local_video_tests.js).</p>
+    </section>
+    <section><h2>Funcionalidades clave</h2><ul>
+        <li>Subida directa de MP4 a ir.attachment desde el diálogo nativo de medios sin plataformas externas.</li>
+        <li>Reutilización de adjuntos existentes (públicos o ligados al registro actual) con soporte de access_token.</li>
+        <li>Videos de contenido con controles configurables: autoplay, loop, muted y controls (playsinline).</li>
+        <li>Fondos de sección MP4 automáticos, en silencio y en bucle integrados con BackgroundVideo y we-videopicker.</li>
+        <li>Traducción al español (i18n/es.po) y 4 pruebas QUnit para validación MP4, URLs marcadas, tokens y DOM.</li>
+      </ul></section>
+    <section><h2>Guía de uso</h2><ol>
+        <li>Instalar website_mp4_media (requiere website y web_editor; licencia LGPL-3, sin dependencias de terceros).</li>
+        <li>Abrir el sitio web en modo Editar, añadir o seleccionar un bloque de video o fondo y abrir la pestaña Videos.</li>
+        <li>Pulsar Upload video para subir un MP4 codificado en H.264/AAC o elegir uno ya guardado en la biblioteca.</li>
+        <li>Configurar Autoplay, Loop, Muted y Show controls (en fondos se fuerzan automático, silencio y bucle) y guardar.</li>
+      </ol></section>
+    <section>
+      <h2>Ficha técnica</h2>
+      <table>
+        <tr><th>Nombre técnico</th><td><code>website_mp4_media</code></td></tr>
+        <tr><th>Versión</th><td>17.0.1.0.0</td></tr>
+        <tr><th>Licencia</th><td>LGPL-3 · Gratis</td></tr>
+        <tr><th>Dependencias</th><td><code>website</code> <code>web_editor</code></td></tr>
+        <tr><th>Modelos ORM</th><td>Sin cambios de esquema Python</td></tr>
+        <tr><th>Código Python</th><td>32 líneas · 4 JS/OWL · 0 pruebas</td></tr>
+      </table>
+    </section>
+    <section><h2>Instalación y pruebas</h2><p class="cli-label">Instalar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -i website_mp4_media --stop-after-init</code></pre>
+      <p class="cli-label">Actualizar</p><pre><code>odoo-bin -c /etc/odoo/odoo.conf -d &lt;BASE_DATOS&gt; -u website_mp4_media --stop-after-init</code></pre></section>
+  </main>
+  <footer class="wrap">
+    <nav class="pager" aria-label="Navegación entre módulos"><a href="../sale_community_iot_bridge/">← Ventas Community IoT Bridge</a> · <a href="../../">Catálogo completo</a></nav>
+    <p>Julio César Arias Gaytán · JDA Solutions · Documentación estática para Odoo 17 Community.</p>
+  </footer>
+</body>
+</html>
