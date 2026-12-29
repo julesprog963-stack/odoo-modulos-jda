@@ -62,7 +62,7 @@
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
-                            <field name="name" placeholder="Ej. Checador Entrada Refaccionaria"/>
+                            <field name="name" placeholder="Ej. Checador Entrada Principal"/>
                         </h1>
                     </div>
                     <group>

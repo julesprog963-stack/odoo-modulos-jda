@@ -92,7 +92,7 @@ class ProductTemplate(models.Model):
             if template.pos_package_location_id.usage != "internal":
                 raise ValidationError(
                     _(
-                        "La ubicación de salida por paquete debe ser una ubicación interna, por ejemplo 'Refaccionaria/Almacén'."
+                        "La ubicación de salida por paquete debe ser una ubicación interna, por ejemplo 'WH/Almacén'."
                     )
                 )
             if template.x_use_package_price and template.x_package_price <= 0.0:

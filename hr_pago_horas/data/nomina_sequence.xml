@@ -10,7 +10,7 @@
 
     <!-- Regla de retardos por defecto (100% editable desde Nómina › Configuración) -->
     <record id="retardo_regla_default" model="hr.retardo.regla">
-        <field name="name">Regla estándar Refaccionaria Arsenio</field>
+        <field name="name">Regla estándar de retardos</field>
         <field name="is_default" eval="True"/>
         <field name="apply_all_shifts" eval="True"/>
         <field name="apply_weekends" eval="True"/>
@@ -109,7 +109,7 @@
 
     <!-- Horarios base de ejemplo listos para asignar en Empleados (no se modifican empleados existentes) -->
     <record id="calendar_refaccionaria_base" model="resource.calendar">
-        <field name="name">Horario Base Refaccionaria (49.5 h/sem · Descanso Jue)</field>
+        <field name="name">Horario Base (49.5 h/sem · Descanso Jue)</field>
         <field name="hours_per_day">9.5</field>
         <field name="tz">America/Mexico_City</field>
         <field name="attendance_ids" eval="[

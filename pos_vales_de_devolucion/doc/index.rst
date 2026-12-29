@@ -55,6 +55,6 @@ Compatibility
 License
 -------
 
-Odoo Proprietary License v1.0 (OPL-1).
+LGPL-3.
 
 Copyright 2026 JDA SOLUTIONS.

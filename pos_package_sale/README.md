@@ -54,7 +54,7 @@ On the product form, go to **Ventas** and configure:
 
 If package sale is enabled, pieces per package must be greater than one and the
 package source location is required. The source must be an internal location,
-for example `Refaccionaria/Almacén`.
+for example `WH/Almacén`.
 
 If **Usar precio por paquete** is enabled, **Precio fijo del paquete** must be
 greater than zero. For example, a product with 20 pieces per package and package
@@ -64,7 +64,7 @@ The fixed package price is treated as a final manual POS price, so pricelists
 and discounts do not override it on package lines.
 
 Configure the POS operation type so its default source location is the normal
-counter location, for example `Refaccionaria/Mostrador`. Package lines will use
+counter location, for example `WH/Mostrador`. Package lines will use
 the product package location instead, while normal piece lines keep using the
 standard POS source.
 

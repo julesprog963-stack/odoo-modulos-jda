@@ -1017,7 +1017,7 @@ class PosEncargoLine(models.Model):
     def _build_whatsapp_message(self, outcome_context=False):
         self.ensure_one()
         context_key = outcome_context or self._infer_outcome_context()
-        company = self.company_id.name or _("Refacciones Arsenio")
+        company = self.company_id.name or _("nuestra tienda")
         customer = self.customer_name or _("cliente")
         folio = self.encargo_id.name or ""
         piece = f"{self.product_name or ''} ({self.motorcycle_model or ''})".strip()
@@ -1229,7 +1229,7 @@ class PosEncargoLine(models.Model):
                 "interactive": {
                     "type": "button",
                     "body": {
-                        "text": "Prueba de conexión desde Odoo Refacciones Arsenio. Toca el botón para verificar respuesta automática."
+                        "text": "Prueba de conexión desde Odoo. Toca el botón para verificar respuesta automática."
                     },
                     "footer": {"text": "Prueba Meta Cloud API"},
                     "action": {
@@ -1905,7 +1905,7 @@ class PosEncargoLine(models.Model):
                     if button_id == "test:ping":
                         self._send_meta_cloud_text(
                             sender,
-                            "✅ Conexión bidireccional confirmada con Odoo Refacciones Arsenio.",
+                            "✅ Conexión bidireccional confirmada con Odoo.",
                         )
                         processed += 1
                         continue

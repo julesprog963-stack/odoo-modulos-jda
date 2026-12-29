@@ -25,7 +25,7 @@
                     <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Ej. Regla estándar Refaccionaria Arsenio"/></h1>
+                        <h1><field name="name" placeholder="Ej. Regla estándar de retardos"/></h1>
                     </div>
                     <group>
                         <group string="Aplicación">
